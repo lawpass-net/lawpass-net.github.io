@@ -17,7 +17,6 @@
     if (id === 'chuhap') drawCharts();
   }
   window.addEventListener('hashchange', () => { showTab(); track('tab_change', { tab: document.body.dataset.tab }); });
-  if (window.ANALYTICS_ON) $('#statNotice').hidden = false;
 
   function segment(el, attr, onPick) {
     el.addEventListener('click', e => {
