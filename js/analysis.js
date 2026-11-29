@@ -440,8 +440,24 @@
         ctx.setLineDash([]); ctx.fillStyle = css('--ink-dim'); ctx.font = '700 11.5px Pretendard, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
         ctx.fillText(`전체 평균 LEET ${avg.L}`, px + 4, a.bottom - 4); ctx.textAlign = 'right'; ctx.fillText(`학점 ${avg.G}`, a.right - 4, py - 3); ctx.restore();
       } }, { id: 'anLabels', afterDatasetsDraw(ch) {
-        const ctx = ch.ctx; ctx.save(); ctx.font = '700 12px Pretendard, sans-serif'; ctx.fillStyle = css('--ink'); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-        ch.data.datasets.forEach((d, di) => ch.getDatasetMeta(di).data.forEach((pt, i) => ctx.fillText(({ '이화여대': '이화', '한국외대': '외대' })[short(d.data[i].s)] || short(d.data[i].s).replace(/대$/, ''), pt.x + 8, pt.y)));
+        // 학교 이름이 겹치지 않게: 오른쪽 → 왼쪽 → 위 → 아래 → 대각선 순으로 빈 자리를 찾고, 다 막히면 조금 떨어진 자리에 가는 선으로 잇는다
+        const ctx = ch.ctx; ctx.save(); ctx.font = '700 12px Pretendard, sans-serif'; ctx.textBaseline = 'middle';
+        const a = ch.chartArea, H = 14, placed = [], items = [];
+        ch.data.datasets.forEach((d, di) => ch.getDatasetMeta(di).data.forEach((pt, i) => {
+          const t = ({ '이화여대': '이화', '한국외대': '외대' })[short(d.data[i].s)] || short(d.data[i].s).replace(/대$/, '');
+          items.push({ x: pt.x, y: pt.y, t, w: ctx.measureText(t).width });
+          placed.push({ x0: pt.x - 6, y0: pt.y - 6, x1: pt.x + 6, y1: pt.y + 6 });   // 점 자리도 피한다
+        }));
+        const hit = b => b.x0 < a.left || b.x1 > a.right || b.y0 < a.top || b.y1 > a.bottom || placed.some(p => b.x0 < p.x1 && b.x1 > p.x0 && b.y0 < p.y1 && b.y1 > p.y0);
+        items.sort((p, q) => p.y - q.y || p.x - q.x).forEach(it => {
+          const c = (dx, dy, al) => { const x0 = al === 'left' ? it.x + dx : al === 'right' ? it.x + dx - it.w : it.x + dx - it.w / 2; return { x0, x1: x0 + it.w, y0: it.y + dy - H / 2, y1: it.y + dy + H / 2, tx: it.x + dx, ty: it.y + dy, al }; };
+          const cands = [c(9, 0, 'left'), c(-9, 0, 'right'), c(0, -13, 'center'), c(0, 13, 'center'), c(7, -12, 'left'), c(7, 12, 'left'), c(-7, -12, 'right'), c(-7, 12, 'right')];
+          let b = cands.find(x => !hit(x)), lead = false;
+          if (!b) { lead = true; b = [c(16, -22, 'left'), c(16, 22, 'left'), c(-16, -22, 'right'), c(-16, 22, 'right'), c(26, 0, 'left'), c(-26, 0, 'right')].find(x => !hit(x)) || cands[0]; }
+          if (lead) { ctx.save(); ctx.strokeStyle = css('--ink-dim'); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(it.x, it.y); ctx.lineTo(b.al === 'right' ? b.x1 : b.x0, b.ty); ctx.stroke(); ctx.restore(); }
+          ctx.fillStyle = css('--ink'); ctx.textAlign = b.al; ctx.fillText(it.t, b.tx, b.ty);
+          placed.push(b);
+        });
         ctx.restore();
       } }]
     });
