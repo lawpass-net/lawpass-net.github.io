@@ -438,7 +438,7 @@
         const px = x.getPixelForValue(avg.L), py = y.getPixelForValue(avg.G);
         ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.moveTo(a.left, py); ctx.lineTo(a.right, py); ctx.stroke();
         ctx.setLineDash([]); ctx.fillStyle = css('--ink-dim'); ctx.font = '700 11.5px Pretendard, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
-        ctx.fillText(`전체 평균 LEET ${avg.L}`, px + 4, a.bottom - 4); ctx.textAlign = 'right'; ctx.fillText(`학점 ${avg.G}`, a.right - 4, py - 3); ctx.restore();
+        ctx.fillText(`전체 평균 LEET ${avg.L}`, px + 4, a.bottom - 4); ctx.textAlign = 'right'; ctx.fillText(`전체 평균 학점 ${avg.G}`, a.right - 4, py - 3); ctx.restore();
       } }, { id: 'anLabels', afterDatasetsDraw(ch) {
         // 학교 이름이 겹치지 않게: 오른쪽 → 왼쪽 → 위 → 아래 → 대각선 순으로 빈 자리를 찾고, 다 막히면 조금 떨어진 자리에 가는 선으로 잇는다
         const sm = ch.width < 520, fs = sm ? 10 : 12;
