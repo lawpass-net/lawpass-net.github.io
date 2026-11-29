@@ -369,18 +369,18 @@
       const scs = rows.map(it => it.school);
       const full = n => ALIAS[n] || scs.find(sc => sc === n + '대학교') || scs.find(sc => short(sc) === n || short(sc) === n + '대') || scs.find(sc => sc.startsWith(n));
       st0.rows.forEach(r => { const sc = full(cellOf(r[0]).t), L = num(cellOf(r[iL]).t), G = num(cellOf(r[iG]).t);
-        if (sc && L != null && G != null) pts.push({ x: G, y: L, s: sc, t: iT >= 0 ? cellOf(r[iT]).t : '', g: (D.lawGroups || {})[sc] || 'regional' }); });
+        if (sc && L != null && G != null) pts.push({ x: L, y: G, s: sc, t: iT >= 0 ? cellOf(r[iT]).t : '', g: (D.lawGroups || {})[sc] || 'regional' }); });
     }
     if (!pts.length) rows.forEach(it => {
       const r = rep(it); if (!r) return;
       const L = num(r.stats['평균'] && r.stats['평균'].leet), G = parseVal(r.stats['평균'] && r.stats['평균'].gpa);
       if (L == null) return;
       if (!G || G.v <= 5) { out.push(short(it.school)); return; }
-      pts.push({ x: G.v, y: L, s: it.school, t: r.track, g: (D.lawGroups || {})[it.school] || 'regional' });
+      pts.push({ x: L, y: G.v, s: it.school, t: r.track, g: (D.lawGroups || {})[it.school] || 'regional' });
     });
     $('#anCmpWrap').hidden = !pts.length;
     $('#anCmpTitle').textContent = `${y}학년도 학교별 신입생 평균 LEET-학점(대표 전형)`;
-    $('#anCmpHint').textContent = '가로는 학점 평균(100점 환산·백분위), 세로는 LEET 평균이다. 점을 누르면 그 학교 분석으로 이동한다.' + (out.length ? ` 학점을 평점(4.5·4.3 만점)이나 범위로 공개한 학교(${out.join('·')})는 축이 달라 뺐다.` : '');
+    $('#anCmpHint').textContent = '가로는 LEET 평균, 세로는 학점 평균(100점 환산·백분위)이다. 점을 누르면 그 학교 분석으로 이동한다.' + (out.length ? ` 학점을 평점(4.5·4.3 만점)이나 범위로 공개한 학교(${out.join('·')})는 축이 달라 뺐다.` : '');
     $('#anCmp').parentElement.style.height = '';
     if (charts.cmp) charts.cmp.destroy();
     const GL = D.groupLabels || {}, gc = { big: css('--accent'), mini: css('--ga'), regional: css('--intA') };
@@ -391,11 +391,11 @@
         responsive: true, maintainAspectRatio: false, animation: { duration: 250 },
         plugins: {
           legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 10 } },
-          tooltip: { callbacks: { label: c => `${short(c.raw.s)} · LEET ${c.raw.y} · 학점 ${c.raw.x} (${c.raw.t})` } }
+          tooltip: { callbacks: { label: c => `${short(c.raw.s)} · LEET ${c.raw.x} · 학점 ${c.raw.y} (${c.raw.t})` } }
         },
         scales: {
-          x: { title: { display: true, text: '학점 평균(100점 환산·백분위)' }, grid: { color: css('--border') } },
-          y: { title: { display: true, text: 'LEET 평균' }, grid: { color: css('--border') } }
+          x: { title: { display: true, text: 'LEET 평균' }, grid: { color: css('--border') } },
+          y: { title: { display: true, text: '학점 평균(100점 환산·백분위)' }, grid: { color: css('--border') } }
         },
         onClick: (e, els) => { if (els.length) { const el = els[0]; goSchool(charts.cmp.data.datasets[el.datasetIndex].data[el.index].s); } }
       },
