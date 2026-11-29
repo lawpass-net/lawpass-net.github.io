@@ -91,7 +91,7 @@
 #competRoot .cp-sum b small{font-size:14px;font-weight:600;color:var(--ink-dim)}
 #competRoot .cp-sum .ga b{color:var(--ga)}#competRoot .cp-sum .na b{color:var(--na)}
 #competRoot .cp-y td.yr{font-weight:700;white-space:nowrap}
-#competRoot .cp-y{min-width:820px}
+#competRoot .cp-t.cp-y{min-width:820px}
 #competRoot .cp-notes{margin:6px 0 0;padding-left:18px;font-size:13.5px;color:var(--ink-dim)}
 #competRoot .cv.cp-tall{height:640px}
 @media(max-width:560px){#competRoot .cv.cp-tall{height:720px}}`;
@@ -114,9 +114,9 @@
       <div id="cpSchoolV" class="view">
         <div class="charts">
           <div class="card pad"><h3 id="cpTrTitle">연도별 경쟁률</h3><div class="cv"><canvas id="cpTrend"></canvas></div><p class="hint">점을 누르면 그 학년도 표로 간다. 한 군만 모집하는 학교는 그 군 선만 보인다.</p></div>
-          <div class="card pad"><h3 id="cpApTitle">연도별 지원자 수</h3><div class="cv"><canvas id="cpApp"></canvas></div><p class="hint">막대 위 숫자는 가·나군 합계 지원자다.</p></div>
+          <div class="card pad"><h3 id="cpApTitle">연도별 지원자 수</h3><div class="cv"><canvas id="cpApp"></canvas></div><p class="hint">가·나군을 모두 모집하는 학교는 가군(파랑)·나군(주황) 지원자를 나란히 놓았다. 가·나군 합계는 막대에 손을 대면 보이고, 아래 표에도 있다.</p></div>
         </div>
-        <div class="card pad"><h3 id="cpHistTitle">연도별 원서접수 현황</h3><div class="scroll"><table class="grid cp-y" id="cpHist"></table></div></div>
+        <div class="card pad"><h3 id="cpHistTitle">연도별 원서접수 현황</h3><div class="scroll"><table class="grid cp-t cp-y" id="cpHist"></table></div><p class="hint">칸 위 숫자는 경쟁률(: 1), 아래는 지원자 / 모집정원이다. '—'는 그 전형을 모집하지 않은 경우다.</p></div>
       </div>
       <div id="cpCompare" class="view">
         <div class="card pad"><h3 id="cpCmpTitle"></h3><div class="cv cp-tall"><canvas id="cpCmp"></canvas></div><p class="hint">학교를 누르면 학교별 추이로 간다. 세로 점선은 전체 평균 경쟁률이다.</p></div>
@@ -241,36 +241,43 @@
         scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: css('--border') }, ticks: { callback: v => v + ' : 1' } } }
       })
     });
-    const bar = (g, color) => ({ label: g, data: rs_.map(r => { const p = r && pick(r, g); return p ? p.a : null; }), backgroundColor: color, stack: 'a' });
+    // 가군·나군 막대를 나란히 놓는다(쌓지 않음). 막대마다 그 군의 지원자 수를 위에 적는다.
+    const bar = (g, color) => ({ label: g, data: rs_.map(r => { const p = r && pick(r, g); return p ? p.a : null; }), backgroundColor: color, borderRadius: 3, categoryPercentage: .7, barPercentage: .9 });
     const bds = [];
     if (has('가군')) bds.push(bar('가군', css('--ga')));
     if (has('나군')) bds.push(bar('나군', css('--na')));
     draw('cpApp', {
       type: 'bar', data: { labels: ys.map(String), datasets: bds },
       options: opts({
-        plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, usePointStyle: true } }, tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmt(c.raw)}명` } } },
-        scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, grid: { color: css('--border') }, ticks: { precision: 0 } } }
+        plugins: {
+          legend: { position: 'bottom', labels: { boxWidth: 12, usePointStyle: true } },
+          tooltip: { callbacks: { label: c => `${c.dataset.label}: ${fmt(c.raw)}명`, footer: items => { const r = rs_[items[0].dataIndex]; return r && bds.length > 1 ? `가·나군 합계 ${fmt(r.all.a)}명` : ''; } } }
+        },
+        scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grace: '8%', grid: { color: css('--border') }, ticks: { precision: 0 } } }
       }),
       plugins: [{
         id: 'cpTop', afterDatasetsDraw(c) {
-          const { ctx } = c, last = c.getDatasetMeta(c.data.datasets.length - 1); if (!last) return;
-          ctx.save(); ctx.font = '700 12px Pretendard, sans-serif'; ctx.fillStyle = css('--ink'); ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-          last.data.forEach((b, i) => { const r = rs_[i]; if (r && r.all.a) ctx.fillText(fmt(r.all.a), b.x, b.y - 3); });
+          const { ctx } = c;
+          ctx.save(); ctx.font = `700 ${c.width < 480 ? 10 : 12}px Pretendard, sans-serif`; ctx.fillStyle = css('--ink'); ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+          c.data.datasets.forEach((d, k) => c.getDatasetMeta(k).data.forEach((b, i) => { if (d.data[i] != null) ctx.fillText(fmt(d.data[i]), b.x, b.y - 3); }));
           ctx.restore();
         }
       }]
     });
     // 연도별 표
     const gs = ['가군', '나군'].filter(has);
-    const cellQA = p => p ? `<td class="num">${fmt(p.qi)}${p.qt ? ` <small>+${fmt(p.qt)}</small>` : ''}</td><td class="num">${fmt(p.ai)}${p.qt ? ` <small>+${fmt(p.at)}</small>` : ''}</td><td class="num"><b>${rs(rt(p.a, p.q))}</b></td>` : '<td class="none">—</td><td class="none">—</td><td class="none">—</td>';
-    const head = `<thead><tr><th rowspan="2">학년도</th>${gs.map(g => `<th colspan="3">${g}</th>`).join('')}${gs.length > 1 ? '<th colspan="3">합계</th>' : ''}</tr>
-      <tr>${gs.concat(gs.length > 1 ? ['합계'] : []).map(() => '<th>모집<small>일반 +특별</small></th><th>지원<small>일반 +특별</small></th><th>경쟁률</th>').join('')}</tr></thead>`;
+    // 군마다 일반·특별·계를 따로 칸으로 둔다(칸 위 경쟁률, 아래 지원 / 모집 — 표 보기와 같은 모양)
+    const cell = (a, q, cls) => q ? `<td class="num ${cls || ''}"><b>${rs(rt(a, q))}</b><small>${fmt(a)} / ${fmt(q)}</small></td>` : '<td class="none">—</td>';
+    const partCells = p => !p ? '<td class="none">—</td><td class="none">—</td><td class="none">—</td>' : cell(p.ai, p.qi) + cell(p.at, p.qt) + cell(p.a, p.q, 'sum');
+    const key = g => g === '가군' ? 'ga' : 'na';
+    const head = `<thead><tr><th rowspan="2">학년도</th>${gs.map(g => `<th colspan="3" class="${key(g)}">${g}</th>`).join('')}${gs.length > 1 ? '<th rowspan="2">합계</th>' : ''}</tr>
+      <tr>${gs.map(() => '<th>일반</th><th>특별</th><th>계</th>').join('')}</tr></thead>`;
     const body = yearsDesc().map(y => {
       const r = rec(y, name); if (!r) return '';
-      const all = gs.length > 1 ? `<td class="num">${fmt(r.all.q)}</td><td class="num">${fmt(r.all.a)}</td><td class="num"><b>${rs(rt(r.all.a, r.all.q))}</b></td>` : '';
-      return `<tr><td class="yr">${y}</td>${gs.map(g => cellQA(pick(r, g))).join('')}${all}</tr>`;
+      return `<tr><td class="yr sch">${y}</td>${gs.map(g => partCells(pick(r, g))).join('')}${gs.length > 1 ? cell(r.all.a, r.all.q, 'sum all') : ''}</tr>`;
     }).join('');
     $('#cpHist', root).innerHTML = head + `<tbody>${body}</tbody>`;
+    $('#cpHist', root).style.minWidth = gs.length > 1 ? '' : '520px';
   }
 
   // ---------- 학교 비교 ----------
