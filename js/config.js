@@ -44,7 +44,7 @@ window.SITE_CONFIG = {
   // 이미지 원본: E:\OneDrive_SH_Post_LEET6\홍보\이미지\배너_정사각_1080_*.png / 배너_가로_2000x400_*.png → img/banners/sq-*.png / wide-*.png
   // url이 비어 있으면 눌러도 이동하지 않는다(멘토링·서포터스는 주소 미정). 빼려면 목록에서 지운다.
   // 배너 그림을 같은 이름으로 덮어쓰면 이 값을 바꾼다(브라우저가 예전 그림을 다시 쓰지 않게).
-  bannerVersion: '20261128d',
+  bannerVersion: '20261129a',
   banners: [
     { key: 'interview',  alt: '면접 문제 제보 — 가·나군 면접 응시생 리워드 증정', url: 'https://forms.cloud.microsoft/r/9hYfptwVrL' },
     { key: 'result',     alt: '로스쿨 입시 결과 제보 EVENT', url: 'https://cafe.daum.net/lsinfo/nafW/79' },
@@ -52,7 +52,8 @@ window.SITE_CONFIG = {
     { key: 'civil',      alt: '박도현 변호사의 민법 사례형 클리닉(온라인)', url: 'https://cafe.daum.net/lsinfo/nafW/81' },
     { key: 'mentoring',  alt: '로스쿨 생활 멘토링 특강', url: '' },
     { key: 'supporters', alt: '재학생 서포터스 모집', url: '' },
-    { key: 'barn',       alt: '외양간 고치기 프로젝트', url: '' }  // 2026학년도 글은 nafW/75. 2027학년도 글 확인 후 넣는다
+    { key: 'barn',       alt: '외양간 고치기 프로젝트', url: '' },  // 2026학년도 글은 nafW/75. 2027학년도 글 확인 후 넣는다
+    { key: 'casewriting', alt: '민·형·공 사례형 답안작성법 특강(2027 예비 로1 대상)', url: '' }
   ],
 
   // 방문 통계(js/analytics.js가 읽는다). 값이 비어 있는 도구는 불러오지 않는다. lawpass.net에서만 켜진다.
