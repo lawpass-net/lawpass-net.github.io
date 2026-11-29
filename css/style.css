@@ -258,3 +258,12 @@ a.bn-link:hover img{filter:brightness(1.04)}
 .lp-mark{text-align:right;font-size:14px;font-weight:900;color:var(--ink);padding:0 2px 5px;white-space:nowrap}
 .an-comp{margin-top:12px;max-width:760px}
 .an-comp .cv{height:220px}
+.an-lec ul{list-style:none;margin:0;padding:0}
+.an-lec li{display:flex;gap:10px;align-items:baseline;padding:8px 2px;border-top:1px solid var(--border);font-size:15px}
+.an-lec li:first-child{border-top:0}
+.an-lec li b{flex:none;width:86px;color:var(--ink-dim);font-weight:700}
+.an-lec li a{flex:1;min-width:0;color:var(--ink);text-decoration:none}
+.an-lec li a:hover{text-decoration:underline;color:var(--accent)}
+.an-lec li span{flex:none;font-size:13px;color:var(--ink-dim)}
+.an-lec li.on b,.an-lec li.on a{color:var(--accent)}
+@media (max-width:560px){.an-lec li{flex-wrap:wrap;gap:2px 10px}.an-lec li a{flex-basis:100%}}
