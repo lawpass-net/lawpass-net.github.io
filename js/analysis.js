@@ -188,11 +188,11 @@
   function renderSchool() {
     const it = item(st.year, st.school);
     const lecAll = (D.lec && D.lec[st.school]) || {}, lecY = lecAll[String(st.year)];
-    const lecBtn = l => l ? `<a class="an-btn ghost" href="${esc(l.url)}" target="_blank" rel="noopener">법률저널 기사 ›</a>` : '';
+    const lecBtn = l => l ? `<a class="an-btn ghost" href="${esc(l.url)}" target="_blank" rel="noopener">법률저널 ${l.scope === 'multi' ? '종합 ' : ''}기사 ›</a>` : '';
     let h = '';
     if (st.year === 2022) {
       const u = (lecY && lecY.url) || (D.lec2022 && D.lec2022[st.school]), g22 = D.gongsi2022 && D.gongsi2022[st.school];
-      h = `<div class="card pad an-head"><h2>2022학년도 ${esc(st.school)}</h2><p class="an-empty">2022학년도는 카페 분석 글이 없다. 법률저널의 합격자 분석 기사를 참고해 주세요.</p>${u || g22 ? `<div class="an-links">${u ? `<a class="an-btn" href="${esc(u)}" target="_blank" rel="noopener">법률저널 2022학년도 ${esc(short(st.school))} 합격자 분석 ›</a>` : ''}${g22 ? `<a class="an-btn ghost" href="${esc(g22)}" target="_blank" rel="noopener">학교 공시자료 ›</a>` : ''}</div>` : ''}</div>`;
+      h = `<div class="card pad an-head"><h2>2022학년도 ${esc(st.school)}</h2><p class="an-empty">2022학년도는 카페 분석 글이 없다. 법률저널의 합격자 분석 기사를 참고해 주세요.</p>${u || g22 ? `<div class="an-links">${u ? `<a class="an-btn" href="${esc(u)}" target="_blank" rel="noopener">${lecY && lecY.scope === 'multi' ? '법률저널 2022학년도 종합 기사' : `법률저널 2022학년도 ${esc(short(st.school))} 합격자 분석`} ›</a>` : ''}${g22 ? `<a class="an-btn ghost" href="${esc(g22)}" target="_blank" rel="noopener">학교 공시자료 ›</a>` : ''}</div>` : ''}</div>`;
     } else if (!it) {
       h = `<div class="card pad an-head"><h2>${st.year}학년도 ${esc(st.school)}</h2><p class="an-empty">이 학년도 분석 자료가 없다.</p></div>`;
     } else {
@@ -207,7 +207,7 @@
     }
     // 학교별 법률저널 입학자 분석 기사(모든 학년도, 카페 글이 없는 2025·2026학년도 포함)
     const lys = Object.keys(lecAll).sort((a, b) => b - a);
-    if (lys.length) h += `<div class="card pad an-lec"><h3>법률저널 ${esc(short(st.school))} 신입생 분석 기사</h3><ul>${lys.map(y => `<li${+y === st.year ? ' class="on"' : ''}><b>${y}학년도</b><a href="${esc(lecAll[y].url)}" target="_blank" rel="noopener">${esc(lecAll[y].title || `법률저널 ${y}학년도 ${short(st.school)} 기사`)}</a>${lecAll[y].date ? `<span>${esc(lecAll[y].date.replace(/-/g, '.'))}</span>` : ''}</li>`).join('')}</ul></div>`;
+    if (lys.length) h += `<div class="card pad an-lec"><h3>법률저널 ${esc(short(st.school))} 신입생 분석 기사</h3><ul>${lys.map(y => `<li${+y === st.year ? ' class="on"' : ''}><b>${y}학년도</b>${lecAll[y].scope === 'multi' ? '<i class="an-multi">종합</i>' : ''}<a href="${esc(lecAll[y].url)}" target="_blank" rel="noopener">${esc(lecAll[y].title || `법률저널 ${y}학년도 ${short(st.school)} 기사`)}</a>${lecAll[y].date ? `<span>${esc(lecAll[y].date.replace(/-/g, '.'))}</span>` : ''}</li>`).join('')}</ul></div>`;
     $('#anBody').innerHTML = h;
     drawComp();
     drawTrend();
