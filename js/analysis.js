@@ -167,6 +167,13 @@
       const c = compQueue[+cv.dataset.comp]; if (!c) return;
       const acc = getComputedStyle(cv.closest('.an-sec')).getPropertyValue('--k').trim() || css('--accent');
       // 비교선: 학교 묶음(인서울대형·수도권미니·지방로스쿨)과 전체 로스쿨을 함께 그린다
+      { const aggAge = (D.overall && D.overall[st.year] && D.overall[st.year][c.sec.key]) || null;
+        const i1 = c.cols.findIndex(k => normL(k) === '35~40'), i2 = c.cols.findIndex(k => /^41/.test(normL(k)));
+        if (c.sec.key === 'age' && aggAge && aggAge.cols.some(k => normL(k) === '35이상') && i1 >= 0 && i2 >= 0) {
+          const sum = (a, b) => a == null && b == null ? null : Math.round(((a || 0) + (b || 0)) * 10) / 10;
+          c.sv[i1] = sum(c.sv[i1], c.sv[i2]); c.av[i1] = sum(c.av[i1], c.av[i2]); c.cols[i1] = '35 이상';
+          [c.cols, c.sv, c.av].forEach(arr => arr.splice(i2, 1));
+        } }
       const cmp = c.sec.compare, GL = D.groupLabels || {};
       const fromAgg = o => { if (!o) return null; const m = {}; o.cols.forEach((k, i) => { m[normL(k)] = Math.round(o.ratio[i] * 1000) / 10; }); return c.cols.map(k => m[normL(k)] ?? null); };
       const has = v => v && v.some(x => x != null);
@@ -204,7 +211,7 @@
     } else {
       h = `<div class="card pad an-head">
         <h2>${it.year}학년도 ${esc(it.school)}</h2>
-        <div class="an-links"><a class="an-btn" href="${esc(cafe(it.url))}" target="_blank" rel="noopener">카페 원문 보기 ›</a>${it.gongsi ? `<a class="an-btn ghost" href="${esc(it.gongsi)}" target="_blank" rel="noopener">학교 공시자료 ›</a>` : ''}${lecBtn(lecY)}</div>
+        <div class="an-links">${it.url ? `<a class="an-btn" href="${esc(cafe(it.url))}" target="_blank" rel="noopener">카페 원문 보기 ›</a>` : ''}${it.gongsi ? `<a class="an-btn ghost" href="${esc(it.gongsi)}" target="_blank" rel="noopener">학교 공시자료 ›</a>` : ''}${lecBtn(lecY)}</div>
         ${it.chuhap ? `<p class="an-chu"><b>추가합격자</b> ${esc(it.chuhap)}</p>` : ''}
       </div>`;
       const txt = textHtml(it.text);
@@ -365,7 +372,7 @@
     });
     h += '</tbody></table></div><p class="hint">학점은 학교마다 반영 방식(4.5·4.3 만점, 백분위 등)이 달라 그대로 비교할 수 없다. 학교 이름을 누르면 그 학교 분석으로 이동한다.</p>';
     const sum = D.items.find(x => x.year === y && x.school === SUMMARY);
-    if (sum) h += `<h3 class="an-sumh">${esc(sum.title)} <a href="${esc(cafe(sum.url))}" target="_blank" rel="noopener">카페 원문 ›</a></h3><div class="an-secs">${sum.sections.filter(x => !HIDE_KEYS.includes(x.key)).map(sectionHtml).join('')}</div>`;
+    if (sum) h += `<h3 class="an-sumh">${esc(sum.title)}${sum.url ? ` <a href="${esc(cafe(sum.url))}" target="_blank" rel="noopener">카페 원문 ›</a>` : ''}</h3><div class="an-secs">${sum.sections.filter(x => !HIDE_KEYS.includes(x.key)).map(sectionHtml).join('')}</div>`;
     $('#anCmpBody').innerHTML = h;
   }
 
