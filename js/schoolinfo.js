@@ -2,7 +2,8 @@
 // app.js가 탭을 처음 열 때 이 파일을 불러오고, 탭 전환·하위 주소 변경 때마다 SchoolInfo.open()을 부른다.
 // 주소: #schoolinfo/bar/{회차}          변시 합격률 — 회차별 학교 표·그래프
 //       #schoolinfo/bar/school/{학교}   변시 합격률 — 학교별 추이
-//       #schoolinfo/tuition             정원·등록금·장학금(자료가 들어오면 열린다)
+//       #schoolinfo/tuition/fee/{학년도}          정원·등록금(대학알리미 등록금 현황)
+//       #schoolinfo/tuition/scholarship/{실적연도} 장학금(대학알리미 장학금 수혜 현황)
 // 합격률은 법무부 표에 없으므로 합격자 ÷ 응시자로 여기서 계산한다(계산값). 누적 합격률은 누적 합격자 ÷ 누적 석사학위 취득자다.
 (function () {
   'use strict';
@@ -17,7 +18,7 @@
   const short = n => SHORT[n] || n.replace(/대학교$/, '대');
 
   let D = null, loading = null, root = null;
-  const st = { sec: 'bar', round: 0, school: '', sort: 'rate', dir: -1 };
+  const st = { sec: 'bar', round: 0, school: '', sort: 'rate', dir: -1, tv: 'fee', fy: 0, sy: 0, tsort: { fee: ['tuition', -1], sch: ['annual', -1] } };
   const charts = {};
 
   const STYLE = `
@@ -64,12 +65,17 @@
   function fromHash() {
     const p = (location.hash || '').slice(1).split('/').map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
     st.sec = p[1] === 'tuition' ? 'tuition' : 'bar';
-    if (st.sec !== 'bar') return;
+    if (st.sec === 'tuition') {
+      if (!D.tuition) return;
+      if (p[2] === 'scholarship') { st.tv = 'sch'; if (D.tuition.scholarships.some(x => x.year === +p[3])) st.sy = +p[3]; }
+      else if (p[2] === 'fee') { st.tv = 'fee'; if (D.tuition.fees.some(x => x.year === +p[3])) st.fy = +p[3]; }
+      return;
+    }
     if (p[2] === 'school') { st.view = 'school'; if (schools().includes(p[3])) st.school = p[3]; }
     else { st.view = 'round'; if (exam(+p[2])) st.round = +p[2]; }
   }
   function toHash() {
-    const h = st.sec === 'tuition' ? '#schoolinfo/tuition'
+    const h = st.sec === 'tuition' ? (!D.tuition ? '#schoolinfo/tuition' : st.tv === 'sch' ? '#schoolinfo/tuition/scholarship/' + st.sy : '#schoolinfo/tuition/fee/' + st.fy)
       : st.view === 'school' ? '#schoolinfo/bar/school/' + encodeURIComponent(st.school)
       : '#schoolinfo/bar/' + st.round;
     if (location.hash !== h) history.replaceState(null, '', h);
@@ -100,6 +106,12 @@
     $('#siSchool', root).addEventListener('change', e => { st.school = e.target.value; render(); track('schoolinfo_select', { view: 'bar_school', school: st.school }); });
     root.addEventListener('click', e => {
       const th = e.target.closest('#siTable th.s');
+      const tt = e.target.closest('#siTTable th.s');
+      if (tt) { const S = st.tsort[st.tv], k = tt.dataset.k; if (S[0] === k) S[1] = -S[1]; else { S[0] = k; S[1] = k === 'school' || k === 'type' ? 1 : -1; } renderTuition(); return; }
+      const ty = e.target.closest('#siTYear button');
+      if (ty) { if (st.tv === 'fee') st.fy = +ty.dataset.y; else st.sy = +ty.dataset.y; render(); track('schoolinfo_select', { view: 'tuition_' + st.tv, year: +ty.dataset.y }); return; }
+      const tv = e.target.closest('#siTView button');
+      if (tv) { st.tv = tv.dataset.v; render(); track('schoolinfo_select', { view: 'tuition_' + st.tv }); return; }
       if (th) { const k = th.dataset.k; if (st.sort === k) st.dir = -st.dir; else { st.sort = k; st.dir = k === 'school' ? 1 : -1; } renderRound(); return; }
       const a = e.target.closest('a[data-s]');
       if (a) { e.preventDefault(); st.school = a.dataset.s; st.view = 'school'; render(); track('schoolinfo_select', { view: 'bar_school', school: st.school, from: 'table' }); window.scrollTo({ top: root.offsetTop - 80, behavior: 'smooth' }); }
@@ -251,10 +263,131 @@
   }
 
   // ---------- 정원·등록금·장학금 ----------
+  // 등록금: 대학알리미 「8-차. 등록금 현황」(학기당 금액, 공시연도 = 학년도). 장학금: 「12-다-1. 장학금 수혜 현황」(공시 전년도 실적, 1·2학기).
+  const won = v => v == null ? '–' : Math.round(v).toLocaleString('ko-KR');
+  const man = v => v == null ? '–' : (Math.round(v / 1000) / 10).toLocaleString('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });   // 만 원, 소수 첫째 자리
+  const typeOf = t => t === '사립' ? '사립' : '국공립';
+  function sortRows(rows, key, dir) {
+    return rows.sort((a, b) => {
+      if (key === 'school' || key === 'type') return dir * String(a[key]).localeCompare(String(b[key]), 'ko') || a.school.localeCompare(b.school, 'ko');
+      const x = a[key], y = b[key];
+      if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
+      return dir * (x - y);
+    });
+  }
+  function tHead(cols, key, dir) {
+    return cols.map(([k, label, mh]) => `<th class="s${key === k ? ' on' : ''}${mh ? ' mh' : ''}" data-k="${k}" data-arrow="${dir > 0 ? '▲' : '▼'}">${label}</th>`).join('');
+  }
+  function feeRows(y) {
+    const T = D.tuition, cur = T.fees.find(x => x.year === y), prev = T.fees.find(x => x.year === y - 1);
+    return cur.rows.map(r => {
+      const p = prev && prev.rows.find(x => x.school === r.school);
+      return { ...r, typeL: typeOf(r.type), quota: D.bar.quota[r.school], annual: r.tuition * 2,
+        change: p && p.tuition ? Math.round((r.tuition - p.tuition) / p.tuition * 1000) / 10 : null };
+    });
+  }
+
   function renderTuition() {
-    const T = D.tuition;
-    if (!T) { $('#siTuitionSec', root).innerHTML = '<div class="card si-wait">정원·등록금·장학금 자료를 공식 공시에서 모으는 중이다. 곧 열린다.</div>'; return; }
-    $('#siTuitionSec', root).innerHTML = '';   // 자료 형식이 정해지면 채운다
+    const T = D.tuition, box = $('#siTuitionSec', root);
+    if (!T) { box.innerHTML = '<div class="card si-wait">정원·등록금·장학금 자료를 공식 공시에서 모으는 중이다. 곧 열린다.</div>'; return; }
+    const years = st.tv === 'fee' ? T.fees.map(x => [x.year, `${x.year}학년도`]) : T.scholarships.map(x => [x.year, `${x.year}년 실적`]);
+    const sel = st.tv === 'fee' ? st.fy : st.sy;
+    box.innerHTML = `
+      <p class="si-lead">대학알리미에 공시된 법학전문대학원 등록금과 장학금이다. 법학전문석사 과정 값만 원자료 그대로 싣고, 연간 금액·비율은 사이트가 계산했다.</p>
+      <div class="si-bar">
+        <div class="seg" id="siTView"><button data-v="fee" class="${st.tv === 'fee' ? 'on' : ''}">정원·등록금</button><button data-v="sch" class="${st.tv === 'sch' ? 'on' : ''}">장학금</button></div>
+        <div class="seg yseg" id="siTYear">${years.map(([y, l]) => `<button data-y="${y}" class="${y === sel ? 'on' : ''}">${l}</button>`).join('')}</div>
+      </div>
+      <div id="siTBody"></div>
+      <p class="si-src">자료: <a href="${esc(T.source)}" target="_blank" rel="noopener">${esc(T.sourceName)}</a>. ${esc(T.note)} 입학정원은 법무부 변호사시험 통계의 학교별 입학정원이다. 정리: 박도현 변호사, 최종 확인 ${esc(D.updated)}.</p>`;
+    if (st.tv === 'fee') renderFee(); else renderSch();
+  }
+
+  function renderFee() {
+    const y = st.fy, rows = feeRows(y), [key, dir] = st.tsort.fee;
+    const avg = a => a.length ? a.reduce((s, x) => s + x.tuition, 0) / a.length : null;
+    const pri = rows.filter(x => x.typeL === '사립'), pub = rows.filter(x => x.typeL !== '사립');
+    const byT = rows.slice().sort((a, b) => b.tuition - a.tuition);
+    const hasPrev = rows.some(x => x.change != null);
+    const cols = [['school', '학교'], ['type', '설립', 1], ['quota', '입학정원', 1], ['admission', '입학금(원)<small>입학할 때 한 번</small>', 1], ['tuition', '학기당 수업료(원)<small>원자료</small>'], ['annual', '연간 수업료(만 원)<small>학기당 × 2, 계산값</small>']];
+    if (hasPrev) cols.push(['change', `전년 대비(%)<small>${y - 1}학년도 학기당 수업료와 비교</small>`, 1]);
+    const max = byT[0].tuition;
+    const body = sortRows(rows.slice(), key, dir).map(x => `<tr>
+        <td class="sch">${esc(x.school)}</td><td class="num mh">${esc(x.type)}</td><td class="num mh">${fmt(x.quota)}</td><td class="num mh">${won(x.admission)}</td>
+        <td class="num rate">${won(x.tuition)}<span class="si-meter"><i style="width:${(x.tuition / max * 100).toFixed(1)}%"></i></span></td>
+        <td class="num">${man(x.annual)}</td>${hasPrev ? `<td class="num mh">${x.change == null ? '–' : (x.change > 0 ? '+' : '') + x.change.toFixed(1)}</td>` : ''}</tr>`).join('');
+    const aAll = avg(rows), aPri = avg(pri), aPub = avg(pub);
+    $('#siTBody', root).innerHTML = `
+      <div class="si-sum">
+        <div><small>${y}학년도 25개교 평균(연간)</small><b>${man(aAll * 2)}<em>만 원</em></b></div>
+        <div><small>사립 ${pri.length}개교 평균(연간)</small><b>${man(aPri * 2)}<em>만 원</em></b></div>
+        <div><small>국공립 ${pub.length}개교 평균(연간)</small><b>${man(aPub * 2)}<em>만 원</em></b></div>
+        <div><small>가장 높은 학교(연간)</small><b>${esc(short(byT[0].school))} <em>${man(byT[0].annual)}만 원</em></b></div>
+        <div><small>가장 낮은 학교(연간)</small><b>${esc(short(byT[byT.length - 1].school))} <em>${man(byT[byT.length - 1].annual)}만 원</em></b></div>
+      </div>
+      <div class="card"><div class="scroll"><table class="grid" id="siTTable"><thead><tr>${tHead(cols, key, dir)}</tr></thead><tbody>${body}</tbody></table></div></div>
+      <p class="hint">머리글을 누르면 정렬한다. 평균은 학교별 값을 단순 평균했다(학생 수 가중 아님). 좁은 화면에서는 설립·입학정원·입학금·전년 대비 칸을 숨긴다.</p>
+      <div class="card pad" style="margin-top:12px"><h3>${y}학년도 학교별 연간 수업료 <span class="h3s">사립·국공립 색 구분, 단위 만 원</span></h3><div class="cv si-tall"><canvas id="siTChart"></canvas></div></div>`;
+    hbar(byT.map(x => short(x.school)), byT.map(x => x.annual / 10000), byT.map(x => x.typeL === '사립' ? css('--na') : css('--ga')),
+      i => ` ${byT[i].typeL} · 연간 ${man(byT[i].annual)}만 원(학기당 ${won(byT[i].tuition)}원)`, v => v + '만', [['사립', css('--na')], ['국공립', css('--ga')]]);
+  }
+
+  function schRows(y) {
+    const T = D.tuition, cur = T.scholarships.find(x => x.year === y), fee = T.fees.find(x => x.year === y);
+    return cur.rows.map(r => {
+      const a = r.s1, b = r.s2, f = fee && fee.rows.find(x => x.school === r.school);
+      const annual = Math.round(a.perStudent + b.perStudent);
+      return { school: r.school, students: Math.round((a.students + b.students) / 2), total: a.total + b.total,
+        ext: a.extTotal + b.extTotal, nat: a.national + b.national, int: a.intTotal + b.intTotal, low: a.lowIncome + b.lowIncome,
+        annual, ratio: f ? Math.round(annual / (f.tuition * 2) * 1000) / 10 : null, type: f ? typeOf(f.type) : '' };
+    });
+  }
+  function renderSch() {
+    const y = st.sy, rows = schRows(y), [key, dir] = st.tsort.sch;
+    const byA = rows.slice().sort((a, b) => b.annual - a.annual);
+    const hasRatio = rows.some(x => x.ratio != null);
+    const sum = k => rows.reduce((s, x) => s + x[k], 0);
+    const cols = [['school', '학교'], ['students', '재학생(명)<small>1·2학기 평균</small>', 1], ['total', '장학금 총액(만 원)<small>1·2학기 합</small>'], ['ext', '교외(만 원)<small>국가·지자체·사설</small>', 1], ['int', '교내(만 원)', 1], ['low', '교내 저소득층(만 원)', 1], ['annual', '1인당 연간 장학금(만 원)<small>학기별 1인당 값의 합</small>']];
+    if (hasRatio) cols.push(['ratio', `연간 수업료 대비(%)<small>${y}학년도 수업료 기준, 계산값</small>`]);
+    const max = byA[0].annual;
+    const body = sortRows(rows.slice(), key, dir).map(x => `<tr>
+        <td class="sch">${esc(x.school)}</td><td class="num mh">${fmt(x.students)}</td><td class="num">${man(x.total)}</td>
+        <td class="num mh">${man(x.ext)}</td><td class="num mh">${man(x.int)}</td><td class="num mh">${man(x.low)}</td>
+        <td class="num rate">${man(x.annual)}<span class="si-meter"><i style="width:${(x.annual / max * 100).toFixed(1)}%"></i></span></td>
+        ${hasRatio ? `<td class="num">${x.ratio == null ? '–' : x.ratio.toFixed(1)}</td>` : ''}</tr>`).join('');
+    const avgA = rows.reduce((s, x) => s + x.annual, 0) / rows.length;
+    $('#siTBody', root).innerHTML = `
+      <div class="si-sum">
+        <div><small>${y}년 25개교 장학금 총액</small><b>${(Math.round(sum('total') / 1e7) / 10).toLocaleString('ko-KR')}<em>억 원</em></b></div>
+        <div><small>1인당 연간 장학금 평균</small><b>${man(avgA)}<em>만 원</em></b></div>
+        <div><small>교외 장학금 비중</small><b>${(sum('ext') / sum('total') * 100).toFixed(1)}<em>%</em></b></div>
+        <div><small>가장 많은 학교(1인당)</small><b>${esc(short(byA[0].school))} <em>${man(byA[0].annual)}만 원</em></b></div>
+        <div><small>가장 적은 학교(1인당)</small><b>${esc(short(byA[byA.length - 1].school))} <em>${man(byA[byA.length - 1].annual)}만 원</em></b></div>
+      </div>
+      <div class="card"><div class="scroll"><table class="grid" id="siTTable"><thead><tr>${tHead(cols, key, dir)}</tr></thead><tbody>${body}</tbody></table></div></div>
+      <p class="hint">${y}년 한 해 실적이다(${y + 1}년 공시). 1인당 연간 장학금은 학기마다 장학금 총액을 재학생 수로 나눈 원자료 값을 1·2학기 더한 것이다. 평균은 학교별 값을 단순 평균했다. 좁은 화면에서는 재학생·교외·교내 칸을 숨긴다.</p>
+      <div class="card pad" style="margin-top:12px"><h3>${y}년 학교별 1인당 연간 장학금 <span class="h3s">단위 만 원</span></h3><div class="cv si-tall"><canvas id="siTChart"></canvas></div></div>`;
+    hbar(byA.map(x => short(x.school)), byA.map(x => x.annual / 10000), byA.map(x => x.type === '사립' ? css('--na') : x.type ? css('--ga') : css('--accent')),
+      i => ` 1인당 연간 ${man(byA[i].annual)}만 원${byA[i].ratio != null ? ` · 수업료의 ${byA[i].ratio.toFixed(1)}%` : ''}`, v => v + '만', byA.some(x => x.type) ? [['사립', css('--na')], ['국공립', css('--ga')]] : null);
+  }
+
+  // 가로 막대 그래프(학교별)
+  function hbar(labels, data, colors, tip, tick, legend) {
+    if (typeof Chart === 'undefined') return;
+    if (charts.t) charts.t.destroy();
+    const ink = css('--ink-dim'), grid = css('--border');
+    charts.t = new Chart($('#siTChart', root), {
+      type: 'bar',
+      data: { labels, datasets: [{ data, backgroundColor: colors, borderRadius: 4, barPercentage: .78, categoryPercentage: .9 }] },
+      options: {
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false, animation: false,
+        plugins: {
+          legend: legend ? { display: true, position: 'bottom', labels: { color: ink, boxWidth: 14, generateLabels: () => legend.map(([t, c]) => ({ text: t, fillStyle: c, strokeStyle: c, fontColor: ink })) }, onClick: () => {} } : { display: false },
+          tooltip: { callbacks: { label: t => tip(t.dataIndex) } }
+        },
+        scales: { x: { min: 0, ticks: { color: ink, callback: tick }, grid: { color: grid } }, y: { ticks: { color: ink, autoSkip: false, font: { size: 13 } }, grid: { display: false } } }
+      }
+    });
   }
 
   // ---------- 진입점 ----------
@@ -267,6 +400,7 @@
       st.round = exams()[0].round;
       st.school = '서울대학교';
       st.view = 'round';
+      if (D.tuition) { st.fy = D.tuition.fees[0].year; st.sy = D.tuition.scholarships[0].year; }
       frame(); fromHash(); render();
     }).catch(err => { console.error('schoolinfo', err); root.innerHTML = '<p class="lazy-msg">자료를 불러오지 못했다. 잠시 뒤 새로 고침(Ctrl+F5)해 주세요.</p>'; });
   }
