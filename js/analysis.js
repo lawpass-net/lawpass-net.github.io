@@ -452,14 +452,18 @@
     // 학점이 평점(5 이하)이면 만점을 밝힌다: 표 머리글의 '학점(4.3)'·'학점(4.5)' 또는 값 뒤의 '/4.5'
     const gpaScale = s => { const v = s.stats['평균'] && s.stats['평균'].gpa; const p = parseVal(v); if (!p || p.v > 5 || /\/\s*4\.[35]/.test(v)) return '';
       return p.hint || (/학점\s*\(?\s*4\.3/.test(s._head || '') ? '4.3' : '4.5'); };
+    // 그 학년도에 최고·최저를 공개한 학교가 하나도 없으면 그 칸을 뺀다(LEET·학점 따로)
+    const allS = rows.flatMap(it => series(it));
+    const hasMM = f => allS.some(s => ['최고', '최저'].some(k => s.stats[k] && s.stats[k][f]));
+    const KS = { leet: hasMM('leet') ? K6 : K6.slice(0, 4), gpa: hasMM('gpa') ? K6 : K6.slice(0, 4) };
     const cells = (s, f) => { const sc = f === 'gpa' ? gpaScale(s) : '';
-      return K6.map(([k], i) => `<td class="num${i === 0 ? ' tot gs' : ''}">${g(s, k, f)}${i === 0 && sc ? `<small class="an-scale">/${sc}</small>` : ''}</td>`).join(''); };
+      return KS[f].map(([k], i) => `<td class="num${i === 0 ? ' tot gs' : ''}">${g(s, k, f)}${i === 0 && sc ? `<small class="an-scale">/${sc}</small>` : ''}</td>`).join(''); };
     let h = `<div class="card scroll"><table class="grid an-cmp"><thead>
-      <tr><th rowspan="2">학교</th><th rowspan="2">전형</th><th colspan="6" class="grp gs">LEET</th><th colspan="6" class="grp gs">학점</th><th rowspan="2" class="gs">영어<br>평균</th></tr>
-      <tr>${K6.map(([, l], i) => `<th${i === 0 ? ' class="gs"' : ''}>${l}</th>`).join('')}${K6.map(([, l], i) => `<th${i === 0 ? ' class="gs"' : ''}>${l}</th>`).join('')}</tr></thead><tbody>`;
+      <tr><th rowspan="2">학교</th><th rowspan="2">전형</th><th colspan="${KS.leet.length}" class="grp gs">LEET</th><th colspan="${KS.gpa.length}" class="grp gs">학점</th><th rowspan="2" class="gs">영어<br>평균</th></tr>
+      <tr>${KS.leet.map(([, l], i) => `<th${i === 0 ? ' class="gs"' : ''}>${l}</th>`).join('')}${KS.gpa.map(([, l], i) => `<th${i === 0 ? ' class="gs"' : ''}>${l}</th>`).join('')}</tr></thead><tbody>`;
     rows.slice().sort((a, b) => a.school.localeCompare(b.school, 'ko')).forEach(it => {
       const ss = series(it);
-      if (!ss.length) { h += `<tr class="split"><td class="sch"><a data-s="${esc(it.school)}">${esc(short(it.school))}</a></td><td colspan="14" class="note">정량 자료 없음(원문 참고)</td></tr>`; return; }
+      if (!ss.length) { h += `<tr class="split"><td class="sch"><a data-s="${esc(it.school)}">${esc(short(it.school))}</a></td><td colspan="${KS.leet.length + KS.gpa.length + 2}" class="note">정량 자료 없음(원문 참고)</td></tr>`; return; }
       ss.forEach((s, i) => {
         h += `<tr class="${i === 0 ? 'split' : ''}">${i === 0 ? `<td class="sch" rowspan="${ss.length}"><a data-s="${esc(it.school)}">${esc(short(it.school))}</a></td>` : ''}<td class="trk">${esc(s.track)}${s.basis ? `<small class="an-basis">${esc(s.basis)}</small>` : ''}</td>${cells(s, 'leet')}${cells(s, 'gpa')}<td class="num gs">${g(s, '평균', 'eng')}</td></tr>`;
       });
