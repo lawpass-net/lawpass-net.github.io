@@ -256,6 +256,50 @@
     });
     $('#pdT1').innerHTML = t + '</tbody>';
     $('#pdT1n').innerHTML = notes.map((n, i) => `<p class="pd-foot">*${i + 1} ${esc(n)}</p>`).join('');
+
+    // 표 ② 주차별 진행 속도(누적 비율)
+    const BL = PR.BLABEL, rowsW = R.rows.filter(r => r.cum);
+    let t2 = `<thead><tr><th>학년도</th>${BL.map(b => `<th>${b}</th>`).join('')}<th>주차 합 / 총계</th></tr></thead><tbody>`;
+    rowsW.slice().reverse().forEach(r => {
+      t2 += `<tr class="${r.included ? '' : 'off'}"><td class="sch">${r.year}</td>${r.pct.map((p, i) => `<td class="num">${p}%<small>${r.cum[i]}명</small></td>`).join('')}`
+        + `<td class="num">${r.weekSum} / ${pdNum(r.count)}${r.included ? '' : '<small>비율에서 뺌</small>'}</td></tr>`;
+    });
+    if (R.avgPct) t2 += `<tr class="split"><td class="sch"><b>평균</b></td>${R.avgPct.map(p => `<td class="num tot">${p}%</td>`).join('')}<td class="num">포함 ${R.inc}개 해</td></tr>`;
+    else if (rowsW.length) t2 += `<tr class="split"><td class="sch"><b>평균</b></td><td colspan="${BL.length + 1}" class="empty-t">기록 부족(포함 ${R.inc}개 해)</td></tr>`;
+    if (!rowsW.length) t2 = '<tbody><tr><td class="empty-t">주차별 제보가 없다.</td></tr>';
+    $('#pdT2').innerHTML = t2 + '</tbody>';
+    $('#pdChartBox').hidden = !rowsW.length;
+    pdChart = { rows: rowsW, avg: R.avgPct };   // 그래프는 render() → drawCharts()가 그린다
+  }
+  let pdChart = null;
+  const PD_COL = ['#9c8f6b', '#6b7fd7', '#2f9e6f', '#c97a2b', '#b0453f', '#7a5ab5'];   // 해마다 선 색(오래된 해부터)
+
+  function drawPredict() {
+    if (typeof Chart === 'undefined' || !pdChart || !pdChart.rows.length || !$('#view-predict').classList.contains('on')) return;
+    const { rows, avg } = pdChart;
+    const ds = rows.map(r => {
+      const col = PD_COL[PD.years.indexOf(r.year)] || '#999';
+      return { label: r.year + (r.included ? '' : '(제외)'), data: r.pct, cum: r.cum, borderColor: r.included ? col : col + '55', backgroundColor: r.included ? col : col + '55',
+        borderWidth: 2, borderDash: r.included ? [] : [4, 4], pointRadius: 2, tension: .2 };
+    });
+    if (avg) ds.push({ label: '평균', data: avg, borderColor: css('--ink'), backgroundColor: css('--ink'), borderWidth: 4, pointRadius: 3.5, tension: .2 });
+    chart('cPd', {
+      type: 'line',
+      data: { labels: PR.BLABEL, datasets: ds },
+      plugins: [{
+        id: 'pdNote',   // 그래프만 잘라 가도 남게 그림 안에 고지 한 줄
+        afterDraw(c) {
+          const { ctx, chartArea: a } = c; if (!a) return;
+          ctx.save(); ctx.font = "700 12.5px 'Pretendard Variable',sans-serif"; ctx.fillStyle = css('--ink-dim');
+          ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('과거 기록 참고용 · 예측 아님', a.left, a.width < 520 ? 22 : 4); ctx.restore();   // 좁으면 lpMark 아래 줄
+        }
+      }],
+      options: baseOpts({
+        scales: { x: { grid: { display: false } }, y: { min: 0, max: 100, grid: { color: css('--border') }, ticks: { stepSize: 25, callback: v => v + '%' } } },
+        plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, usePointStyle: true } },
+          tooltip: { callbacks: { label: c => `${c.dataset.label}: ${c.raw}%${c.dataset.cum ? ` · 누적 ${c.dataset.cum[c.dataIndex]}명` : ''}` } } }
+      })
+    });
   }
 
   // ---------------- 그래프 ----------------
@@ -283,6 +327,7 @@
     if (!$('#tab-chuhap').classList.contains('on')) return;
     if (state.view === 'school') drawSchool();
     if (state.view === 'compare') drawCompare();
+    if (state.view === 'predict') drawPredict();
   }
 
   function drawSchool() {

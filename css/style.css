@@ -366,3 +366,9 @@ a.bn-link:hover img{filter:brightness(1.04)}
   #viewSeg button{padding:7px 11px;font-size:14px}
   #viewSeg .full{display:none}#viewSeg .shortl{display:inline}
 }
+.card h3 .h3s{font-weight:400;font-size:13.5px;color:var(--ink-dim)}
+#pdChartBox{margin-bottom:10px}
+.pd-t2 td.sch,.pd-t2 thead th:first-child{position:sticky;left:0;z-index:1;background:var(--surface)}
+.pd-t2 thead th:first-child{background:var(--surface-2);z-index:2}
+.pd-t2 tr.off td.sch{background:color-mix(in srgb,var(--ink) 4%,var(--surface))}
+.pd-t2 th,.pd-t2 td.num{text-align:center}

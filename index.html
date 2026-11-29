@@ -92,6 +92,11 @@
       </div>
       <div class="card pad"><div class="pd-sum" id="pdSum"></div></div>
       <div class="card pad"><h3>① 연도별 추합 총계</h3><div class="scroll"><table class="grid pd-t1" id="pdT1"></table></div><div id="pdT1n"></div></div>
+      <div class="card pad"><h3>② 주차별 진행 속도 <small class="h3s">(누적 비율 · 주차별 제보 기준)</small></h3>
+        <div class="cv" id="pdChartBox"><canvas id="cPd"></canvas></div>
+        <div class="scroll"><table class="grid pd-t2" id="pdT2"></table></div>
+        <p class="pd-foot">분모는 그해 주차 칸 합이다. 주차 합이 총계의 80~120%인 해만 평균에 넣는다. 회색 줄은 주차별 제보가 총계와 맞지 않아 뺀 해다.</p>
+      </div>
       <div id="pdMore"></div>
       <p class="pd-foot" id="pdFoot"></p>
     </div>
