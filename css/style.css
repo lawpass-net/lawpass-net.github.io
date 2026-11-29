@@ -236,8 +236,8 @@ a.bn-link:hover img{filter:brightness(1.04)}
 .an-img{display:block;max-width:100%;height:auto;border-radius:6px}
 .an-basis{display:block;color:var(--ink-dim);font-size:12px}
 .an-cmp{min-width:760px}
-.an-cmp td.sch,.an-cmp thead th:first-child{position:sticky;left:0;z-index:1;background:var(--surface)}
-.an-cmp thead th:first-child{background:var(--surface-2);z-index:2}
+.an-cmp td.sch,.an-cmp thead tr:first-child th:first-child{position:sticky;left:0;z-index:1;background:var(--surface)}
+.an-cmp thead tr:first-child th:first-child{background:var(--surface-2);z-index:2}
 .an-sumh{font-size:17px;margin:22px 0 10px}
 .an-sumh a{font-size:13.5px;color:var(--accent);text-decoration:none;margin-left:6px}
 #tab-analysis .foot{border-top:1px solid var(--border);margin-top:18px}
@@ -304,6 +304,7 @@ a.bn-link:hover img{filter:brightness(1.04)}
 /* 학교 비교 정량 표: LEET·학점 6칸 묶음 */
 .an-cmp th.grp{text-align:center;border-bottom:1px solid var(--border)}
 .an-cmp th.gs,.an-cmp td.gs{border-left:2px solid var(--border)}
+.an-cmp thead tr + tr th,.an-cmp thead th.gs{text-align:center}  /* 숫자 칸(가운데 정렬)과 머리글을 맞춘다 */
 .an-cmp .an-scale{display:block;font-size:11px;font-weight:600;color:var(--ink-dim);line-height:1.1}
 .an-badge{margin-left:8px;font-size:12.5px;font-weight:800;color:#fff;background:var(--k);border-radius:999px;padding:2px 9px;letter-spacing:0}
 .an-cmp td.trk{white-space:nowrap;min-width:110px}
@@ -311,3 +312,8 @@ a.bn-link:hover img{filter:brightness(1.04)}
 .an-cmp td.num,.an-cmp th{white-space:nowrap}
 .an-cmp td.num{min-width:48px}
 #anCmpTop .an-sec.k-summary > h3{display:none}  /* 왼쪽 산점도 제목과 겹쳐 요약표 제목은 감춘다 */
+/* 학교 비교 정량 표: 머리글과 숫자를 가운데로 맞추고 숫자 칸 폭을 고르게 */
+.an-cmp thead th{text-align:center;vertical-align:middle}
+.an-cmp thead tr:first-child th:nth-child(-n+2){text-align:left}
+.an-cmp td.num{text-align:center;width:64px}
+.an-cmp thead tr:nth-child(2) th{width:64px}
