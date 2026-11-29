@@ -420,7 +420,7 @@
       ch.update();
     } else if (typeof Chart !== 'undefined' && pts.length) charts.cmp = new Chart($('#anCmp'), {
       type: 'scatter',
-      data: { datasets: GROUPS.map((g, i) => ({ label: GL[g] || g, data: dsData[i], backgroundColor: gc[g], borderColor: gc[g], pointRadius: c => c.chart.width < 520 ? 4 : 6, pointHoverRadius: c => c.chart.width < 520 ? 6 : 8 })) },
+      data: { datasets: GROUPS.map((g, i) => ({ label: GL[g] || g, data: dsData[i], backgroundColor: gc[g], borderColor: gc[g], pointRadius: c => c.chart.width < 520 ? 4 : c.chart.width >= 1000 ? 7 : 6, pointHoverRadius: c => c.chart.width < 520 ? 6 : 9 })) },
       options: {
         responsive: true, maintainAspectRatio: false, animation: false,   // 처음 그릴 때는 아래에서 솟아오르지 않게 애니메이션 없이
         plugins: {
@@ -428,8 +428,8 @@
           tooltip: { callbacks: { label: c => `${short(c.raw.s)} · LEET ${c.raw.x} · 학점 ${c.raw.y} (${c.raw.t})` } }
         },
         scales: {
-          x: { min: B.x0, max: B.x1, ticks: { stepSize: 5, font: c => ({ size: c.chart.width < 520 ? 10 : 12 }) }, title: { display: true, text: 'LEET 평균' }, grid: { color: css('--border') } },
-          y: { min: B.y0, max: B.y1, ticks: { stepSize: 1, font: c => ({ size: c.chart.width < 520 ? 10 : 12 }) }, title: { display: c => c.chart.width >= 520, text: '학점 평균(100점 환산·백분위)' }, grid: { color: css('--border') } }
+          x: { min: B.x0, max: B.x1, ticks: { stepSize: 5, font: c => ({ size: c.chart.width < 520 ? 10 : c.chart.width >= 1000 ? 13 : 12 }) }, title: { display: true, text: 'LEET 평균' }, grid: { color: css('--border') } },
+          y: { min: B.y0, max: B.y1, ticks: { stepSize: 1, font: c => ({ size: c.chart.width < 520 ? 10 : c.chart.width >= 1000 ? 13 : 12 }) }, title: { display: c => c.chart.width >= 520, text: '학점 평균(100점 환산·백분위)' }, grid: { color: css('--border') } }
         },
         onClick: (e, els) => { if (els.length) { const el = els[0]; goSchool(charts.cmp.data.datasets[el.datasetIndex].data[el.index].s); } }
       },
@@ -437,11 +437,11 @@
         const avg = ch.$avg; if (!avg) return; const { ctx, chartArea: a, scales: { x, y } } = ch; ctx.save(); ctx.strokeStyle = css('--ink-dim'); ctx.setLineDash([6, 5]); ctx.lineWidth = 1.2;
         const px = x.getPixelForValue(avg.L), py = y.getPixelForValue(avg.G);
         ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.moveTo(a.left, py); ctx.lineTo(a.right, py); ctx.stroke();
-        ctx.setLineDash([]); ctx.fillStyle = css('--ink-dim'); ctx.font = '700 11.5px Pretendard, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+        ctx.setLineDash([]); ctx.fillStyle = css('--ink-dim'); ctx.font = `800 ${ch.width >= 1000 ? 14 : ch.width < 520 ? 10.5 : 12}px Pretendard, sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
         ctx.fillText(`전체 평균 LEET ${avg.L}`, px + 4, a.bottom - 4); ctx.textAlign = 'right'; ctx.fillText(`전체 평균 학점 ${avg.G}`, a.right - 4, py - 3); ctx.restore();
       } }, { id: 'anLabels', afterDatasetsDraw(ch) {
         // 학교 이름이 겹치지 않게: 오른쪽 → 왼쪽 → 위 → 아래 → 대각선 순으로 빈 자리를 찾고, 다 막히면 조금 떨어진 자리에 가는 선으로 잇는다
-        const sm = ch.width < 520, fs = sm ? 10 : 12;
+        const sm = ch.width < 520, fs = sm ? 10 : ch.width >= 1000 ? 14 : 12;   // 넓으면 학교 이름을 키운다
         const ctx = ch.ctx; ctx.save(); ctx.font = `700 ${fs}px Pretendard, sans-serif`; ctx.textBaseline = 'middle';
         const a = ch.chartArea, H = fs + 2, placed = [], items = [];
         ch.data.datasets.forEach((d, di) => ch.getDatasetMeta(di).data.forEach((pt, i) => {
@@ -452,7 +452,7 @@
         const hit = b => b.x0 < a.left || b.x1 > a.right || b.y0 < a.top || b.y1 > a.bottom || placed.some(p => b.x0 < p.x1 && b.x1 > p.x0 && b.y0 < p.y1 && b.y1 > p.y0);
         items.sort((p, q) => p.y - q.y || p.x - q.x).forEach(it => {
           const c = (dx, dy, al) => { const x0 = al === 'left' ? it.x + dx : al === 'right' ? it.x + dx - it.w : it.x + dx - it.w / 2; return { x0, x1: x0 + it.w, y0: it.y + dy - H / 2, y1: it.y + dy + H / 2, tx: it.x + dx, ty: it.y + dy, al }; };
-          const o = sm ? 6 : 9, v = sm ? 10 : 13;
+          const o = sm ? 6 : fs > 12 ? 11 : 9, v = sm ? 10 : fs > 12 ? 15 : 13;
           const cands = [c(o, 0, 'left'), c(-o, 0, 'right'), c(0, -v, 'center'), c(0, v, 'center'), c(o - 2, -v + 1, 'left'), c(o - 2, v - 1, 'left'), c(-o + 2, -v + 1, 'right'), c(-o + 2, v - 1, 'right')];
           let b = cands.find(x => !hit(x)), lead = false;
           if (!b) { lead = true; b = [c(16, -22, 'left'), c(16, 22, 'left'), c(-16, -22, 'right'), c(-16, 22, 'right'), c(26, 0, 'left'), c(-26, 0, 'right')].find(x => !hit(x)) || cands[0]; }
