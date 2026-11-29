@@ -343,25 +343,57 @@
   function renderCompare() {
     const y = st.year;
     const rows = D.items.filter(x => x.year === y && x.school !== SUMMARY);
+    const sum = D.items.find(x => x.year === y && x.school === SUMMARY);
+    // 맨 위: 25개 로스쿨 요약(정량 분포표 등)
+    $('#anCmpTop').innerHTML = sum ? `<h3 class="an-sumh">${esc(sum.title)}${sum.url ? ` <a href="${esc(cafe(sum.url))}" target="_blank" rel="noopener">카페 원문 ›</a>` : ''}</h3><div class="an-secs">${sum.sections.filter(x => !HIDE_KEYS.includes(x.key)).map(sectionHtml).join('')}</div>` : '';
     if (y === 2022 || !rows.length) {
-      $('#anCmpWrap').hidden = true;
+      $('#anCmpWrap').hidden = true; if (charts.cmp) { charts.cmp.destroy(); charts.cmp = null; }
       $('#anCmpBody').innerHTML = `<p class="an-empty">${y}학년도는 카페 분석 글이 없다. 학교별 분석 화면에서 법률저널 기사 링크를 볼 수 있다.</p>`;
       return;
     }
-    $('#anCmpWrap').hidden = false;
-    $('#anCmpTitle').textContent = `${y}학년도 학교별 신입생 평균 LEET(대표 전형)`;
-    const reps = rows.map(it => ({ it, r: rep(it) })).filter(x => x.r).sort((a, b) => num(b.r.stats['평균'].leet) - num(a.r.stats['평균'].leet));
-    $('#anCmp').parentElement.style.height = Math.max(260, reps.length * 24 + 60) + 'px';
+    // LEET-학점 산점도: 대표 전형의 LEET 평균 × 학점 평균. 학점은 100점 환산·백분위로 공개한 학교만(평점 4.5·4.3 만점은 축이 달라 뺀다)
+    const pts = [], out = [];
+    // 2025·2026처럼 요약표에 25개교 학점 평균(백분위)이 있으면 그 값을 쓴다
+    const st0 = sum && sum.sections.find(x => (x.head || [])[0] && x.head[0].some(h => /학점\s*평균/.test(h)));
+    if (st0) {
+      const hd = st0.head[0].map(h => cellOf(h).t), iL = hd.findIndex(h => /LEET/.test(h)), iG = hd.findIndex(h => /학점/.test(h)), iT = hd.findIndex(h => /전형/.test(h));
+      const full = n => rows.map(it => it.school).find(sc => sc.startsWith(n) || short(sc).startsWith(n) || (n === '외대' && /한국외국어/.test(sc)) || (n === '시립' && /시립/.test(sc)));
+      st0.rows.forEach(r => { const sc = full(cellOf(r[0]).t), L = num(cellOf(r[iL]).t), G = num(cellOf(r[iG]).t);
+        if (sc && L != null && G != null) pts.push({ x: G, y: L, s: sc, t: iT >= 0 ? cellOf(r[iT]).t : '', g: (D.lawGroups || {})[sc] || 'regional' }); });
+    }
+    if (!pts.length) rows.forEach(it => {
+      const r = rep(it); if (!r) return;
+      const L = num(r.stats['평균'] && r.stats['평균'].leet), G = parseVal(r.stats['평균'] && r.stats['평균'].gpa);
+      if (L == null) return;
+      if (!G || G.v <= 5) { out.push(short(it.school)); return; }
+      pts.push({ x: G.v, y: L, s: it.school, t: r.track, g: (D.lawGroups || {})[it.school] || 'regional' });
+    });
+    $('#anCmpWrap').hidden = !pts.length;
+    $('#anCmpTitle').textContent = `${y}학년도 학교별 신입생 평균 LEET-학점(대표 전형)`;
+    $('#anCmpHint').textContent = '가로는 학점 평균(100점 환산·백분위), 세로는 LEET 평균이다. 점을 누르면 그 학교 분석으로 이동한다.' + (out.length ? ` 학점을 평점(4.5·4.3 만점)이나 범위로 공개한 학교(${out.join('·')})는 축이 달라 뺐다.` : '');
+    $('#anCmp').parentElement.style.height = '460px';
     if (charts.cmp) charts.cmp.destroy();
-    if (typeof Chart !== 'undefined') charts.cmp = new Chart($('#anCmp'), {
-      type: 'bar',
-      data: { labels: reps.map(x => short(x.it.school)), datasets: [{ label: '평균 LEET', data: reps.map(x => num(x.r.stats['평균'].leet)), backgroundColor: css('--accent'), borderRadius: 3, tracks: reps.map(x => x.r.track) }] },
+    const GL = D.groupLabels || {}, gc = { big: css('--accent'), mini: css('--ga'), regional: css('--intA') };
+    if (typeof Chart !== 'undefined' && pts.length) charts.cmp = new Chart($('#anCmp'), {
+      type: 'scatter',
+      data: { datasets: ['big', 'mini', 'regional'].map(g => ({ label: GL[g] || g, data: pts.filter(p => p.g === g), backgroundColor: gc[g], borderColor: gc[g], pointRadius: 6, pointHoverRadius: 8 })).filter(d => d.data.length) },
       options: {
-        indexAxis: 'y', responsive: true, maintainAspectRatio: false, animation: { duration: 250 },
-        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `평균 LEET ${c.raw} · ${c.dataset.tracks[c.dataIndex]}` } } },
-        scales: { x: { grid: { color: css('--border') }, min: Math.floor(Math.min(...reps.map(x => num(x.r.stats['평균'].leet))) / 5) * 5 - 5 }, y: { grid: { display: false } } },
-        onClick: (e, els) => { if (els.length) goSchool(reps[els[0].index].it.school); }
-      }
+        responsive: true, maintainAspectRatio: false, animation: { duration: 250 },
+        plugins: {
+          legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 10 } },
+          tooltip: { callbacks: { label: c => `${short(c.raw.s)} · LEET ${c.raw.y} · 학점 ${c.raw.x} (${c.raw.t})` } }
+        },
+        scales: {
+          x: { title: { display: true, text: '학점 평균(100점 환산·백분위)' }, grid: { color: css('--border') } },
+          y: { title: { display: true, text: 'LEET 평균' }, grid: { color: css('--border') } }
+        },
+        onClick: (e, els) => { if (els.length) { const el = els[0]; goSchool(charts.cmp.data.datasets[el.datasetIndex].data[el.index].s); } }
+      },
+      plugins: [{ id: 'anLabels', afterDatasetsDraw(ch) {
+        const ctx = ch.ctx; ctx.save(); ctx.font = '700 12px Pretendard, sans-serif'; ctx.fillStyle = css('--ink'); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ch.data.datasets.forEach((d, di) => ch.getDatasetMeta(di).data.forEach((pt, i) => ctx.fillText(short(d.data[i].s).replace(/대$/, ''), pt.x + 8, pt.y)));
+        ctx.restore();
+      } }]
     });
     // 표: 학교·전형별 정량 요약(원문 그대로)
     const g = (s, k, f) => s.stats[k] && s.stats[k][f] ? esc(s.stats[k][f]) : '<span class="empty">·</span>';
@@ -375,8 +407,6 @@
       });
     });
     h += '</tbody></table></div><p class="hint">학점은 학교마다 반영 방식(4.5·4.3 만점, 백분위 등)이 달라 그대로 비교할 수 없다. 학교 이름을 누르면 그 학교 분석으로 이동한다.</p>';
-    const sum = D.items.find(x => x.year === y && x.school === SUMMARY);
-    if (sum) h += `<h3 class="an-sumh">${esc(sum.title)}${sum.url ? ` <a href="${esc(cafe(sum.url))}" target="_blank" rel="noopener">카페 원문 ›</a>` : ''}</h3><div class="an-secs">${sum.sections.filter(x => !HIDE_KEYS.includes(x.key)).map(sectionHtml).join('')}</div>`;
     $('#anCmpBody').innerHTML = h;
   }
 
