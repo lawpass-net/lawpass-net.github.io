@@ -190,8 +190,8 @@
     const it = item(st.year, st.school);
     let h = '';
     if (st.year === 2022) {
-      const u = D.lec2022 && D.lec2022[st.school];
-      h = `<div class="card pad an-head"><h2>2022학년도 ${esc(st.school)}</h2><p class="an-empty">2022학년도는 카페 분석 글이 없다. 법률저널의 합격자 분석 기사를 참고해 주세요.</p>${u ? `<div class="an-links"><a class="an-btn" href="${esc(u)}" target="_blank" rel="noopener">법률저널 2022학년도 ${esc(short(st.school))} 합격자 분석 ›</a></div>` : ''}</div>`;
+      const u = D.lec2022 && D.lec2022[st.school], g22 = D.gongsi2022 && D.gongsi2022[st.school];
+      h = `<div class="card pad an-head"><h2>2022학년도 ${esc(st.school)}</h2><p class="an-empty">2022학년도는 카페 분석 글이 없다. 법률저널의 합격자 분석 기사를 참고해 주세요.</p>${u || g22 ? `<div class="an-links">${u ? `<a class="an-btn" href="${esc(u)}" target="_blank" rel="noopener">법률저널 2022학년도 ${esc(short(st.school))} 합격자 분석 ›</a>` : ''}${g22 ? `<a class="an-btn ghost" href="${esc(g22)}" target="_blank" rel="noopener">학교 공시자료 ›</a>` : ''}</div>` : ''}</div>`;
     } else if (!it) {
       h = `<div class="card pad an-head"><h2>${st.year}학년도 ${esc(st.school)}</h2><p class="an-empty">이 학년도 분석 자료가 없다.</p></div>`;
     } else {
