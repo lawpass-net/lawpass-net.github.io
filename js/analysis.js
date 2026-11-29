@@ -371,13 +371,14 @@
     });
     return { pts, out };
   }
-  // 모든 학년도에 같은 축 범위를 쓴다(LEET 5점, 학점 1점 단위로 넓힘)
-  let _bounds = null;
-  function cmpBounds() {
-    if (_bounds) return _bounds;
-    const all = years().filter(y => y !== 2022).flatMap(y => cmpPoints(y).pts);
+  // 축 범위는 학년도 묶음 안에서 통일한다: 2023~2026학년도 한 묶음, 2019~2021학년도 한 묶음(LEET 5점, 학점 1점 단위로 넓힘)
+  const _bounds = {};
+  function cmpBounds(y) {
+    const grp = y >= 2023 ? 'new' : 'old';
+    if (_bounds[grp]) return _bounds[grp];
+    const all = years().filter(v => v !== 2022 && (v >= 2023) === (grp === 'new')).flatMap(v => cmpPoints(v).pts);
     const xs = all.map(p => p.x), ys = all.map(p => p.y);
-    return (_bounds = { x0: Math.floor(Math.min(...xs) / 5) * 5, x1: Math.ceil(Math.max(...xs) / 5) * 5, y0: Math.floor(Math.min(...ys)), y1: Math.min(100, Math.ceil(Math.max(...ys))) });
+    return (_bounds[grp] = { x0: Math.floor(Math.min(...xs) / 5) * 5, x1: Math.ceil(Math.max(...xs) / 5) * 5, y0: Math.floor(Math.min(...ys)), y1: Math.min(100, Math.ceil(Math.max(...ys))) });
   }
 
   function renderCompare() {
@@ -394,7 +395,7 @@
       return;
     }
     const { pts, out } = cmpPoints(y);
-    const B = cmpBounds();
+    const B = cmpBounds(y);
     $('#anCmpWrap').hidden = !pts.length;
     $('#anCmpTitle').textContent = `${y}학년도 학교별 신입생 평균 LEET-학점(대표 전형)`;
     // 전체 평균(요약표 '전체 평균' 줄)은 점선으로 긋는다
