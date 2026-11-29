@@ -299,7 +299,8 @@ a.bn-link:hover img{filter:brightness(1.04)}
 .an-cmp-grid #anCmpTop .an-sumh{margin-top:0}
 .an-cmp-grid #anCmpTop .an-t{font-size:13px}
 .an-cmp-grid #anCmpTop .an-t th,.an-cmp-grid #anCmpTop .an-t td{padding:4px 7px}
-@media (max-width:980px){.an-cmp-grid{grid-template-columns:1fr}.an-cmp-grid #anCmpWrap .cv{height:460px}}
+@media (max-width:980px){.an-cmp-grid{grid-template-columns:1fr}.an-cmp-grid #anCmpWrap .cv{height:540px}}
+@media (max-width:560px){.an-cmp-grid #anCmpWrap .cv{height:clamp(420px,125vw,560px)}.an-cmp-grid #anCmpWrap.card.pad{padding:12px 8px}}
 
 /* 학교 비교 정량 표: LEET·학점 6칸 묶음 */
 .an-cmp th.grp{text-align:center;border-bottom:1px solid var(--border)}
