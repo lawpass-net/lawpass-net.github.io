@@ -291,7 +291,8 @@
         label: k + (ui ? ' ▲' : ''), data, yAxisID: ui ? 'y1' : 'y',
         raws: rows.map(e => e.unit === u && e.vals[k] ? e.vals[k].raw : ''),
         borderColor: color, backgroundColor: color, borderDash: style[k], tension: .2, spanGaps: true,
-        pointRadius: ui ? 5 : 4, pointStyle: ui ? 'triangle' : 'circle'
+        borderWidth: k === '평균' ? 4.5 : 1.8, order: k === '평균' ? 0 : 1,
+        pointRadius: k === '평균' ? (ui ? 7 : 6) : (ui ? 4 : 3), pointStyle: ui ? 'triangle' : 'circle'
       });
     }));
     const notes = [];
