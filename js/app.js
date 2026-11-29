@@ -211,9 +211,11 @@
   const pdShort = n => n.replace(/대학교$/, '대').replace('한국외국어대', '한국외대').replace('이화여자대', '이화여대').replace('서울시립대', '시립대');
 
   function pdGroupOf(school) {
-    const opts = PR.groupOptions(C.groups[school]).filter(g => g !== '합계');
+    // 가·나 분할 학교는 '가+나 합계'까지 셋. 통합한 해가 많은 학교(동아대)는 합계로 연다
+    const opts = PR.groupOptions(C.groups[school]);
     if (state.pgroup && opts.includes(state.pgroup)) return { opts, g: state.pgroup };
-    const g = opts.includes(state.group) ? state.group : opts[0];
+    const def = PR.defaultGroup(DATA, school, C.groups[school], PD);
+    const g = def === '합계' ? def : opts.includes(state.group) ? state.group : def;
     return { opts, g };
   }
 
