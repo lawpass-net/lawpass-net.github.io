@@ -121,7 +121,14 @@
     const notes = (s.notes || []).filter(n => !/^그래프 비교선/.test(n));
     let chart = '';
     if (COMP_KEYS.includes(s.key) && s.rows && s.rows.length) { const c = compData(s); if (c) { compQueue.push(c); chart = `<div class="an-comp"><div class="cv"><canvas data-comp="${compQueue.length - 1}"></canvas></div></div>`; } }
-    return `<div class="card pad an-sec k-${esc(s.key || 'other')}"><h3>${esc(s.title || '')}</h3>${tableHtml(s, chart)}${notes.length ? `<ul class="an-notes">${notes.map(n => `<li>${linkify(n.replace(/^[-*※]\s*/, ''))}</li>`).join('')}</ul>` : ''}</div>`;
+    // 정량 표: 학점을 평점으로 공개했으면 제목 옆에 만점 배지(머리글 '학점(4.3)'·'학점(4.5)' 또는 값의 '/4.5')
+    let badge = '';
+    if (s.key === 'quant') {
+      const hs = JSON.stringify(s.head || []), gp = (s.series || []).flatMap(x => Object.values(x.stats || {}).map(v => v && v.gpa)).filter(Boolean);
+      const low = gp.some(v => { const p = parseVal(v); return p && p.v <= 5; }) || gp.some(v => /\/\s*4\.[35]/.test(v));
+      if (low) { const m = hs.match(/학점\s*\(?\s*(4\.[35])/) || gp.join(' ').match(/\/\s*(4\.[35])/); badge = `<span class="an-badge">학점 ${m ? m[1] : '4.5'} 만점</span>`; }
+    }
+    return `<div class="card pad an-sec k-${esc(s.key || 'other')}"><h3>${esc(s.title || '')}${badge}</h3>${tableHtml(s, chart)}${notes.length ? `<ul class="an-notes">${notes.map(n => `<li>${linkify(n.replace(/^[-*※]\s*/, ''))}</li>`).join('')}</ul>` : ''}</div>`;
   }
 
   // ---------- 구성비율 꺾은선(출신대학·연령·계열) ----------
@@ -410,7 +417,7 @@
       const ss = series(it);
       if (!ss.length) { h += `<tr class="split"><td class="sch"><a data-s="${esc(it.school)}">${esc(short(it.school))}</a></td><td colspan="14" class="note">정량 자료 없음(원문 참고)</td></tr>`; return; }
       ss.forEach((s, i) => {
-        h += `<tr class="${i === 0 ? 'split' : ''}">${i === 0 ? `<td class="sch" rowspan="${ss.length}"><a data-s="${esc(it.school)}">${esc(short(it.school))}</a></td>` : ''}<td>${esc(s.track)}${s.basis ? `<small class="an-basis">${esc(s.basis)}</small>` : ''}</td>${cells(s, 'leet')}${cells(s, 'gpa')}<td class="num gs">${g(s, '평균', 'eng')}</td></tr>`;
+        h += `<tr class="${i === 0 ? 'split' : ''}">${i === 0 ? `<td class="sch" rowspan="${ss.length}"><a data-s="${esc(it.school)}">${esc(short(it.school))}</a></td>` : ''}<td class="trk">${esc(s.track)}${s.basis ? `<small class="an-basis">${esc(s.basis)}</small>` : ''}</td>${cells(s, 'leet')}${cells(s, 'gpa')}<td class="num gs">${g(s, '평균', 'eng')}</td></tr>`;
       });
     });
     h += '</tbody></table></div><p class="hint">학점은 학교마다 반영 방식이 달라 그대로 비교할 수 없다. 평점으로 공개한 학교는 평균 옆에 만점(/4.5·/4.3)을 적었고, 나머지는 100점 환산·백분위다. 학교 이름을 누르면 그 학교 분석으로 이동한다.</p>';

@@ -305,3 +305,8 @@ a.bn-link:hover img{filter:brightness(1.04)}
 .an-cmp th.grp{text-align:center;border-bottom:1px solid var(--border)}
 .an-cmp th.gs,.an-cmp td.gs{border-left:2px solid var(--border)}
 .an-cmp .an-scale{display:block;font-size:11px;font-weight:600;color:var(--ink-dim);line-height:1.1}
+.an-badge{margin-left:8px;font-size:12.5px;font-weight:800;color:#fff;background:var(--k);border-radius:999px;padding:2px 9px;letter-spacing:0}
+.an-cmp td.trk{white-space:nowrap;min-width:110px}
+.an-cmp td.trk .an-basis{display:block;white-space:nowrap}
+.an-cmp td.num,.an-cmp th{white-space:nowrap}
+.an-cmp td.num{min-width:48px}
