@@ -331,3 +331,38 @@ a.bn-link:hover img{filter:brightness(1.04)}
 .an-cmp-grid #anCmpWrap .cv canvas{position:absolute;inset:0}
 
 .bar > .yseg{min-width:0}   /* 학년도 버튼이 많으면 가로로 밀어 보기(페이지가 옆으로 넘치지 않게) */
+
+/* ---- 추합현황 '2027학년도 예측' 보기(js/predict.js) ---- */
+.seg.dim{opacity:.38;pointer-events:none}
+#viewSeg .shortl{display:none}
+.pd-notice{background:color-mix(in srgb,#f2c94c 18%,var(--surface));border:1px solid color-mix(in srgb,#d9a400 45%,var(--border));border-radius:var(--r);padding:13px 16px;margin:0 0 14px;font-size:15px;line-height:1.65}
+.pd-notice .short{display:none}
+.pd-pick{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;position:sticky;top:76px;z-index:5;background:var(--bg);padding:8px 0}
+.pd-sum{display:grid;gap:6px;font-size:15.5px}
+.pd-sum .big{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.pd-sum .big em{font-style:normal;color:var(--accent)}
+.pd-sum .cap{background:var(--surface-2);border-radius:8px;padding:8px 12px;font-size:14.5px}
+.pd-sum .cap b{color:#b0453f}
+.pd-stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}
+.pd-stat div{background:var(--surface-2);border-radius:8px;padding:8px 10px;text-align:center}
+.pd-stat small{display:block;color:var(--ink-dim);font-size:13px}
+.pd-stat strong{font-size:24px;font-weight:900}
+.pd-stat span{display:block;font-size:12.5px;color:var(--ink-dim)}
+.pd-stat i{font-style:normal}
+#view-predict .grid tr.off td{color:var(--ink-dim);background:color-mix(in srgb,var(--ink) 4%,var(--surface))}
+#view-predict .grid td small{display:block;font-size:11.5px;color:var(--ink-dim);font-weight:400}
+#view-predict .grid td.guess{color:var(--ink-dim);font-style:italic}
+#view-predict .grid td[title]{cursor:help;text-decoration:underline dotted color-mix(in srgb,var(--ink-dim) 60%,transparent);text-underline-offset:3px}
+#view-predict .empty-t{color:var(--ink-dim)}
+#view-predict sup{font-size:11px;color:var(--ink-dim)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:0 6px;border-radius:999px;margin-left:4px;white-space:nowrap}
+.tag.v{background:#fde8e6;color:#d1302a}.tag.r{background:var(--surface-2);color:var(--ink-dim)}.tag.c{background:#ece9e2;color:#6b6558}
+@media (prefers-color-scheme:dark){.tag.v{background:#4a2421;color:#ff7b72}.tag.c{background:#3a3527;color:#b8b09b}}
+.pd-foot{font-size:13px;color:var(--ink-dim);margin:6px 2px 0}
+@media(max-width:820px){
+  .pd-notice .long{display:none}.pd-notice .short{display:block}
+  .pd-stat strong{font-size:20px}
+  .pd-stat .yl{display:none}
+  #viewSeg button{padding:7px 11px;font-size:14px}
+  #viewSeg .full{display:none}#viewSeg .shortl{display:inline}
+}

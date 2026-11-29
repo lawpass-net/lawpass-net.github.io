@@ -123,12 +123,15 @@
     const list = [...names].sort((a, b) => a.localeCompare(b, 'ko'));
     state.school = state.school || list[0];
     $('#schoolSel').innerHTML = list.map(n => `<option ${n === state.school ? 'selected' : ''}>${esc(n)}</option>`).join('');
+    if (PD) $('#pdSchool').innerHTML = Object.keys(C.groups).sort((a, b) => a.localeCompare(b, 'ko')).map(n => `<option ${n === state.school ? 'selected' : ''}>${esc(n)}</option>`).join('');
   }
   segment($('#yearSeg'), 'y', v => { state.year = +v; render(); track('year_select', { year: +v }); });
   segment($('#groupSeg'), 'g', v => { state.group = v; render(); track('group_select', { group: v }); });
   segment($('#viewSeg'), 'v', v => { state.view = v; render(); track('view_select', { view: v }); });
   $('#q').addEventListener('input', e => { state.q = e.target.value.trim(); render(); });
   $('#schoolSel').addEventListener('change', e => { state.school = e.target.value; render(); });
+  $('#pdSchool').addEventListener('change', e => { state.school = e.target.value; state.pgroup = ''; $('#schoolSel').value = state.school; render(); });
+  $('#pdGroup').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { state.pgroup = b.dataset.g; render(); } });
 
   function goSchool(name) {
     state.school = name; state.view = 'school';
@@ -145,8 +148,10 @@
 
   function render() {
     document.querySelectorAll('#tab-chuhap .view').forEach(v => v.classList.toggle('on', v.id === 'view-' + state.view));
+    $('#yearSeg').classList.toggle('dim', state.view === 'predict');   // 예측 보기는 여러 해 묶음이라 연도 선택이 의미 없다
     renderTable();
     if (state.view === 'school') renderSchoolHist();
+    if (state.view === 'predict') renderPredict();
     drawCharts();
   }
 
@@ -187,6 +192,70 @@
       });
     });
     $('#schoolHist').innerHTML = h + '</tbody>';
+  }
+
+  // ---------------- 2027학년도 예측(추합 참고표) ----------------
+  // 계산한 예상 인원은 내지 않는다. predict.years 기록을 학교·군 단위로 정리할 뿐이다(js/predict.js).
+  const PD = C.predict && window.Predict ? C.predict : null;
+  const PR = window.Predict;
+  if (PD) {
+    const y0 = PD.years[0], y1 = PD.years[PD.years.length - 1];
+    $('#pdBtn').innerHTML = `<span class="full">${PD.target}학년도 예측</span><span class="shortl">${PD.target} 예측</span>`;
+    $('#pdNotice').innerHTML = `<span class="long">이 화면은 계산으로 만든 예상 인원을 내지 않는다. ${y0}~${y1}학년도 추합 기록을 정리한 참고 자료다. 이 기간 값은 대부분 정보공개청구로 확인한 값(<span class="vf">빨간 글자</span>)이다. 올해 추합 인원은 등록 포기·결원 보충·특별전형 운영에 따라 과거와 크게 다를 수 있다. <b>특히 ${PD.supplement.until + 1}학년도부터 결원 보충 한도가 입학정원의 ${Math.round(PD.supplement.before * 100)}%에서 ${Math.round(PD.supplement.after * 100)}%로 줄어들기 때문에, 과거 기록보다 추합 인원이 적을 수 있다.</b></span>`
+      + `<span class="short">계산된 예상치가 아니라 ${y0}~${y1} 기록 정리다. <b>${PD.supplement.until + 1}학년도부터 결보 한도가 ${Math.round(PD.supplement.before * 100)}%→${Math.round(PD.supplement.after * 100)}%로 줄어 추합이 적을 수 있다.</b></span>`;
+    $('#pdFoot').textContent = `추합 기록: 구글 추가합격자 현황 시트(수험생 제보) + 박도현 변호사 정보공개청구 확인값(빨간 글자). 값의 기준은 각 학교 원자료다. 입학정원: 각 학교 ${PD.target}학년도 입학요강.`;
+  } else $('#pdBtn').remove();
+
+  const pdName = g => g === '합계' ? '가+나 합계' : g;
+  const pdNum = (v, plus) => v == null ? '–' : v + (plus ? '+' : '');
+  const pdShort = n => n.replace(/대학교$/, '대').replace('한국외국어대', '한국외대').replace('이화여자대', '이화여대').replace('서울시립대', '시립대');
+
+  function pdGroupOf(school) {
+    const opts = PR.groupOptions(C.groups[school]).filter(g => g !== '합계');
+    if (state.pgroup && opts.includes(state.pgroup)) return { opts, g: state.pgroup };
+    const g = opts.includes(state.group) ? state.group : opts[0];
+    return { opts, g };
+  }
+
+  function renderPredict() {
+    if (!PD) return;
+    if (!C.groups[state.school]) state.school = $('#pdSchool').value;
+    $('#pdSchool').value = state.school;
+    const { opts, g } = pdGroupOf(state.school);
+    state.pgroup = g;
+    $('#pdGroup').innerHTML = opts.map(x => `<button data-g="${x}" class="${x === g ? 'on' : ''}">${pdName(x)}</button>`).join('');
+    const R = PR.summarize(DATA, state.school, g, PD), st = R.stat;
+    const cap = PR.supplementCap(PD.quota[state.school], PD.supplement);
+    const y0 = PD.years[0], y1 = PD.years[PD.years.length - 1];
+
+    // 요약
+    let h = `<div class="big">${esc(pdShort(state.school))} <em>${pdName(g)}</em> · ${y0}~${y1} 추합 총계</div>`;
+    if (st && st.n >= 2) {
+      h += `<div class="pd-stat">`
+        + `<div><small>최소</small><strong>${pdNum(st.min.v, st.min.plus)}</strong><span>${st.min.year}<i class="yl">학년도</i></span></div>`
+        + `<div title="평균 ${st.avg.toFixed(1)}명"><small>평균</small><strong>${Math.round(st.avg)}</strong><span>${st.avg.toFixed(1)}명<i class="yl"> · ${st.n}개 해</i></span></div>`
+        + `<div><small>최대</small><strong>${pdNum(st.max.v, st.max.plus)}</strong><span>${st.max.year}<i class="yl">학년도</i></span></div></div>`;
+      h += `<div>기록 ${st.n}개 해 중 <span class="vf">확인값 ${st.vf}개 해</span>${st.n - st.vf ? ` · 제보값 ${st.n - st.vf}개 해` : ''}${st.flag ? ' · ※ 제보 추정치 포함' : ''}</div>`;
+    } else h += `<div>기록 부족(${st ? st.n : 0}개 해)${st ? ` · ${st.min.year}학년도 ${pdNum(st.min.v, st.min.plus)}명` : ''}</div>`;
+    if (R.avgPct) h += `<div>1주차까지 평균 <b>${R.avgPct[0]}%</b>, 3주차까지 평균 <b>${R.avgPct[2]}%</b>가 나왔다(${R.inc}개 해 기준).</div>`;
+    if (cap) h += `<div class="cap">결원 보충 한도(학교 전체): ${PD.supplement.until}학년도까지 정원 ${cap.q}명의 ${Math.round(PD.supplement.before * 100)}% 최대 ${cap.a}명 → <b>${PD.supplement.until + 1}학년도부터 ${Math.round(PD.supplement.after * 100)}% 최대 ${cap.b}명</b>${cap.bonus ? ` (정원 ${PD.supplement.smallBonus.maxQuota}명 이하 +${cap.bonus}명 포함)` : ''}</div>`;
+    $('#pdSum').innerHTML = h;
+
+    // 표 ① 연도별 총계(최신 해가 위)
+    let t = '<thead><tr><th>학년도</th><th>시트 원문</th><th>센 인원</th><th>구분</th></tr></thead><tbody>';
+    const notes = [];
+    R.rows.slice().reverse().forEach(r => {
+      const mark = r.note ? (notes.push(r.note), ' <sup>*' + notes.length + '</sup>') : '';
+      if (r.empty) { t += `<tr class="off"><td class="sch">${r.year}</td><td colspan="3" class="empty-t">기록 없음${mark}</td></tr>`; return; }
+      if (r.combined) { t += `<tr class="off"><td class="sch">${r.year}</td><td>${esc(r.raw)}</td><td class="num">${pdNum(r.count)}</td><td><span class="tag c">가·나 통합</span> 통계 제외</td></tr>`; return; }
+      const raw = r.verified ? `<span class="vf">${esc(r.raw)}</span>` : esc(r.raw);
+      const how = r.count == null ? '<small>인원 미상</small>' : r.special ? `<small>${r.n} + 특별 ${r.special}</small>` : r.plus ? '<small>이상</small>' : '';
+      t += `<tr><td class="sch">${r.year}</td><td class="${r.guess ? 'guess' : ''}"${r.tip ? ` title="${esc(r.tip)}"` : ''}>${raw}${r.combinedYear ? ' <span class="tag c">통합</span>' : ''}</td>`
+        + `<td class="num tot">${pdNum(r.count, r.plus)}${r.guess ? '?' : ''}${how}</td>`
+        + `<td>${r.verified ? '<span class="tag v">확인값</span>' : '<span class="tag r">제보값</span>'}${mark}</td></tr>`;
+    });
+    $('#pdT1').innerHTML = t + '</tbody>';
+    $('#pdT1n').innerHTML = notes.map((n, i) => `<p class="pd-foot">*${i + 1} ${esc(n)}</p>`).join('');
   }
 
   // ---------------- 그래프 ----------------

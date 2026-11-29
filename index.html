@@ -61,7 +61,7 @@
         <button data-g="all" class="on">전체</button><button data-g="가군">가군</button><button data-g="나군">나군</button>
       </div>
       <div class="seg" id="viewSeg">
-        <button data-v="table" class="on">표</button><button data-v="school">학교별 추이</button><button data-v="compare">학교 비교</button>
+        <button data-v="table" class="on">표</button><button data-v="school">학교별 추이</button><button data-v="compare">학교 비교</button><button data-v="predict" id="pdBtn"><span class="full">예측</span><span class="shortl">예측</span></button>
       </div>
       <input id="q" class="search" placeholder="학교 검색">
     </div>
@@ -82,6 +82,18 @@
 
     <div id="view-compare" class="view">
       <div class="card pad"><h3 id="cCmpTitle">학교별 추합 총계</h3><div class="cv tall"><canvas id="cCmp"></canvas></div><p class="hint">선택한 연도·군의 총계 칸 기준. 학교를 누르면 학교별 추이로 이동한다.</p></div>
+    </div>
+
+    <div id="view-predict" class="view">
+      <div class="pd-notice" id="pdNotice"></div>
+      <div class="pd-pick">
+        <select id="pdSchool" class="select" aria-label="학교 선택"></select>
+        <div class="seg" id="pdGroup"></div>
+      </div>
+      <div class="card pad"><div class="pd-sum" id="pdSum"></div></div>
+      <div class="card pad"><h3>① 연도별 추합 총계</h3><div class="scroll"><table class="grid pd-t1" id="pdT1"></table></div><div id="pdT1n"></div></div>
+      <div id="pdMore"></div>
+      <p class="pd-foot" id="pdFoot"></p>
     </div>
   </section>
 
@@ -164,6 +176,7 @@
 <script src="js/config.js"></script>
 <script src="js/analytics.js"></script>
 <script src="js/parser.js"></script>
+<script src="js/predict.js"></script>
 <script src="js/schedule-data.js"></script>
 <script src="js/analysis.js"></script>
 <script src="js/app.js"></script>
