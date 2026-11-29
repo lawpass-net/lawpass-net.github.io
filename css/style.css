@@ -207,3 +207,37 @@ a.bn-link:hover img{filter:brightness(1.04)}
   #noticeFull:not([hidden]){display:block}  /* 대신 바로가기 탭 공지를 보인다 */
   .bn-sq{width:100%;max-width:420px;justify-self:center}
 }
+
+/* 입결분석 */
+.yseg button.on{background:var(--accent);color:var(--accent-ink)}
+.yseg{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}
+.yseg button{white-space:nowrap}
+@media(max-width:560px){.yseg button{padding:6px 10px}.yseg button small{display:none}}
+#anSchool[hidden]{display:none}
+.an-head h2{margin:2px 0 10px;font-size:22px;letter-spacing:-.02em}
+.an-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.an-btn{display:inline-block;text-decoration:none;font-weight:700;font-size:14.5px;padding:7px 13px;border-radius:9px;background:var(--accent);color:var(--accent-ink)}
+.an-btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent);padding:5.5px 12px}
+.an-date{font-size:13.5px;color:var(--ink-dim)}
+.an-chu{margin:12px 0 2px;font-size:15px}
+.an-chu b{display:inline-block;font-size:12.5px;padding:1px 8px;margin-right:6px;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,var(--surface));color:var(--accent)}
+.an-empty{color:var(--ink-dim);margin:6px 0 12px}
+.an-text{background:color-mix(in srgb,var(--accent) 6%,var(--surface));border-color:color-mix(in srgb,var(--accent) 30%,var(--surface))}
+.an-text h4{margin:10px 0 4px;font-size:15px;color:var(--accent)}
+.an-text h4:first-of-type{margin-top:0}
+.an-text p{margin:2px 0;font-size:15px}
+.an-secs{display:block}
+.an-sec .scroll{max-width:100%}
+.an-t{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.an-t th,.an-t td{border:1px solid var(--border);padding:5px 8px;text-align:center;white-space:nowrap}
+.an-t th{background:var(--surface-2);color:var(--ink-dim);font-weight:700;font-size:13px}
+.an-t td.lb{font-weight:700;background:color-mix(in srgb,var(--surface-2) 50%,var(--surface))}
+.an-notes{margin:8px 0 0;padding-left:18px;font-size:13.5px;color:var(--ink-dim)}
+.an-img{display:block;max-width:100%;height:auto;border-radius:6px}
+.an-basis{display:block;color:var(--ink-dim);font-size:12px}
+.an-cmp{min-width:760px}
+.an-cmp td.sch,.an-cmp thead th:first-child{position:sticky;left:0;z-index:1;background:var(--surface)}
+.an-cmp thead th:first-child{background:var(--surface-2);z-index:2}
+.an-sumh{font-size:17px;margin:22px 0 10px}
+.an-sumh a{font-size:13.5px;color:var(--accent);text-decoration:none;margin-left:6px}
+#tab-analysis .foot{border-top:1px solid var(--border);margin-top:18px}

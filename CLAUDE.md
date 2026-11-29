@@ -57,6 +57,13 @@
 - https://cafe.daum.net/lsinfo (grpid 1YIpC). 공지사항 게시판 fldid `nafW`, 추합 제보 게시글 nafW/82(2026.11.28 변경, 이전 nafx/82).
 - 게시판 목록은 **로그인 없이** `https://cafe.daum.net/_c21_/bbs_list?grpid=1YIpC&fldid=nafW` HTML 안의 `notices.push({...})`(고정 공지), `articles.push({...})`(최근 20건)로 읽힌다. 원문 링크는 `https://cafe.daum.net/lsinfo/nafW/{dataid}`.
 
+### 입결분석(입시 결과 분석) — 2026.11.29 추가
+- 원본: 다음 카페 「입시 결과 분석」 게시판 **noLL**(회원 공개, 로그인 없이 본문이 안 보인다 → 내장 브라우저의 로그인 상태로 수집). 2019·2020·2021·2023·2024학년도 × 25개교 + 2023 요약글(nafx 아님, noLL/83). **2022학년도 글은 없다** → 학교별로 법률저널 기사 링크(2024 글의 관련자료)로 대신한다.
+- 본문은 `bbs_read?grpid=1YIpC&fldid=noLL&datanum={id}` HTML 안의 `<xmp id="template_xmp">`에 있다. 2019·2020은 표가 HTML, 2021은 작은 PNG 표 5~6장(큰 JPG는 학교 공시 원본), 2023·2024는 PNG 표 2~3장(엑셀 캡처).
+- 표 이미지를 사람이 읽듯 옮긴 값이 `data/analysis.json`이다(items: id·year·school·url·gongsi·chuhap·text·sections[key·title·head·rows·notes·series]). 칸 앞 `{c2}`·`{r3}`은 병합 칸 수. 새로 고칠 일이 있으면 카페 원문을 기준으로 이 파일을 직접 고친다.
+- 작업 파일(수집 본문 posts.json, 이미지, 추출 명세 SPEC.md, 묶기 스크립트 build.py)은 `C:\Temp\입시결과분석\`. 교차 확인용 원본 엑셀은 `E:\OneDrive_SH\1_Post_LEET\{연도}\입결정보공개\{연도}학년도 로스쿨 입시 결과_*.xlsm`(2019는 `2019신입생선발결과.xlsx`·`2019신입생정량.xlsx`). 2025학년도 엑셀도 있으나 카페 글은 없다.
+- 화면: `js/analysis.js`(탭을 처음 열 때 analysis.json을 불러온다). 주소 `#analysis/2024/서울대학교`, `#analysis/compare/2024`. 대표 전형(추이·비교 그래프) = 통합·일반+특별 → 일반 → 첫 전형. 학점은 학교마다 척도가 달라 비교 그래프에 쓰지 않는다. GA4 이벤트 `analysis_select`(year, school, view).
+
 ## 3. 파일 구조
 
 ```
@@ -66,6 +73,7 @@ js/config.js            ★ 운영 설정: 시트 ID, publishedId, 연도·gid, 
 js/parser.js            시트 CSV 해석(브라우저·Node 공용)
 js/app.js               화면 렌더링, 그래프(Chart.js 4.4.1 CDN), 카페 공지 표시
 js/schedule-data.js     전형일정 데이터
+js/analysis.js          입결분석 탭(data/analysis.json, img/analysis/)
 data/YYYY.csv           시트 저장본(실시간 읽기 실패·미설정 시 사용)
 data/verified.json      빨간 글자(확인값) 위치
 data/cafe-notice.json   카페 공지 목록(자동 생성, 직접 고치지 말 것)

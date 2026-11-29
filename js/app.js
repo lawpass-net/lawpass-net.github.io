@@ -9,12 +9,13 @@
   // ---------------- 탭 이동 ----------------
   function showTab() {
     const t = (location.hash || '#chuhap').slice(1).split('/')[0];
-    const id = ['chuhap', 'schedule', 'links'].includes(t) ? t : 'chuhap';
+    const id = ['chuhap', 'schedule', 'analysis', 'links'].includes(t) ? t : 'chuhap';
     document.querySelectorAll('.tab').forEach(el => el.classList.toggle('on', el.id === 'tab-' + id));
     document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.tab === id));
     document.body.dataset.tab = id;
     $('#chuhapFoot').hidden = id !== 'chuhap';
     if (id === 'chuhap') drawCharts();
+    if (id === 'analysis' && window.Analysis) window.Analysis.show();
   }
   window.addEventListener('hashchange', () => { showTab(); track('tab_change', { tab: document.body.dataset.tab }); });
 
