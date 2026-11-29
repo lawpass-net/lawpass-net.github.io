@@ -60,7 +60,6 @@
     $('#anView').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.view = b.dataset.v; render(); track('analysis_select', { year: st.year, school: st.school, view: st.view }); });
     $('#anSchool').addEventListener('change', e => { st.school = e.target.value; render(); track('analysis_select', { year: st.year, school: st.school, view: st.view }); });
     $('#anCmpBody').addEventListener('click', e => { const a = e.target.closest('a[data-s]'); if (a) goSchool(a.dataset.s); });
-    $('#anBuilt').textContent = D.built ? `자료 정리 ${D.built.replace(/-/g, '.')}` : '';
     render();
   }
   function goSchool(s) { st.school = s; st.view = 'school'; render(); window.scrollTo({ top: $('#tab-analysis').offsetTop - 80, behavior: 'smooth' }); }
