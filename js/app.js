@@ -14,10 +14,31 @@
     document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.tab === id));
     document.body.dataset.tab = id;
     $('#chuhapFoot').hidden = id !== 'chuhap';
+    if (id === 'chuhap') chuhapRoute();
     if (id === 'chuhap') drawCharts();
     if (id === 'analysis' && window.Analysis) window.Analysis.show();
   }
   window.addEventListener('hashchange', () => { showTab(); track('tab_change', { tab: document.body.dataset.tab }); });
+
+  // 추합현황 하위 주소: #chuhap/predict[/{정식 학교명}[/{가군|나군|합계}]]
+  function chuhapRoute() {
+    const parts = (location.hash || '').slice(1).split('/').map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
+    if (parts[1] === 'predict' && PD) {
+      if (state.view !== 'predict') pdFrom = 'direct';
+      state.view = 'predict';
+      if (parts[2] && C.groups[parts[2]]) { if (state.school !== parts[2]) state.pgroup = ''; state.school = parts[2]; }
+      if (parts[3]) state.pgroup = parts[3];
+    } else if (state.view === 'predict') state.view = 'table';   // 머리글 '추합현황'을 누르면 표로 돌아간다
+    else return;
+    document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === state.view));
+    if (DATA[state.year]) render();
+  }
+  // 예측 보기의 학교·군을 주소에 반영(기록을 쌓지 않게 replaceState)
+  function syncHash() {
+    if (document.body.dataset.tab !== 'chuhap') return;
+    const want = state.view === 'predict' ? `#chuhap/predict/${encodeURIComponent(state.school)}/${encodeURIComponent(state.pgroup || '')}` : (/^#chuhap\/predict/.test(location.hash) ? '#chuhap' : null);
+    if (want && want !== location.hash) history.replaceState(null, '', want);
+  }
 
   function segment(el, attr, onPick) {
     el.addEventListener('click', e => {
@@ -127,7 +148,7 @@
   }
   segment($('#yearSeg'), 'y', v => { state.year = +v; render(); track('year_select', { year: +v }); });
   segment($('#groupSeg'), 'g', v => { state.group = v; render(); track('group_select', { group: v }); });
-  segment($('#viewSeg'), 'v', v => { state.view = v; render(); track('view_select', { view: v }); });
+  segment($('#viewSeg'), 'v', v => { if (v === 'predict' && state.view !== 'predict') pdFrom = state.view; state.view = v; render(); track('view_select', { view: v }); });
   $('#q').addEventListener('input', e => { state.q = e.target.value.trim(); render(); });
   $('#schoolSel').addEventListener('change', e => { state.school = e.target.value; render(); });
   $('#pdSchool').addEventListener('change', e => { state.school = e.target.value; state.pgroup = ''; $('#schoolSel').value = state.school; render(); });
@@ -151,7 +172,8 @@
     $('#yearSeg').classList.toggle('dim', state.view === 'predict');   // 예측 보기는 여러 해 묶음이라 연도 선택이 의미 없다
     renderTable();
     if (state.view === 'school') renderSchoolHist();
-    if (state.view === 'predict') renderPredict();
+    if (state.view === 'predict') renderPredict(); else pdLastKey = '';
+    syncHash();
     drawCharts();
   }
 
@@ -203,9 +225,25 @@
     $('#pdBtn').innerHTML = `<span class="full">${PD.target}학년도 예측</span><span class="shortl">${PD.target} 예측</span>`;
     $('#pdNotice').innerHTML = `<span class="long">이 화면은 계산으로 만든 예상 인원을 내지 않는다. ${y0}~${y1}학년도 추합 기록을 정리한 참고 자료다. 이 기간 값은 대부분 정보공개청구로 확인한 값(<span class="vf">빨간 글자</span>)이다. 올해 추합 인원은 등록 포기·결원 보충·특별전형 운영에 따라 과거와 크게 다를 수 있다. <b>특히 ${PD.supplement.until + 1}학년도부터 결원 보충 한도가 입학정원의 ${Math.round(PD.supplement.before * 100)}%에서 ${Math.round(PD.supplement.after * 100)}%로 줄어들기 때문에, 과거 기록보다 추합 인원이 적을 수 있다.</b></span>`
       + `<span class="short">계산된 예상치가 아니라 ${y0}~${y1} 기록 정리다. <b>${PD.supplement.until + 1}학년도부터 결보 한도가 ${Math.round(PD.supplement.before * 100)}%→${Math.round(PD.supplement.after * 100)}%로 줄어 추합이 적을 수 있다.</b></span>`;
+    const pc = n => Math.round(n * 100) + '%';
+    $('#pdHowList').innerHTML = [
+      `${y0}~${y1}학년도 기록만 쓴다. ${y0 - 1}학년도 이전은 대부분 제보값이라 쓰지 않는다.`,
+      '인원은 첫 숫자에 괄호 안 <b>특별전형</b> 인원을 더해 센다. 지역인재는 첫 숫자에 이미 들어 있어 더하지 않는다. 예: <code>33(특1,지2)</code> → 34명.',
+      '<b>+</b>는 ‘그 이상’, <b>?</b>·‘내외’는 추정이다. 평균에는 넣고 결과 옆에 표시한다. 빈칸과 숫자 없는 칸은 통계에서 뺀다.',
+      '평균은 반올림한 정수로 보이고, 기록이 2개 해 미만이면 평균을 내지 않는다.',
+      '가·나 통합으로 선발한 해는 가군·나군 표에서 빼고, ‘가+나 합계’에서만 센다. 합계는 그해 가군과 나군을 더한 값이다.',
+      '진행 속도는 1주차부터 그 주차까지 나온 인원 ÷ 그해 주차 칸 합이다. 주차 칸 합이 총계의 80~120%인 해만 평균에 넣는다.',
+      `결원 보충 한도는 입학정원 × ${pc(PD.supplement.before)}(${PD.supplement.until}학년도까지), × ${pc(PD.supplement.after)}(${PD.supplement.until + 1}학년도부터, 정원 ${PD.supplement.smallBonus.maxQuota}명 이하 +${PD.supplement.smallBonus.add}명)이며 소수점은 버린다. 학교 전체 한도다.`,
+      '과거 값은 고치거나 깎지 않는다. 결보 인원이 따로 기록돼 있지 않아 정확히 뺄 수 없기 때문이다.'
+    ].map(x => `<li>${x}</li>`).join('');
+    $('#pdHow').addEventListener('toggle', e => { if (e.target.open) track('predict_method_open', { school: state.school }); });
     $('#pdFoot').textContent = `추합 기록: 구글 추가합격자 현황 시트(수험생 제보) + 박도현 변호사 정보공개청구 확인값(빨간 글자). 값의 기준은 각 학교 원자료다. 입학정원: 각 학교 ${PD.target}학년도 입학요강.`;
   } else $('#pdBtn').remove();
+  // 학교·군 선택 줄을 머리글 바로 아래에 붙인다(모바일은 머리글 높이가 달라 실제 높이를 잰다)
+  const topH = () => document.documentElement.style.setProperty('--toph', ($('header.top') || {}).offsetHeight + 'px');
+  topH(); window.addEventListener('resize', topH);
 
+  let pdFrom = 'direct', pdLastKey = '';   // GA4 predict_view: 어디서 왔는지, 같은 학교·군 중복 방지
   const pdName = g => g === '합계' ? '가+나 합계' : g;
   const pdNum = (v, plus) => v == null ? '–' : v + (plus ? '+' : '');
   const pdShort = n => n.replace(/대학교$/, '대').replace('한국외국어대', '한국외대').replace('이화여자대', '이화여대').replace('서울시립대', '시립대');
@@ -225,6 +263,11 @@
     $('#pdSchool').value = state.school;
     const { opts, g } = pdGroupOf(state.school);
     state.pgroup = g;
+    if (pdLastKey !== state.school + '|' + g) {
+      pdLastKey = state.school + '|' + g;
+      track('predict_view', { school: state.school, group: g, from: pdFrom });
+    }
+    pdFrom = 'select';
     $('#pdGroup').innerHTML = opts.map(x => `<button data-g="${x}" class="${x === g ? 'on' : ''}">${pdName(x)}</button>`).join('');
     const R = PR.summarize(DATA, state.school, g, PD), st = R.stat;
     const cap = PR.supplementCap(PD.quota[state.school], PD.supplement);

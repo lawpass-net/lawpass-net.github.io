@@ -337,7 +337,7 @@ a.bn-link:hover img{filter:brightness(1.04)}
 #viewSeg .shortl{display:none}
 .pd-notice{background:color-mix(in srgb,#f2c94c 18%,var(--surface));border:1px solid color-mix(in srgb,#d9a400 45%,var(--border));border-radius:var(--r);padding:13px 16px;margin:0 0 14px;font-size:15px;line-height:1.65}
 .pd-notice .short{display:none}
-.pd-pick{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;position:sticky;top:76px;z-index:5;background:var(--bg);padding:8px 0}
+.pd-pick{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;position:sticky;top:var(--toph,76px);z-index:5;background:var(--bg);padding:8px 0}
 .pd-sum{display:grid;gap:6px;font-size:15.5px}
 .pd-sum .big{font-size:20px;font-weight:800;letter-spacing:-.02em}
 .pd-sum .big em{font-style:normal;color:var(--accent)}
@@ -372,3 +372,13 @@ a.bn-link:hover img{filter:brightness(1.04)}
 .pd-t2 thead th:first-child{background:var(--surface-2);z-index:2}
 .pd-t2 tr.off td.sch{background:color-mix(in srgb,var(--ink) 4%,var(--surface))}
 .pd-t2 th,.pd-t2 td.num{text-align:center}
+details.pd-how summary{cursor:pointer;font-weight:700;font-size:16px}
+details.pd-how ul{margin:10px 0 2px;padding-left:20px}
+details.pd-how li{margin:5px 0;font-size:14.5px;line-height:1.6}
+details.pd-how code{background:var(--surface-2);border-radius:4px;padding:0 4px}
+@media(max-width:560px){
+  .pd-pick{flex-wrap:nowrap;gap:6px}
+  .pd-pick .select{min-width:0;flex:1 1 auto;width:0;font-size:14.5px;padding:7px 6px}
+  .pd-pick .seg{flex:none}
+  .pd-pick .seg button{padding:6px 9px;font-size:14px}
+}
