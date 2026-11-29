@@ -390,7 +390,7 @@
     const sumNotes = sum ? sum.sections.filter(x => x.key === 'summary').flatMap(x => x.notes || []) : [];
     $('#anCmpTop').innerHTML = sum ? `<div class="an-secs">${sum.sections.filter(x => !HIDE_KEYS.includes(x.key) && !(x.image && !(x.rows && x.rows.length))).map(x => x.key === 'summary' ? sectionHtml(Object.assign({}, x, { notes: [] })) : sectionHtml(x)).join('')}</div>${sum.url ? `<p class="hint"><a href="${esc(cafe(sum.url))}" target="_blank" rel="noopener">카페 원문 보기 ›</a></p>` : ''}` : '';
     if (y === 2022 || !rows.length) {
-      $('#anCmpWrap').hidden = true; if (charts.cmp) { charts.cmp.destroy(); charts.cmp = null; }
+      $('#anCmpWrap').hidden = true;   // 그래프는 지우지 않고 감춰, 다른 학년도로 돌아오면 점이 이어서 움직이게 한다
       $('#anCmpBody').innerHTML = `<p class="an-empty">${y}학년도는 카페 분석 글이 없다. 학교별 분석 화면에서 법률저널 기사 링크를 볼 수 있다.</p>`;
       return;
     }
@@ -409,13 +409,20 @@
     if (out.length) hint.push(`학점을 평점(4.5·4.3 만점)이나 범위로 공개한 학교(${out.join('·')})는 축이 달라 뺐다.`);
     $('#anCmpHint').innerHTML = `<ul class="an-notes">${hint.concat(sumNotes.map(n => n.replace(/^[-*※]\s*/, ''))).map(n => `<li>${linkify(n)}</li>`).join('')}</ul>`;
     $('#anCmp').parentElement.style.height = '';
-    if (charts.cmp) charts.cmp.destroy();
     const GL = D.groupLabels || {}, gc = { big: css('--accent'), mini: css('--ga'), regional: css('--intA') };
-    if (typeof Chart !== 'undefined' && pts.length) charts.cmp = new Chart($('#anCmp'), {
+    // 묶음별·학교 이름순으로 점 순서를 고정해, 학년도를 바꾸면 같은 학교 점이 새 자리로 미끄러져 가게 한다
+    const GROUPS = ['big', 'mini', 'regional'];
+    const dsData = GROUPS.map(g => pts.filter(p => p.g === g).sort((a, b) => a.s.localeCompare(b.s, 'ko')));
+    if (charts.cmp && pts.length) {
+      const ch = charts.cmp; ch.$avg = avg;
+      GROUPS.forEach((g, i) => { ch.data.datasets[i].data = dsData[i]; });
+      Object.assign(ch.options.scales.x, { min: B.x0, max: B.x1 }); Object.assign(ch.options.scales.y, { min: B.y0, max: B.y1 });
+      ch.update();
+    } else if (typeof Chart !== 'undefined' && pts.length) charts.cmp = new Chart($('#anCmp'), {
       type: 'scatter',
-      data: { datasets: ['big', 'mini', 'regional'].map(g => ({ label: GL[g] || g, data: pts.filter(p => p.g === g), backgroundColor: gc[g], borderColor: gc[g], pointRadius: 6, pointHoverRadius: 8 })).filter(d => d.data.length) },
+      data: { datasets: GROUPS.map((g, i) => ({ label: GL[g] || g, data: dsData[i], backgroundColor: gc[g], borderColor: gc[g], pointRadius: 6, pointHoverRadius: 8 })) },
       options: {
-        responsive: true, maintainAspectRatio: false, animation: { duration: 250 },
+        responsive: true, maintainAspectRatio: false, animation: false,   // 처음 그릴 때는 아래에서 솟아오르지 않게 애니메이션 없이
         plugins: {
           legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 10 } },
           tooltip: { callbacks: { label: c => `${short(c.raw.s)} · LEET ${c.raw.x} · 학점 ${c.raw.y} (${c.raw.t})` } }
@@ -427,7 +434,7 @@
         onClick: (e, els) => { if (els.length) { const el = els[0]; goSchool(charts.cmp.data.datasets[el.datasetIndex].data[el.index].s); } }
       },
       plugins: [{ id: 'anAvg', beforeDatasetsDraw(ch) {
-        if (!avg) return; const { ctx, chartArea: a, scales: { x, y } } = ch; ctx.save(); ctx.strokeStyle = css('--ink-dim'); ctx.setLineDash([6, 5]); ctx.lineWidth = 1.2;
+        const avg = ch.$avg; if (!avg) return; const { ctx, chartArea: a, scales: { x, y } } = ch; ctx.save(); ctx.strokeStyle = css('--ink-dim'); ctx.setLineDash([6, 5]); ctx.lineWidth = 1.2;
         const px = x.getPixelForValue(avg.L), py = y.getPixelForValue(avg.G);
         ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.moveTo(a.left, py); ctx.lineTo(a.right, py); ctx.stroke();
         ctx.setLineDash([]); ctx.fillStyle = css('--ink-dim'); ctx.font = '700 11.5px Pretendard, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
@@ -438,6 +445,7 @@
         ctx.restore();
       } }]
     });
+    if (charts.cmp && !charts.cmp.$avg) { charts.cmp.$avg = avg; charts.cmp.options.animation = { duration: 700, easing: 'easeInOutCubic' }; charts.cmp.update('none'); }
     // 표: 학교·전형별 정량 요약(원문 그대로)
     const g = (s, k, f) => s.stats[k] && s.stats[k][f] ? esc(s.stats[k][f]) : '<span class="empty">·</span>';
     const K6 = [['평균', '평균'], ['상위 25%', '25%'], ['상위 50%', '50%'], ['상위 75%', '75%'], ['최고', '최고'], ['최저', '최저']];
