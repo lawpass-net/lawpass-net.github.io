@@ -38,6 +38,7 @@
 #schoolinfoRoot .grid thead th.on{color:var(--accent)}
 #schoolinfoRoot .grid thead th.on::after{content:attr(data-arrow);margin-left:3px}
 #schoolinfoRoot .grid td.rate{font-weight:800}
+#schoolinfoRoot .grid td.sk{font-weight:800}
 #schoolinfoRoot .grid tr.tot td{font-weight:700;background:var(--surface-2);border-top:2px solid var(--border)}
 #schoolinfoRoot .grid tr.tot td.sch{background:var(--surface-2)}
 #schoolinfoRoot .si-rk{display:inline-block;min-width:22px;color:var(--ink-dim);font-weight:600;font-size:13px}
@@ -387,10 +388,11 @@
     const avg = (a, k) => a.reduce((s, x) => s + x[k], 0) / a.length;
     const pri = rows.filter(x => x.typeL === '사립'), pub = rows.filter(x => x.typeL !== '사립');
     const cols = [['school', '학교'], ['type', '설립', 1], ['annualFee', '연간 수업료(만 원)<small>학기당 × 2</small>', 1], ['sch', '1인당 연간 장학금(만 원)', 1], ['net', '실질 부담액(만 원)<small>수업료 − 장학금</small>'], ['rate', '실질 부담률(%)<small>실질 부담액 ÷ 수업료</small>'], ['three', '3년 환산(만 원)<small>입학금 + 실질 부담액 × 3</small>', 1]];
+    const sk = k => key === k ? ' sk' : '';   // 정렬한 열의 값을 굵게(기본: 실질 부담액)
     const body = sortRows(rows.slice(), key, dir).map(x => `<tr>
-        <td class="sch">${esc(x.school)}</td><td class="num mh">${esc(x.type)}</td><td class="num mh">${man(x.annualFee)}</td><td class="num mh">${man(x.sch)}</td>
-        <td class="num">${man(x.net)}</td><td class="num rate">${x.rate.toFixed(1)}<span class="si-meter"><i style="width:${Math.max(0, Math.min(100, x.rate)).toFixed(1)}%"></i></span></td>
-        <td class="num mh">${man(x.three)}</td></tr>`).join('');
+        <td class="sch">${esc(x.school)}</td><td class="num mh${sk('type')}">${esc(x.type)}</td><td class="num mh${sk('annualFee')}">${man(x.annualFee)}</td><td class="num mh${sk('sch')}">${man(x.sch)}</td>
+        <td class="num${sk('net')}">${man(x.net)}</td><td class="num${sk('rate')}">${x.rate.toFixed(1)}<span class="si-meter"><i style="width:${Math.max(0, Math.min(100, x.rate)).toFixed(1)}%"></i></span></td>
+        <td class="num mh${sk('three')}">${man(x.three)}</td></tr>`).join('');
     $('#siTBody', root).innerHTML = `
       <div class="si-sum">
         <div><small>25개교 평균 실질 부담률</small><b>${avg(rows, 'rate').toFixed(1)}<em>%</em></b></div>
