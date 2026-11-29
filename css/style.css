@@ -317,3 +317,10 @@ a.bn-link:hover img{filter:brightness(1.04)}
 .an-cmp thead tr:first-child th:nth-child(-n+2){text-align:left}
 .an-cmp td.num{text-align:center}
 .an-cmp thead tr:first-child th:nth-child(-n+2),.an-cmp td.sch,.an-cmp td.trk{width:1%}   /* 학교·전형 칸은 내용 폭만, 남는 폭은 숫자 칸이 나눠 쓴다 */
+/* 학교 비교 정량 표는 눌러야 펼쳐진다 */
+.an-more{margin-top:6px}
+.an-more > summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:15px;color:var(--accent);border:1.5px solid color-mix(in srgb,var(--accent) 45%,var(--surface));background:var(--surface);border-radius:999px;padding:8px 16px;margin-bottom:10px}
+.an-more > summary::-webkit-details-marker{display:none}
+.an-more > summary::before{content:'▸';transition:transform .15s}
+.an-more[open] > summary::before{transform:rotate(90deg)}
+.an-more[open] > summary{background:color-mix(in srgb,var(--accent) 10%,var(--surface))}

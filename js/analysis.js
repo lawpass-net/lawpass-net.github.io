@@ -474,7 +474,7 @@
     const KS = { leet: hasMM('leet') ? K6 : K6.slice(0, 4), gpa: hasMM('gpa') ? K6 : K6.slice(0, 4) };
     const cells = (s, f) => { const sc = f === 'gpa' ? gpaScale(s) : '';
       return KS[f].map(([k], i) => `<td class="num${i === 0 ? ' tot gs' : ''}">${g(s, k, f)}${i === 0 && sc ? `<small class="an-scale">/${sc}</small>` : ''}</td>`).join(''); };
-    let h = `<div class="card scroll"><table class="grid an-cmp"><thead>
+    let h = `<details class="an-more"><summary>학교·전형별 정량 표 펼쳐 보기</summary><div class="card scroll"><table class="grid an-cmp"><thead>
       <tr><th rowspan="2">학교</th><th rowspan="2">전형</th><th colspan="${KS.leet.length}" class="grp gs">LEET</th><th colspan="${KS.gpa.length}" class="grp gs">학점</th><th rowspan="2" class="gs">영어<br>평균</th></tr>
       <tr>${KS.leet.map(([, l], i) => `<th${i === 0 ? ' class="gs"' : ''}>${l}</th>`).join('')}${KS.gpa.map(([, l], i) => `<th${i === 0 ? ' class="gs"' : ''}>${l}</th>`).join('')}</tr></thead><tbody>`;
     rows.slice().sort((a, b) => a.school.localeCompare(b.school, 'ko')).forEach(it => {
@@ -484,7 +484,7 @@
         h += `<tr class="${i === 0 ? 'split' : ''}">${i === 0 ? `<td class="sch" rowspan="${ss.length}"><a data-s="${esc(it.school)}">${esc(short(it.school))}</a></td>` : ''}<td class="trk">${esc(s.track)}${s.basis ? `<small class="an-basis">${esc(s.basis)}</small>` : ''}</td>${cells(s, 'leet')}${cells(s, 'gpa')}<td class="num gs">${g(s, '평균', 'eng')}</td></tr>`;
       });
     });
-    h += '</tbody></table></div><p class="hint">학점은 학교마다 반영 방식이 달라 그대로 비교할 수 없다. 평점으로 공개한 학교는 평균 옆에 만점(/4.5·/4.3)을 적었고, 나머지는 100점 환산·백분위다. 학교 이름을 누르면 그 학교 분석으로 이동한다.</p>';
+    h += '</tbody></table></div><p class="hint">학점은 학교마다 반영 방식이 달라 그대로 비교할 수 없다. 평점으로 공개한 학교는 평균 옆에 만점(/4.5·/4.3)을 적었고, 나머지는 100점 환산·백분위다. 학교 이름을 누르면 그 학교 분석으로 이동한다.</p></details>';
     $('#anCmpBody').innerHTML = h;
   }
 
