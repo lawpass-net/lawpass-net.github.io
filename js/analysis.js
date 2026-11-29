@@ -250,7 +250,7 @@
       label: u => u === 'TOEIC' ? '영어(TOEIC 점수)' : '영어(학교 환산점)'
     }
   };
-  const KEYS = ['평균', '상위 25%', '상위 50%', '상위 75%'];
+  const KEYS = ['평균', '상위 25%', '상위 75%'];
 
   // 화면 요소: 카드·제목·그래프·설명(index.html의 .an-trends)
   const TREND_EL = {
@@ -306,7 +306,7 @@
     }));
     const notes = [];
     const rk = rows.filter(e => e.rank && Object.keys(e.vals).length).map(e => e.y);
-    if (rk.length) notes.push(`${rk.join('·')}학년도는 학교가 총점 석차 기준 지점의 점수로 공개해 25%·50%·75%는 생략하고 평균만 찍었다.`);
+    if (rk.length) notes.push(`${rk.join('·')}학년도는 학교가 총점 석차 기준 지점의 점수로 공개해 25%·75%는 생략하고 평균만 찍었다.`);
     if (main.length > 1) notes.push(`해마다 공개 기준이 달라 ${rows.filter(e => e.unit === main[1]).map(e => e.y).join('·')}학년도(▲)는 오른쪽 축(${M.label(main[1])}), 나머지 해는 왼쪽 축(${M.label(main[0])}) 기준이다.`);
     units.slice(2).forEach(u => notes.push(`${rows.filter(e => e.unit === u).map(e => e.y).join('·')}학년도는 ${M.label(u)} 기준이라 그래프에서 뺐다.`));
     const ap = rows.filter(e => e.unit && main.includes(e.unit) && Object.values(e.vals).some(p => p.approx));
