@@ -100,7 +100,9 @@
     }).join('');
     return `<div class="an-tw"><div class="lp-mark">박도현 변호사</div><div class="scroll"><table class="an-t">${head ? `<thead>${head}</thead>` : ''}<tbody>${body}</tbody></table></div></div>`;
   }
-  const linkify = s => esc(s).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, (_, t, u) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`);
+  // 카페 글 주소는 뒤에 ?svc=cafeapi를 붙여야 로그인 없이 열린다
+  const cafe = u => /^https?:\/\/cafe\.daum\.net\/lsinfo\/\w+\/\d+$/.test(String(u || '')) ? u + '?svc=cafeapi' : u;
+  const linkify = s => esc(s).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, (_, t, u) => `<a href="${cafe(u)}" target="_blank" rel="noopener">${t}</a>`);
   function textHtml(lines) {
     if (!lines || !lines.length) return '';
     return lines.map(l => {
@@ -195,7 +197,7 @@
     } else {
       h = `<div class="card pad an-head">
         <h2>${it.year}학년도 ${esc(it.school)}</h2>
-        <div class="an-links"><a class="an-btn" href="${esc(it.url)}" target="_blank" rel="noopener">카페 원문 보기 ›</a>${it.gongsi ? `<a class="an-btn ghost" href="${esc(it.gongsi)}" target="_blank" rel="noopener">학교 공시자료 ›</a>` : ''}<span class="an-date">${esc(it.date.replace(/-/g, '.'))} 게시</span></div>
+        <div class="an-links"><a class="an-btn" href="${esc(cafe(it.url))}" target="_blank" rel="noopener">카페 원문 보기 ›</a>${it.gongsi ? `<a class="an-btn ghost" href="${esc(it.gongsi)}" target="_blank" rel="noopener">학교 공시자료 ›</a>` : ''}<span class="an-date">${esc(it.date.replace(/-/g, '.'))} 게시</span></div>
         ${it.chuhap ? `<p class="an-chu"><b>추가합격자</b> ${esc(it.chuhap)}</p>` : ''}
       </div>`;
       const txt = textHtml(it.text);
@@ -352,7 +354,7 @@
     });
     h += '</tbody></table></div><p class="hint">학점은 학교마다 반영 방식(4.5·4.3 만점, 백분위 등)이 달라 그대로 비교할 수 없다. 학교 이름을 누르면 그 학교 분석으로 이동한다.</p>';
     const sum = D.items.find(x => x.year === y && x.school === SUMMARY);
-    if (sum) h += `<h3 class="an-sumh">${esc(sum.title)} <a href="${esc(sum.url)}" target="_blank" rel="noopener">카페 원문 ›</a></h3><div class="an-secs">${sum.sections.filter(x => !HIDE_KEYS.includes(x.key)).map(sectionHtml).join('')}</div>`;
+    if (sum) h += `<h3 class="an-sumh">${esc(sum.title)} <a href="${esc(cafe(sum.url))}" target="_blank" rel="noopener">카페 원문 ›</a></h3><div class="an-secs">${sum.sections.filter(x => !HIDE_KEYS.includes(x.key)).map(sectionHtml).join('')}</div>`;
     $('#anCmpBody').innerHTML = h;
   }
 

@@ -42,7 +42,7 @@ async function main() {
     if (!items.length) throw new Error(`${b.name} 목록이 비어 있다(페이지 구조 변경 또는 차단 가능성)`);
     const seen = new Set();
     const list = items.filter(x => x.id && !seen.has(x.id) && seen.add(x.id)).map(x => ({
-      ...x, date: normDate(x.created), url: `https://cafe.daum.net/${CAFE}/${b.fldid}/${x.id}`
+      ...x, date: normDate(x.created), url: `https://cafe.daum.net/${CAFE}/${b.fldid}/${x.id}?svc=cafeapi`
     }));
     out.boards.push({ fldid: b.fldid, name: b.name, url: `https://cafe.daum.net/${CAFE}/${b.fldid}`, items: list });
   }
