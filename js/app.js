@@ -319,7 +319,7 @@
 
     const by = {};
     list.forEach(s => {
-      const d = s.dates, push = (k, t) => { if (d[k]) (by[d[k]] = by[d[k]] || []).push({ n: s.name, t }); };
+      const d = s.dates, tg = s.tags || {}, push = (k, t) => { if (d[k]) (by[d[k]] = by[d[k]] || []).push({ n: s.name, t, tag: tg[k] }); };
       push('doc', 'doc'); push('docB', 'doc'); push('intA', 'intA'); push('intB', 'intB'); push('intB2', 'intB');
       push('final', 'final'); push('add1', 'add1'); push('add1b', 'add1'); push('add2', 'add2');
     });
@@ -331,8 +331,8 @@
       for (let i = 0; i < start; i++) cells += '<div class="cell x"></div>';
       for (let day = 1; day <= days; day++) {
         const ds = `${mo.y}-${pad(mo.m + 1)}-${pad(day)}`, dow = (start + day - 1) % 7, evs = by[ds] || [];
-        const groups = {}; evs.forEach(e => (groups[e.t] = groups[e.t] || []).push(e.n));
-        const body = TYPES.filter(t => groups[t]).map(t => `<div class="ev" style="--c:var(--${t})"><b>${TL[t]}</b><div class="tags">${groups[t].map(n => `<i title="${esc(n)} · ${TF[t]}">${esc(short(n))}</i>`).join('')}</div></div>`).join('');
+        const groups = {}; evs.forEach(e => (groups[e.t] = groups[e.t] || []).push(e));
+        const body = TYPES.filter(t => groups[t]).map(t => `<div class="ev" style="--c:var(--${t})"><b>${TL[t]}</b><div class="tags">${groups[t].map(e => `<i title="${esc(e.n)} · ${TF[t]}">${esc(e.tag || short(e.n))}</i>`).join('')}</div></div>`).join('');
         cells += `<div class="cell ${dow > 4 ? 'wide' : ''} ${ds === today ? 'today' : ''}"><span class="d">${day}</span>${body}</div>`;
       }
       return `<div><h4>${mo.y}년 ${mo.m + 1}월</h4><div class="cal">${cells}</div></div>`;
