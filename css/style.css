@@ -304,3 +304,4 @@ a.bn-link:hover img{filter:brightness(1.04)}
 /* 학교 비교 정량 표: LEET·학점 6칸 묶음 */
 .an-cmp th.grp{text-align:center;border-bottom:1px solid var(--border)}
 .an-cmp th.gs,.an-cmp td.gs{border-left:2px solid var(--border)}
+.an-cmp .an-scale{display:block;font-size:11px;font-weight:600;color:var(--ink-dim);line-height:1.1}

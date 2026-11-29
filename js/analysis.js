@@ -398,7 +398,11 @@
     // 표: 학교·전형별 정량 요약(원문 그대로)
     const g = (s, k, f) => s.stats[k] && s.stats[k][f] ? esc(s.stats[k][f]) : '<span class="empty">·</span>';
     const K6 = [['평균', '평균'], ['상위 25%', '25%'], ['상위 50%', '50%'], ['상위 75%', '75%'], ['최고', '최고'], ['최저', '최저']];
-    const cells = (s, f) => K6.map(([k], i) => `<td class="num${i === 0 ? ' tot gs' : ''}">${g(s, k, f)}</td>`).join('');
+    // 학점이 평점(5 이하)이면 만점을 밝힌다: 표 머리글의 '학점(4.3)'·'학점(4.5)' 또는 값 뒤의 '/4.5'
+    const gpaScale = s => { const v = s.stats['평균'] && s.stats['평균'].gpa; const p = parseVal(v); if (!p || p.v > 5 || /\/\s*4\.[35]/.test(v)) return '';
+      return p.hint || (/학점\s*\(?\s*4\.3/.test(s._head || '') ? '4.3' : '4.5'); };
+    const cells = (s, f) => { const sc = f === 'gpa' ? gpaScale(s) : '';
+      return K6.map(([k], i) => `<td class="num${i === 0 ? ' tot gs' : ''}">${g(s, k, f)}${i === 0 && sc ? `<small class="an-scale">/${sc}</small>` : ''}</td>`).join(''); };
     let h = `<div class="card scroll"><table class="grid an-cmp"><thead>
       <tr><th rowspan="2">학교</th><th rowspan="2">전형</th><th colspan="6" class="grp gs">LEET</th><th colspan="6" class="grp gs">학점</th><th rowspan="2" class="gs">영어<br>평균</th></tr>
       <tr>${K6.map(([, l], i) => `<th${i === 0 ? ' class="gs"' : ''}>${l}</th>`).join('')}${K6.map(([, l], i) => `<th${i === 0 ? ' class="gs"' : ''}>${l}</th>`).join('')}</tr></thead><tbody>`;
@@ -409,7 +413,7 @@
         h += `<tr class="${i === 0 ? 'split' : ''}">${i === 0 ? `<td class="sch" rowspan="${ss.length}"><a data-s="${esc(it.school)}">${esc(short(it.school))}</a></td>` : ''}<td>${esc(s.track)}${s.basis ? `<small class="an-basis">${esc(s.basis)}</small>` : ''}</td>${cells(s, 'leet')}${cells(s, 'gpa')}<td class="num gs">${g(s, '평균', 'eng')}</td></tr>`;
       });
     });
-    h += '</tbody></table></div><p class="hint">학점은 학교마다 반영 방식(4.5·4.3 만점, 백분위 등)이 달라 그대로 비교할 수 없다. 학교 이름을 누르면 그 학교 분석으로 이동한다.</p>';
+    h += '</tbody></table></div><p class="hint">학점은 학교마다 반영 방식이 달라 그대로 비교할 수 없다. 평점으로 공개한 학교는 평균 옆에 만점(/4.5·/4.3)을 적었고, 나머지는 100점 환산·백분위다. 학교 이름을 누르면 그 학교 분석으로 이동한다.</p>';
     $('#anCmpBody').innerHTML = h;
   }
 
