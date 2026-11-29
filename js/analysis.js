@@ -28,7 +28,7 @@
   // 학교 간 비교·추이에 쓰는 대표 전형: 신입생 전체(통합·일반+특별) → '일반'(특별 제외) → 첫 전형
   function series(it) {
     const out = [];
-    (it.sections || []).filter(s => s.key === 'quant').forEach(s => (s.series || []).forEach(x => out.push(Object.assign({}, x, { _head: JSON.stringify(s.head || []) }))));
+    (it.sections || []).filter(s => s.key === 'quant').forEach(s => (s.series || []).forEach(x => out.push(Object.assign({}, x, { _head: JSON.stringify(s.head || []), _rank: !!s.rankBased }))));
     return out;
   }
   function rep(it) {
@@ -250,7 +250,7 @@
       label: u => u === 'TOEIC' ? '영어(TOEIC 점수)' : '영어(학교 환산점)'
     }
   };
-  const KEYS = ['평균', '상위 25%', '상위 75%'];
+  const KEYS = ['평균', '상위 25%', '상위 50%', '상위 75%'];
 
   // 화면 요소: 카드·제목·그래프·설명(index.html의 .an-trends)
   const TREND_EL = {
@@ -267,7 +267,9 @@
       const it = item(y, st.school), r = it && rep(it);
       const e = { y, track: r ? r.track : '', unit: null, vals: {}, skip: [] };
       if (!r) return e;
-      KEYS.forEach(k => {
+      // 학교가 25%·50%·75%를 총점 석차 지점 점수로 공개한 해(rankBased)는 평균만 찍는다
+      e.rank = !!r._rank;
+      KEYS.filter(k => !e.rank || k === '평균').forEach(k => {
         const raw = r.stats[k] && r.stats[k][field];
         if (raw == null || raw === '') return;
         const p = parseVal(raw);
@@ -288,7 +290,7 @@
     card.hidden = false;
     const main = units.slice(0, 2);
     const acc = getComputedStyle(card).getPropertyValue('--k').trim() || css('--accent'), dim = css('--ink-dim'), alt = css('--final');
-    const style = { '평균': [], '상위 25%': [5, 4], '상위 75%': [2, 3] };
+    const style = { '평균': [], '상위 25%': [6, 4], '상위 50%': [12, 3, 2, 3], '상위 75%': [2, 3] };
     const ds = [];
     main.forEach((u, ui) => KEYS.forEach(k => {
       const data = rows.map(e => e.unit === u && e.vals[k] ? e.vals[k].v : null);
@@ -303,6 +305,8 @@
       });
     }));
     const notes = [];
+    const rk = rows.filter(e => e.rank && Object.keys(e.vals).length).map(e => e.y);
+    if (rk.length) notes.push(`${rk.join('·')}학년도는 학교가 총점 석차 기준 지점의 점수로 공개해 25%·50%·75%는 생략하고 평균만 찍었다.`);
     if (main.length > 1) notes.push(`해마다 공개 기준이 달라 ${rows.filter(e => e.unit === main[1]).map(e => e.y).join('·')}학년도(▲)는 오른쪽 축(${M.label(main[1])}), 나머지 해는 왼쪽 축(${M.label(main[0])}) 기준이다.`);
     units.slice(2).forEach(u => notes.push(`${rows.filter(e => e.unit === u).map(e => e.y).join('·')}학년도는 ${M.label(u)} 기준이라 그래프에서 뺐다.`));
     const ap = rows.filter(e => e.unit && main.includes(e.unit) && Object.values(e.vals).some(p => p.approx));
