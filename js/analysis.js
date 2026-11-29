@@ -174,9 +174,9 @@
       const grp = gk ? fromAgg(D.overallGroups && D.overallGroups[st.year] && D.overallGroups[st.year][gk] && D.overallGroups[st.year][gk][c.sec.key]) : null;
       let all = fromAgg(D.overall && D.overall[st.year] && D.overall[st.year][c.sec.key]);
       if (!has(all)) all = c.av;   // 2019~2021: 표의 '로스쿨 전체' 줄
-      const sets = [{ label: short(st.school), data: c.sv, borderColor: acc, backgroundColor: acc, tension: .15, pointRadius: 4 }];
-      if (has(grp)) sets.push({ label: `${GL[gk] || gk} 구성비율`, data: grp, borderColor: css('--ink'), backgroundColor: css('--ink'), borderWidth: 2.5, borderDash: [8, 4], pointStyle: 'rectRot', pointRadius: 5, tension: .15, spanGaps: true });
-      if (has(all)) sets.push({ label: '전체 로스쿨 구성비율', data: all, borderColor: '#d4a017', backgroundColor: '#d4a017', borderWidth: 2, borderDash: [2, 4], pointStyle: 'triangle', pointRadius: 5, tension: .15, spanGaps: true });
+      const sets = [{ label: short(st.school), data: c.sv, borderColor: acc, backgroundColor: acc, borderWidth: 4.5, tension: .15, pointRadius: 6, pointHoverRadius: 8, order: 0 }];
+      if (has(grp)) sets.push({ label: `${GL[gk] || gk} 구성비율`, data: grp, borderColor: css('--ink'), backgroundColor: css('--ink'), borderWidth: 1.8, borderDash: [8, 4], pointStyle: 'rectRot', pointRadius: 4, order: 1, tension: .15, spanGaps: true });
+      if (has(all)) sets.push({ label: '전체 로스쿨 구성비율', data: all, borderColor: '#d4a017', backgroundColor: '#d4a017', borderWidth: 1.8, borderDash: [2, 4], pointStyle: 'triangle', pointRadius: 4, order: 2, tension: .15, spanGaps: true });
       charts2.push(new Chart(cv, {
         type: 'line',
         data: { labels: c.cols.map(l => l.length > 6 ? l.split(' ') : l), datasets: sets },
