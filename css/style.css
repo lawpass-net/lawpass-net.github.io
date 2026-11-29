@@ -310,3 +310,4 @@ a.bn-link:hover img{filter:brightness(1.04)}
 .an-cmp td.trk .an-basis{display:block;white-space:nowrap}
 .an-cmp td.num,.an-cmp th{white-space:nowrap}
 .an-cmp td.num{min-width:48px}
+#anCmpTop .an-sec.k-summary > h3{display:none}  /* 왼쪽 산점도 제목과 겹쳐 요약표 제목은 감춘다 */
