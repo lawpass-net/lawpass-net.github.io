@@ -409,7 +409,7 @@
     if (out.length) hint.push(`학점을 평점(4.5·4.3 만점)이나 범위로 공개한 학교(${out.join('·')})는 축이 달라 뺐다.`);
     $('#anCmpHint').innerHTML = `<ul class="an-notes">${hint.concat(sumNotes.map(n => n.replace(/^[-*※]\s*/, ''))).map(n => `<li>${linkify(n)}</li>`).join('')}</ul>`;
     $('#anCmp').parentElement.style.height = '';
-    const GL = D.groupLabels || {}, gc = { big: css('--accent'), mini: css('--ga'), regional: css('--intA') };
+    const GL = D.groupLabels || {}, gc = { big: '#d62839', mini: '#1f6fd1', regional: '#e89b00' };   // 묶음끼리 색상·밝기가 확실히 다르게(빨강·파랑·주황)
     // 묶음별·학교 이름순으로 점 순서를 고정해, 학년도를 바꾸면 같은 학교 점이 새 자리로 미끄러져 가게 한다
     const GROUPS = ['big', 'mini', 'regional'];
     const dsData = GROUPS.map(g => pts.filter(p => p.g === g).sort((a, b) => a.s.localeCompare(b.s, 'ko')));
