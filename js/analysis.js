@@ -197,7 +197,7 @@
     } else {
       h = `<div class="card pad an-head">
         <h2>${it.year}학년도 ${esc(it.school)}</h2>
-        <div class="an-links"><a class="an-btn" href="${esc(cafe(it.url))}" target="_blank" rel="noopener">카페 원문 보기 ›</a>${it.gongsi ? `<a class="an-btn ghost" href="${esc(it.gongsi)}" target="_blank" rel="noopener">학교 공시자료 ›</a>` : ''}<span class="an-date">${esc(it.date.replace(/-/g, '.'))} 게시</span></div>
+        <div class="an-links"><a class="an-btn" href="${esc(cafe(it.url))}" target="_blank" rel="noopener">카페 원문 보기 ›</a>${it.gongsi ? `<a class="an-btn ghost" href="${esc(it.gongsi)}" target="_blank" rel="noopener">학교 공시자료 ›</a>` : ''}</div>
         ${it.chuhap ? `<p class="an-chu"><b>추가합격자</b> ${esc(it.chuhap)}</p>` : ''}
       </div>`;
       const txt = textHtml(it.text);
