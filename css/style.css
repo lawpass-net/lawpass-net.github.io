@@ -290,7 +290,7 @@ a.bn-link:hover img{filter:brightness(1.04)}
 /* 입결분석 학교 비교: 산점도(주) + 25개교 요약표(옆) */
 .an-cmp-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:start;margin-bottom:14px}
 .an-cmp-grid > *{margin:0}
-.an-cmp-grid #anCmpWrap .cv{height:640px}
+.an-cmp-grid #anCmpWrap .cv{height:auto;aspect-ratio:16/9;min-height:420px}   /* 폭에 비례해 높이도 늘고 준다 */
 .an-cmp-grid #anCmpTop:empty{display:none}
 .an-cmp-grid:has(#anCmpTop:empty){grid-template-columns:1fr}
 .an-cmp-grid #anCmpTop{min-width:0}
@@ -299,8 +299,8 @@ a.bn-link:hover img{filter:brightness(1.04)}
 .an-cmp-grid #anCmpTop .an-sumh{margin-top:0}
 .an-cmp-grid #anCmpTop .an-t{font-size:13px}
 .an-cmp-grid #anCmpTop .an-t th,.an-cmp-grid #anCmpTop .an-t td{padding:4px 7px}
-@media (max-width:980px){.an-cmp-grid{grid-template-columns:1fr}.an-cmp-grid #anCmpWrap .cv{height:540px}}
-@media (max-width:560px){.an-cmp-grid #anCmpWrap .cv{height:clamp(420px,125vw,560px)}.an-cmp-grid #anCmpWrap.card.pad{padding:12px 8px}}
+@media (max-width:980px){.an-cmp-grid{grid-template-columns:1fr}.an-cmp-grid #anCmpWrap .cv{aspect-ratio:4/3}}
+@media (max-width:560px){.an-cmp-grid #anCmpWrap .cv{aspect-ratio:4/5}.an-cmp-grid #anCmpWrap.card.pad{padding:12px 8px}}
 
 /* 학교 비교 정량 표: LEET·학점 6칸 묶음 */
 .an-cmp th.grp{text-align:center;border-bottom:1px solid var(--border)}
