@@ -286,3 +286,21 @@ a.bn-link:hover img{filter:brightness(1.04)}
 .an-sec .an-t tr.all td{color:var(--ink-dim);font-style:italic}
 .an-sec + .an-sec{margin-top:16px}
 @media (max-width:560px){.an-comp .cv{height:300px}}
+
+/* 입결분석 학교 비교: 산점도(주) + 25개교 요약표(옆) */
+.an-cmp-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:start;margin-bottom:14px}
+.an-cmp-grid > *{margin:0}
+.an-cmp-grid #anCmpWrap .cv{height:640px}
+.an-cmp-grid #anCmpTop:empty{display:none}
+.an-cmp-grid:has(#anCmpTop:empty){grid-template-columns:1fr}
+.an-cmp-grid #anCmpTop{min-width:0}
+.an-cmp-grid #anCmpTop .an-tw{display:block}
+.an-cmp-grid #anCmpTop .an-notes{font-size:12.5px}
+.an-cmp-grid #anCmpTop .an-sumh{margin-top:0}
+.an-cmp-grid #anCmpTop .an-t{font-size:13px}
+.an-cmp-grid #anCmpTop .an-t th,.an-cmp-grid #anCmpTop .an-t td{padding:4px 7px}
+@media (max-width:980px){.an-cmp-grid{grid-template-columns:1fr}.an-cmp-grid #anCmpWrap .cv{height:460px}}
+
+/* 학교 비교 정량 표: LEET·학점 6칸 묶음 */
+.an-cmp th.grp{text-align:center;border-bottom:1px solid var(--border)}
+.an-cmp th.gs,.an-cmp td.gs{border-left:2px solid var(--border)}

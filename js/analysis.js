@@ -371,7 +371,7 @@
     $('#anCmpWrap').hidden = !pts.length;
     $('#anCmpTitle').textContent = `${y}학년도 학교별 신입생 평균 LEET-학점(대표 전형)`;
     $('#anCmpHint').textContent = '가로는 학점 평균(100점 환산·백분위), 세로는 LEET 평균이다. 점을 누르면 그 학교 분석으로 이동한다.' + (out.length ? ` 학점을 평점(4.5·4.3 만점)이나 범위로 공개한 학교(${out.join('·')})는 축이 달라 뺐다.` : '');
-    $('#anCmp').parentElement.style.height = '460px';
+    $('#anCmp').parentElement.style.height = '';
     if (charts.cmp) charts.cmp.destroy();
     const GL = D.groupLabels || {}, gc = { big: css('--accent'), mini: css('--ga'), regional: css('--intA') };
     if (typeof Chart !== 'undefined' && pts.length) charts.cmp = new Chart($('#anCmp'), {
@@ -391,19 +391,22 @@
       },
       plugins: [{ id: 'anLabels', afterDatasetsDraw(ch) {
         const ctx = ch.ctx; ctx.save(); ctx.font = '700 12px Pretendard, sans-serif'; ctx.fillStyle = css('--ink'); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-        ch.data.datasets.forEach((d, di) => ch.getDatasetMeta(di).data.forEach((pt, i) => ctx.fillText(short(d.data[i].s).replace(/대$/, ''), pt.x + 8, pt.y)));
+        ch.data.datasets.forEach((d, di) => ch.getDatasetMeta(di).data.forEach((pt, i) => ctx.fillText(({ '이화여대': '이화', '한국외대': '외대' })[short(d.data[i].s)] || short(d.data[i].s).replace(/대$/, ''), pt.x + 8, pt.y)));
         ctx.restore();
       } }]
     });
     // 표: 학교·전형별 정량 요약(원문 그대로)
     const g = (s, k, f) => s.stats[k] && s.stats[k][f] ? esc(s.stats[k][f]) : '<span class="empty">·</span>';
-    let h = `<div class="card scroll"><table class="grid an-cmp"><thead><tr><th>학교</th><th>전형</th><th>LEET 평균</th><th>LEET 25%</th><th>LEET 50%</th><th>LEET 75%</th><th>학점 평균</th><th>영어 평균</th></tr></thead><tbody>`;
+    const K6 = [['평균', '평균'], ['상위 25%', '25%'], ['상위 50%', '50%'], ['상위 75%', '75%'], ['최고', '최고'], ['최저', '최저']];
+    const cells = (s, f) => K6.map(([k], i) => `<td class="num${i === 0 ? ' tot gs' : ''}">${g(s, k, f)}</td>`).join('');
+    let h = `<div class="card scroll"><table class="grid an-cmp"><thead>
+      <tr><th rowspan="2">학교</th><th rowspan="2">전형</th><th colspan="6" class="grp gs">LEET</th><th colspan="6" class="grp gs">학점</th><th rowspan="2" class="gs">영어<br>평균</th></tr>
+      <tr>${K6.map(([, l], i) => `<th${i === 0 ? ' class="gs"' : ''}>${l}</th>`).join('')}${K6.map(([, l], i) => `<th${i === 0 ? ' class="gs"' : ''}>${l}</th>`).join('')}</tr></thead><tbody>`;
     rows.slice().sort((a, b) => a.school.localeCompare(b.school, 'ko')).forEach(it => {
       const ss = series(it);
-      if (!ss.length) { h += `<tr class="split"><td class="sch"><a data-s="${esc(it.school)}">${esc(short(it.school))}</a></td><td colspan="7" class="note">정량 자료 없음(원문 참고)</td></tr>`; return; }
+      if (!ss.length) { h += `<tr class="split"><td class="sch"><a data-s="${esc(it.school)}">${esc(short(it.school))}</a></td><td colspan="14" class="note">정량 자료 없음(원문 참고)</td></tr>`; return; }
       ss.forEach((s, i) => {
-        h += `<tr class="${i === 0 ? 'split' : ''}">${i === 0 ? `<td class="sch" rowspan="${ss.length}"><a data-s="${esc(it.school)}">${esc(short(it.school))}</a></td>` : ''}<td>${esc(s.track)}${s.basis ? `<small class="an-basis">${esc(s.basis)}</small>` : ''}</td>
-          <td class="num tot">${g(s, '평균', 'leet')}</td><td class="num">${g(s, '상위 25%', 'leet')}</td><td class="num">${g(s, '상위 50%', 'leet')}</td><td class="num">${g(s, '상위 75%', 'leet')}</td><td class="num">${g(s, '평균', 'gpa')}</td><td class="num">${g(s, '평균', 'eng')}</td></tr>`;
+        h += `<tr class="${i === 0 ? 'split' : ''}">${i === 0 ? `<td class="sch" rowspan="${ss.length}"><a data-s="${esc(it.school)}">${esc(short(it.school))}</a></td>` : ''}<td>${esc(s.track)}${s.basis ? `<small class="an-basis">${esc(s.basis)}</small>` : ''}</td>${cells(s, 'leet')}${cells(s, 'gpa')}<td class="num gs">${g(s, '평균', 'eng')}</td></tr>`;
       });
     });
     h += '</tbody></table></div><p class="hint">학점은 학교마다 반영 방식(4.5·4.3 만점, 백분위 등)이 달라 그대로 비교할 수 없다. 학교 이름을 누르면 그 학교 분석으로 이동한다.</p>';
