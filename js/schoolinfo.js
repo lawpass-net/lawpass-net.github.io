@@ -19,7 +19,7 @@
   const short = n => SHORT[n] || n.replace(/대학교$/, '대');
 
   let D = null, loading = null, root = null;
-  const st = { sec: 'bar', round: 0, school: '', sort: 'rate', dir: -1, tv: 'fee', fy: 0, sy: 0, by: 0, tsort: { fee: ['tuition', -1], sch: ['annual', -1], burden: ['rate', 1] } };
+  const st = { sec: 'bar', round: 0, school: '', sort: 'rate', dir: -1, tv: 'fee', fy: 0, sy: 0, by: 0, tsort: { fee: ['tuition', -1], sch: ['annual', -1], burden: ['net', -1] } };
   const charts = {};
 
   const STYLE = `
