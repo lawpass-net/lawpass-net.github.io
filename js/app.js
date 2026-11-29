@@ -9,7 +9,7 @@
   // ---------------- 탭 이동 ----------------
   function showTab() {
     const t = (location.hash || '#chuhap').slice(1).split('/')[0];
-    const id = ['chuhap', 'schedule', 'analysis', 'links'].includes(t) ? t : 'chuhap';
+    const id = ['chuhap', 'schedule', 'analysis', 'compet', 'schoolinfo', 'links'].includes(t) ? t : 'chuhap';
     document.querySelectorAll('.tab').forEach(el => el.classList.toggle('on', el.id === 'tab-' + id));
     document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.tab === id));
     document.body.dataset.tab = id;
@@ -17,6 +17,36 @@
     if (id === 'chuhap') chuhapRoute();
     if (id === 'chuhap') drawCharts();
     if (id === 'analysis' && window.Analysis) window.Analysis.show();
+    if (LAZY[id]) lazyTab(id);
+  }
+
+  // 탭을 처음 열 때 그 탭의 스크립트를 불러온다. 연결 규칙(각 파일이 지킨다):
+  //   js/compet.js     → window.Compet     = { init(el, ctx), show?() }   el = #competRoot
+  //   js/schoolinfo.js → window.SchoolInfo = { init(el, ctx), show?() }   el = #schoolinfoRoot
+  //   init은 처음 한 번, show는 그 뒤 탭을 다시 열 때마다 부른다. ctx = { config, track, sub } (sub = 주소 #탭/ 뒤 부분 배열)
+  //   파일이 없거나 오류가 나면 '준비 중'을 띄운다.
+  const LAZY = {
+    compet: { src: 'js/compet.js', api: 'Compet', root: '#competRoot' },
+    schoolinfo: { src: 'js/schoolinfo.js', api: 'SchoolInfo', root: '#schoolinfoRoot' }
+  };
+  function lazyTab(id) {
+    const L = LAZY[id], el = $(L.root);
+    const sub = (location.hash || '').slice(1).split('/').slice(1).map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
+    const ready = () => '<p class="lazy-msg">준비 중이다. 곧 열린다.</p>';
+    if (L.state === 'ready') { const A = window[L.api]; if (A && A.show) try { A.show(sub); } catch (e) { console.error(e); } return; }
+    if (L.state) return;   // 불러오는 중이거나 실패
+    L.state = 'loading';
+    el.innerHTML = '<p class="lazy-msg">불러오는 중…</p>';
+    const s = document.createElement('script');
+    s.src = L.src + '?v=' + encodeURIComponent(C.bannerVersion || '');
+    s.onload = () => {
+      const A = window[L.api];
+      if (!A || typeof A.init !== 'function') { L.state = 'fail'; el.innerHTML = ready(); return; }
+      try { el.innerHTML = ''; A.init(el, { config: C, track, sub }); L.state = 'ready'; }
+      catch (e) { console.error(L.src, e); L.state = 'fail'; el.innerHTML = ready(); }
+    };
+    s.onerror = () => { L.state = 'fail'; el.innerHTML = ready(); };
+    document.body.appendChild(s);
   }
   window.addEventListener('hashchange', () => { showTab(); track('tab_change', { tab: document.body.dataset.tab }); });
 
