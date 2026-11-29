@@ -208,7 +208,7 @@
     }
     // 학교별 법률저널 입학자 분석 기사(모든 학년도, 카페 글이 없는 2025·2026학년도 포함)
     const lys = Object.keys(lecAll).sort((a, b) => b - a);
-    if (lys.length) h += `<div class="card pad an-lec"><h3>법률저널 ${esc(short(st.school))} 신입생 분석 기사</h3><ul>${lys.map(y => `<li${+y === st.year ? ' class="on"' : ''}><b>${y}학년도</b><a href="${esc(lecAll[y].url)}" target="_blank" rel="noopener">${esc(lecAll[y].title)}</a>${lecAll[y].date ? `<span>${esc(lecAll[y].date.replace(/-/g, '.'))}</span>` : ''}</li>`).join('')}</ul></div>`;
+    if (lys.length) h += `<div class="card pad an-lec"><h3>법률저널 ${esc(short(st.school))} 신입생 분석 기사</h3><ul>${lys.map(y => `<li${+y === st.year ? ' class="on"' : ''}><b>${y}학년도</b><a href="${esc(lecAll[y].url)}" target="_blank" rel="noopener">${esc(lecAll[y].title || `법률저널 ${y}학년도 ${short(st.school)} 기사`)}</a>${lecAll[y].date ? `<span>${esc(lecAll[y].date.replace(/-/g, '.'))}</span>` : ''}</li>`).join('')}</ul></div>`;
     $('#anBody').innerHTML = h;
     drawComp();
     drawTrend();
