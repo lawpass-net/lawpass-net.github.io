@@ -166,20 +166,17 @@
     document.querySelectorAll('#anBody canvas[data-comp]').forEach(cv => {
       const c = compQueue[+cv.dataset.comp]; if (!c) return;
       const acc = getComputedStyle(cv.closest('.an-sec')).getPropertyValue('--k').trim() || css('--accent');
-      // 비교선: 섹션 compare에 따라 카페와 같은 집단(인서울대형·수도권미니·지방로스쿨) 또는 전체 로스쿨, 2019~2021은 표의 '로스쿨 전체' 줄
+      // 비교선: 학교 묶음(인서울대형·수도권미니·지방로스쿨)과 전체 로스쿨을 함께 그린다
       const cmp = c.sec.compare, GL = D.groupLabels || {};
-      let all = c.av, allLabel = '로스쿨 전체';
       const fromAgg = o => { if (!o) return null; const m = {}; o.cols.forEach((k, i) => { m[normL(k)] = Math.round(o.ratio[i] * 1000) / 10; }); return c.cols.map(k => m[normL(k)] ?? null); };
-      if (cmp && cmp !== 'table') {
-        const y = D.overallGroups && D.overallGroups[st.year];
-        const o = cmp === 'all' ? (D.overall && D.overall[st.year] && D.overall[st.year][c.sec.key]) : (y && y[cmp] && y[cmp][c.sec.key]);
-        const v = fromAgg(o);
-        if (v) { all = v; allLabel = `${GL[cmp] || '전체 로스쿨'} 구성비율`; }
-      } else if (!all.some(v => v != null) && D.overall && D.overall[st.year]) {
-        const v = fromAgg(D.overall[st.year][c.sec.key]); if (v) all = v;
-      }
+      const has = v => v && v.some(x => x != null);
+      const gk = ['big', 'mini', 'regional'].includes(cmp) ? cmp : (D.lawGroups && D.lawGroups[st.school]);
+      const grp = gk ? fromAgg(D.overallGroups && D.overallGroups[st.year] && D.overallGroups[st.year][gk] && D.overallGroups[st.year][gk][c.sec.key]) : null;
+      let all = fromAgg(D.overall && D.overall[st.year] && D.overall[st.year][c.sec.key]);
+      if (!has(all)) all = c.av;   // 2019~2021: 표의 '로스쿨 전체' 줄
       const sets = [{ label: short(st.school), data: c.sv, borderColor: acc, backgroundColor: acc, tension: .15, pointRadius: 4 }];
-      if (all.some(v => v != null)) sets.push({ label: allLabel, data: all, borderColor: dim, backgroundColor: dim, borderDash: [5, 4], tension: .15, pointRadius: 3, spanGaps: true });
+      if (has(grp)) sets.push({ label: `${GL[gk] || gk} 구성비율`, data: grp, borderColor: dim, backgroundColor: dim, borderDash: [5, 4], tension: .15, pointRadius: 3, spanGaps: true });
+      if (has(all)) sets.push({ label: '전체 로스쿨 구성비율', data: all, borderColor: css('--add2'), backgroundColor: css('--add2'), borderDash: [2, 3], tension: .15, pointRadius: 2, spanGaps: true });
       charts2.push(new Chart(cv, {
         type: 'line',
         data: { labels: c.cols.map(l => l.length > 6 ? l.split(' ') : l), datasets: sets },
