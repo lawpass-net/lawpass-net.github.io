@@ -93,7 +93,9 @@
       const firstCovered = cover > 0;
       const rr = String(r[0] || '').match(/\{r(\d+)\}/);
       if (!firstCovered && rr) cover = +rr[1];
-      const html = `<tr>${r.map((v, i) => cellHtml(v, 'td', i === 0 && !firstCovered)).join('')}</tr>`;
+      const lab = [r[0], r[1]].map(v => cellOf(v).t).join('|');   // 첫 칸이 세로 병합(전형명)이면 둘째 칸이 줄 이름이다
+      const rc = /(^|\|)평균($|\|)|구성비율|(^|\|)비율($|\|)/.test(lab) ? ' class="key"' : (/로스쿨\s*전체/.test(lab) ? ' class="all"' : '');
+      const html = `<tr${rc}>${r.map((v, i) => cellHtml(v, 'td', i === 0 && !firstCovered)).join('')}</tr>`;
       if (cover > 0) cover--;
       return html;
     }).join('');
@@ -119,7 +121,7 @@
     const notes = (s.notes || []).filter(n => !/^그래프 비교선/.test(n));
     let chart = '';
     if (COMP_KEYS.includes(s.key) && s.rows && s.rows.length) { const c = compData(s); if (c) { compQueue.push(c); chart = `<div class="an-comp"><div class="cv"><canvas data-comp="${compQueue.length - 1}"></canvas></div></div>`; } }
-    return `<div class="card pad an-sec"><h3>${esc(s.title || '')}</h3>${tableHtml(s)}${chart}${notes.length ? `<ul class="an-notes">${notes.map(n => `<li>${linkify(n.replace(/^[-*※]\s*/, ''))}</li>`).join('')}</ul>` : ''}</div>`;
+    return `<div class="card pad an-sec k-${esc(s.key || 'other')}"><h3>${esc(s.title || '')}</h3>${tableHtml(s)}${chart}${notes.length ? `<ul class="an-notes">${notes.map(n => `<li>${linkify(n.replace(/^[-*※]\s*/, ''))}</li>`).join('')}</ul>` : ''}</div>`;
   }
 
   // ---------- 구성비율 꺾은선(출신대학·연령·계열) ----------
@@ -160,9 +162,10 @@
   function drawComp() {
     charts2.splice(0).forEach(c => c.destroy());
     if (typeof Chart === 'undefined') { compQueue = []; return; }
-    const acc = css('--accent'), dim = css('--ink-dim');
+    const dim = css('--ink-dim');
     document.querySelectorAll('#anBody canvas[data-comp]').forEach(cv => {
       const c = compQueue[+cv.dataset.comp]; if (!c) return;
+      const acc = getComputedStyle(cv.closest('.an-sec')).getPropertyValue('--k').trim() || css('--accent');
       let all = c.av;
       if (!all.some(v => v != null) && D.overall && D.overall[st.year] && D.overall[st.year][c.sec.key]) {
         const o = D.overall[st.year][c.sec.key], m = {};
@@ -274,7 +277,7 @@
     if (sel && item(st.year, st.school) && !Object.keys(sel.vals).length) { card.hidden = true; return; }
     card.hidden = false;
     const main = units.slice(0, 2);
-    const acc = css('--accent'), dim = css('--ink-dim'), alt = css('--ga');
+    const acc = getComputedStyle(card).getPropertyValue('--k').trim() || css('--accent'), dim = css('--ink-dim'), alt = css('--final');
     const style = { '평균': [], '상위 25%': [5, 4], '상위 75%': [2, 3] };
     const ds = [];
     main.forEach((u, ui) => KEYS.forEach(k => {
