@@ -352,7 +352,8 @@
     const rows = D.items.filter(x => x.year === y && x.school !== SUMMARY);
     const sum = D.items.find(x => x.year === y && x.school === SUMMARY);
     // 맨 위: 25개 로스쿨 요약(정량 분포표 등)
-    $('#anCmpTop').innerHTML = sum ? `<h3 class="an-sumh">${esc(sum.title)}${sum.url ? ` <a href="${esc(cafe(sum.url))}" target="_blank" rel="noopener">카페 원문 ›</a>` : ''}</h3><div class="an-secs">${sum.sections.filter(x => !HIDE_KEYS.includes(x.key)).map(sectionHtml).join('')}</div>` : '';
+    // 요약: 표(summary)와 참고 표만. 예전 카페 산점도 그림(image)은 위 산점도와 겹치고 '메가로스쿨' 표기가 있어 뺀다
+    $('#anCmpTop').innerHTML = sum ? `<h3 class="an-sumh">${esc(sum.title)}${sum.url ? ` <a href="${esc(cafe(sum.url))}" target="_blank" rel="noopener">카페 원문 ›</a>` : ''}</h3><div class="an-secs">${sum.sections.filter(x => !HIDE_KEYS.includes(x.key) && !(x.image && !(x.rows && x.rows.length))).map(sectionHtml).join('')}</div>` : '';
     if (y === 2022 || !rows.length) {
       $('#anCmpWrap').hidden = true; if (charts.cmp) { charts.cmp.destroy(); charts.cmp = null; }
       $('#anCmpBody').innerHTML = `<p class="an-empty">${y}학년도는 카페 분석 글이 없다. 학교별 분석 화면에서 법률저널 기사 링크를 볼 수 있다.</p>`;
@@ -364,7 +365,9 @@
     const st0 = sum && sum.sections.find(x => (x.head || [])[0] && x.head[0].some(h => /학점\s*평균/.test(h)));
     if (st0) {
       const hd = st0.head[0].map(h => cellOf(h).t), iL = hd.findIndex(h => /LEET/.test(h)), iG = hd.findIndex(h => /학점/.test(h)), iT = hd.findIndex(h => /전형/.test(h));
-      const full = n => rows.map(it => it.school).find(sc => sc.startsWith(n) || short(sc).startsWith(n) || (n === '외대' && /한국외국어/.test(sc)) || (n === '시립' && /시립/.test(sc)));
+      const ALIAS = { '외대': '한국외국어대학교', '시립': '서울시립대학교', '이화': '이화여자대학교', '성균관': '성균관대학교' };
+      const scs = rows.map(it => it.school);
+      const full = n => ALIAS[n] || scs.find(sc => sc === n + '대학교') || scs.find(sc => short(sc) === n || short(sc) === n + '대') || scs.find(sc => sc.startsWith(n));
       st0.rows.forEach(r => { const sc = full(cellOf(r[0]).t), L = num(cellOf(r[iL]).t), G = num(cellOf(r[iG]).t);
         if (sc && L != null && G != null) pts.push({ x: G, y: L, s: sc, t: iT >= 0 ? cellOf(r[iT]).t : '', g: (D.lawGroups || {})[sc] || 'regional' }); });
     }
