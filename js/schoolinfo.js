@@ -35,6 +35,12 @@
 #schoolinfoRoot .grid thead th:first-child{background:var(--surface-2);z-index:2}
 #schoolinfoRoot .grid thead th.s{cursor:pointer;user-select:none}
 #schoolinfoRoot .grid thead th.s:hover{color:var(--ink)}
+#schoolinfoRoot .grid thead th.cur{color:var(--accent)}
+#schoolinfoRoot .si-ar{display:inline-flex;gap:1px;margin-left:4px;vertical-align:1px}
+#schoolinfoRoot .si-ar b{font-size:11px;line-height:1;padding:3px 3px;border-radius:4px;color:var(--ink-dim);opacity:.4;cursor:pointer;transition:.12s}
+#schoolinfoRoot .si-ar b:hover{opacity:1;color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+#schoolinfoRoot .si-ar b.on{opacity:1;color:var(--accent-ink);background:var(--accent)}
+@media(max-width:560px){#schoolinfoRoot .grid thead th.ar{white-space:normal}#schoolinfoRoot .si-ar{margin-left:2px}#schoolinfoRoot .si-ar b{padding:3px 2px}}
 #schoolinfoRoot .grid thead th.on{color:var(--accent)}
 #schoolinfoRoot .grid thead th.on::after{content:attr(data-arrow);margin-left:3px}
 #schoolinfoRoot .grid td.rate{font-weight:800}
@@ -109,6 +115,8 @@
     $('#siSchool', root).addEventListener('change', e => { st.school = e.target.value; render(); track('schoolinfo_select', { view: 'bar_school', school: st.school }); });
     root.addEventListener('click', e => {
       const th = e.target.closest('#siTable th.s');
+      const ar = e.target.closest('#siTTable .si-ar b');
+      if (ar) { const k = ar.dataset.k, d = +ar.dataset.d; st.tsort[st.tv] = [k, d]; renderTuition(); track('schoolinfo_select', { view: 'tuition_' + st.tv, from: 'sort_' + k + (d > 0 ? '_asc' : '_desc') }); return; }
       const tt = e.target.closest('#siTTable th.s');
       if (tt) { const S = st.tsort[st.tv], k = tt.dataset.k; if (S[0] === k) S[1] = -S[1]; else { S[0] = k; S[1] = k === 'school' || k === 'type' ? 1 : -1; } renderTuition(); return; }
       const ty = e.target.closest('#siTYear button');
@@ -276,6 +284,15 @@
       return dir * (x - y);
     });
   }
+  // 실질 부담률 표: 지정한 칸에 ▲(낮은 순)·▼(높은 순)를 늘 두고, 지금 정렬만 진하게 표시한다
+  function tHeadArrows(cols, key, dir, arrowKeys) {
+    return cols.map(([k, label, mh]) => {
+      if (!arrowKeys.includes(k)) return `<th class="s${key === k ? ' on' : ''}${mh ? ' mh' : ''}" data-k="${k}" data-arrow="${dir > 0 ? '▲' : '▼'}">${label}</th>`;
+      const i = label.indexOf('<small>'), main = i < 0 ? label : label.slice(0, i), sub = i < 0 ? '' : label.slice(i);
+      const b = (d, t, tip) => `<b data-k="${k}" data-d="${d}" class="${key === k && dir === d ? 'on' : ''}" title="${tip}" role="button" aria-label="${tip}">${t}</b>`;
+      return `<th class="s ar${key === k ? ' cur' : ''}${mh ? ' mh' : ''}" data-k="${k}">${main}<span class="si-ar">${b(1, '▲', '낮은 순')}${b(-1, '▼', '높은 순')}</span>${sub}</th>`;
+    }).join('');
+  }
   function tHead(cols, key, dir) {
     return cols.map(([k, label, mh]) => `<th class="s${key === k ? ' on' : ''}${mh ? ' mh' : ''}" data-k="${k}" data-arrow="${dir > 0 ? '▲' : '▼'}">${label}</th>`).join('');
   }
@@ -404,7 +421,7 @@
           : `<div><small>실질 부담액이 가장 적은 학교</small><b>${esc(short(byNet[byNet.length - 1].school))} <em>${man(byNet[byNet.length - 1].net)}만 원</em></b></div>
         <div><small>실질 부담액이 가장 많은 학교</small><b>${esc(short(byNet[0].school))} <em>${man(byNet[0].net)}만 원</em></b></div>`}
       </div>
-      <div class="card"><div class="scroll"><table class="grid" id="siTTable"><thead><tr>${tHead(cols, key, dir)}</tr></thead><tbody>${body}</tbody></table></div></div>
+      <div class="card"><div class="scroll"><table class="grid" id="siTTable"><thead><tr>${tHeadArrows(cols, key, dir, ['annualFee', 'sch', 'net', 'rate'])}</tr></thead><tbody>${body}</tbody></table></div></div>
       <p class="hint">모두 사이트가 계산한 값이다. ${y}학년도 학기당 수업료(${y}년 공시)와 ${y}년 장학금 실적(${y + 1}년 공시)을 맞췄다. 장학금은 재학생 전체의 1인당 평균이라 개인이 실제로 내는 돈은 장학금을 받는지에 따라 크게 다르다. 장학금에는 국가장학금·근로장학금도 들어 있다. 3년 환산은 한 해 값이 3년 동안 같다고 보고 입학금을 더한 단순 계산이다. 좁은 화면에서는 설립·수업료·장학금·3년 환산 칸을 숨긴다.</p>
       <div class="card pad" style="margin-top:12px"><h3>${y}년 학교별 연간 수업료 = 장학금 + 실질 부담 <span class="h3s">실질 부담액이 큰 순서, 단위 만 원</span></h3><div class="cv si-tall"><canvas id="siTChart"></canvas></div></div>`;
     if (typeof Chart === 'undefined') return;
