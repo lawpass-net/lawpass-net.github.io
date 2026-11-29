@@ -383,10 +383,7 @@
   }
   function renderBurden() {
     const y = st.by, rows = burdenRows(y), [key, dir] = st.tsort.burden;
-    const SK = ['net', 'rate', 'annualFee', 'sch'];
-    const byNet = SK.includes(key) ? sortRows(rows.slice(), key, dir) : rows.slice().sort((a, b) => b.net - a.net), byRate = rows.slice().sort((a, b) => a.rate - b.rate);
-    const SORTS = [['net', -1, '실질 부담액 높은 순'], ['net', 1, '실질 부담액 낮은 순'], ['rate', -1, '실질 부담률 높은 순'], ['rate', 1, '실질 부담률 낮은 순'], ['annualFee', -1, '연간 수업료 높은 순'], ['annualFee', 1, '연간 수업료 낮은 순'], ['sch', -1, '연간 장학금 많은 순'], ['sch', 1, '연간 장학금 적은 순']];
-    const chartOrder = SK.includes(key) ? SORTS.find(o => o[0] === key && o[1] === dir)[2] : '실질 부담액 높은 순';
+    const byNet = rows.slice().sort((a, b) => b.net - a.net), byRate = rows.slice().sort((a, b) => a.rate - b.rate);
     const avg = (a, k) => a.reduce((s, x) => s + x[k], 0) / a.length;
     const pri = rows.filter(x => x.typeL === '사립'), pub = rows.filter(x => x.typeL !== '사립');
     const cols = [['school', '학교'], ['type', '설립', 1], ['annualFee', '연간 수업료(만 원)<small>학기당 × 2</small>', 1], ['sch', '1인당 연간 장학금(만 원)', 1], ['net', '실질 부담액(만 원)<small>수업료 − 장학금</small>'], ['rate', '실질 부담률(%)<small>실질 부담액 ÷ 수업료</small>'], ['three', '3년 환산(만 원)<small>입학금 + 실질 부담액 × 3</small>', 1]];
@@ -402,11 +399,9 @@
         <div><small>부담률이 가장 낮은 학교</small><b>${esc(short(byRate[0].school))} <em>${byRate[0].rate.toFixed(1)}%</em></b></div>
         <div><small>부담률이 가장 높은 학교</small><b>${esc(short(byRate[byRate.length - 1].school))} <em>${byRate[byRate.length - 1].rate.toFixed(1)}%</em></b></div>
       </div>
-      <div class="si-bar"><label for="siBSort" style="font-size:14.5px;font-weight:700;color:var(--ink-dim)">정렬</label><select class="select" id="siBSort">${SORTS.map(([k, d, l]) => `<option value="${k}|${d}"${key === k && dir === d ? ' selected' : ''}>${l}</option>`).join('')}${SK.includes(key) ? '' : '<option selected disabled>머리글로 정렬함</option>'}</select></div>
       <div class="card"><div class="scroll"><table class="grid" id="siTTable"><thead><tr>${tHead(cols, key, dir)}</tr></thead><tbody>${body}</tbody></table></div></div>
       <p class="hint">모두 사이트가 계산한 값이다. ${y}학년도 학기당 수업료(${y}년 공시)와 ${y}년 장학금 실적(${y + 1}년 공시)을 맞췄다. 장학금은 재학생 전체의 1인당 평균이라 개인이 실제로 내는 돈은 장학금을 받는지에 따라 크게 다르다. 장학금에는 국가장학금·근로장학금도 들어 있다. 3년 환산은 한 해 값이 3년 동안 같다고 보고 입학금을 더한 단순 계산이다. 좁은 화면에서는 설립·수업료·장학금·3년 환산 칸을 숨긴다.</p>
-      <div class="card pad" style="margin-top:12px"><h3>${y}년 학교별 연간 수업료 = 장학금 + 실질 부담 <span class="h3s">${chartOrder}, 단위 만 원</span></h3><div class="cv si-tall"><canvas id="siTChart"></canvas></div></div>`;
-    $('#siBSort', root).addEventListener('change', e => { const [k, d] = e.target.value.split('|'); st.tsort.burden = [k, +d]; renderTuition(); track('schoolinfo_select', { view: 'tuition_burden', from: 'sort_' + k + (+d > 0 ? '_asc' : '_desc') }); });
+      <div class="card pad" style="margin-top:12px"><h3>${y}년 학교별 연간 수업료 = 장학금 + 실질 부담 <span class="h3s">실질 부담액이 큰 순서, 단위 만 원</span></h3><div class="cv si-tall"><canvas id="siTChart"></canvas></div></div>`;
     if (typeof Chart === 'undefined') return;
     if (charts.t) charts.t.destroy();
     const ink = css('--ink-dim'), grid = css('--border');
