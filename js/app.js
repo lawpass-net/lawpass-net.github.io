@@ -20,32 +20,32 @@
     if (LAZY[id]) lazyTab(id);
   }
 
-  // 탭을 처음 열 때 그 탭의 스크립트를 불러온다. 연결 규칙(각 파일이 지킨다):
-  //   js/compet.js     → window.Compet     = { init(el, ctx), show?() }   el = #competRoot
-  //   js/schoolinfo.js → window.SchoolInfo = { init(el, ctx), show?() }   el = #schoolinfoRoot
-  //   init은 처음 한 번, show는 그 뒤 탭을 다시 열 때마다 부른다. ctx = { config, track, sub } (sub = 주소 #탭/ 뒤 부분 배열)
-  //   파일이 없거나 오류가 나면 '준비 중'을 띄운다.
+  // 경쟁률·학교정보 탭: 탭을 처음 열 때 그 탭의 스크립트를 불러오고, 탭을 열 때마다 open()을 부른다. 연결 규칙(각 파일이 지킨다):
+  //   js/compet.js     → window.Compet     = { open() }   그릴 자리 #competRoot(패널 #tab-compet), 주소 #compet/{보기}/{학년도|학교}
+  //   js/schoolinfo.js → window.SchoolInfo = { open() }   그릴 자리 #schoolinfoRoot(패널 #tab-schoolinfo), 주소 #schoolinfo/…
+  //   open()은 탭 전환·하위 주소 변경(hashchange) 때마다 불린다. 처음 열릴 때 json을 불러오고, 하위 주소는 각 파일이 location.hash로 해석한다.
+  //   app.js는 주소가 'compet'·'schoolinfo'로 시작하면 탭만 연다. 파일이 없거나 오류가 나면 '준비 중'을 띄운다.
   const LAZY = {
     compet: { src: 'js/compet.js', api: 'Compet', root: '#competRoot' },
     schoolinfo: { src: 'js/schoolinfo.js', api: 'SchoolInfo', root: '#schoolinfoRoot' }
   };
   function lazyTab(id) {
     const L = LAZY[id], el = $(L.root);
-    const sub = (location.hash || '').slice(1).split('/').slice(1).map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
-    const ready = () => '<p class="lazy-msg">준비 중이다. 곧 열린다.</p>';
-    if (L.state === 'ready') { const A = window[L.api]; if (A && A.show) try { A.show(sub); } catch (e) { console.error(e); } return; }
+    const ready = () => { el.innerHTML = '<p class="lazy-msg">준비 중이다. 곧 열린다.</p>'; };
+    const open = () => {
+      const A = window[L.api];
+      if (!A || typeof A.open !== 'function') { L.state = 'fail'; ready(); return; }
+      try { A.open(); L.state = 'ready'; } catch (e) { console.error(L.src, e); if (L.state !== 'ready') { L.state = 'fail'; ready(); } }
+    };
+    if (L.state === 'ready') return open();
     if (L.state) return;   // 불러오는 중이거나 실패
     L.state = 'loading';
+    if (window[L.api]) return open();   // index.html에서 이미 불러온 경우
     el.innerHTML = '<p class="lazy-msg">불러오는 중…</p>';
     const s = document.createElement('script');
     s.src = L.src + '?v=' + encodeURIComponent(C.bannerVersion || '');
-    s.onload = () => {
-      const A = window[L.api];
-      if (!A || typeof A.init !== 'function') { L.state = 'fail'; el.innerHTML = ready(); return; }
-      try { el.innerHTML = ''; A.init(el, { config: C, track, sub }); L.state = 'ready'; }
-      catch (e) { console.error(L.src, e); L.state = 'fail'; el.innerHTML = ready(); }
-    };
-    s.onerror = () => { L.state = 'fail'; el.innerHTML = ready(); };
+    s.onload = () => { if (el.querySelector('.lazy-msg')) el.innerHTML = ''; open(); };
+    s.onerror = () => { L.state = 'fail'; ready(); };
     document.body.appendChild(s);
   }
   window.addEventListener('hashchange', () => { showTab(); track('tab_change', { tab: document.body.dataset.tab }); });
