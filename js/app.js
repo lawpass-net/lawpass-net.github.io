@@ -314,7 +314,27 @@
     if (!rowsW.length) t2 = '<tbody><tr><td class="empty-t">주차별 제보가 없다.</td></tr>';
     $('#pdT2').innerHTML = t2 + '</tbody>';
     $('#pdChartBox').hidden = !rowsW.length;
-    pdChart = { rows: rowsW, avg: R.avgPct };   // 그래프는 render() → drawCharts()가 그린다
+    pdChart = { rows: rowsW, avg: R.avgPct };
+
+    // 표 ③ 올해 비교: 올해 탭(통계 범위 다음 해)이 생긴 뒤에만 보인다. 점검은 ?predictnow=2026
+    const nowY = +new URLSearchParams(location.search).get('predictnow') || (C.years[0].year > y1 ? C.years[0].year : 0);
+    let c3 = '';
+    if (nowY && DATA[nowY]) {
+      const sNow = DATA[nowY].schools.find(x => x.school === state.school);
+      const cp = PR.currentProgress(DATA[nowY], sNow, g);
+      const past = R.rows.filter(r => r.included && r.year < nowY);
+      const wk = cp ? (cp.label === '이후' ? '8주차 이후' : (cp.k + 1) + '주차') : '';
+      c3 += `<div class="warn">① 올해 값은 수험생 제보이고, 결보·특전 반영 시점이 학교마다 달라 주마다 흔들린다.<br>② ${PD.supplement.until + 1}학년도부터 결원 보충 한도가 정원의 ${Math.round(PD.supplement.before * 100)}%에서 ${Math.round(PD.supplement.after * 100)}%로 줄었다. 과거 같은 주차 누적에는 ${Math.round(PD.supplement.before * 100)}% 한도의 결보가 들어 있을 수 있다.</div>`;
+      if (!cp) c3 += `<div>${nowY}학년도 ${esc(pdShort(state.school))} ${pdName(g)} 주차별 제보가 아직 없다${sNow && sNow.combined && g !== '합계' ? "(가·나 통합으로 적혀 있어 '가+나 합계'에서 볼 수 있다)" : ''}.</div>`;
+      else {
+        c3 += `<div class="now">${nowY}학년도 ${esc(pdShort(state.school))} ${pdName(g)}, ${wk}까지 누적 ${cp.cum}명 <span class="tag r">제보</span></div>`;
+        c3 += past.length
+          ? `<div>과거 같은 ${wk} 누적: ${past.map(r => `${r.year} <b>${r.cum[cp.k]}</b>`).join(' · ')} · 평균 <b>${Math.round(past.reduce((a, r) => a + r.cum[cp.k], 0) / past.length)}</b> (포함 ${past.length}개 해)</div>`
+          : '<div>비교할 과거 기록이 부족하다(주차 자료가 총계와 맞는 해가 없다).</div>';
+      }
+      c3 = `<div class="card pad"><h3>③ 올해와 과거 같은 주차 비교${nowY <= y1 ? ` <span class="demo">점검: ${nowY}학년도를 올해로 가정</span>` : ''}</h3><div class="pd-cmp">${c3}</div></div>`;
+    }
+    $('#pdMore').innerHTML = c3;   // 그래프는 render() → drawCharts()가 그린다
   }
   let pdChart = null;
   const PD_COL = ['#9c8f6b', '#6b7fd7', '#2f9e6f', '#c97a2b', '#b0453f', '#7a5ab5'];   // 해마다 선 색(오래된 해부터)

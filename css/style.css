@@ -382,3 +382,7 @@ details.pd-how code{background:var(--surface-2);border-radius:4px;padding:0 4px}
   .pd-pick .seg{flex:none}
   .pd-pick .seg button{padding:6px 9px;font-size:14px}
 }
+.pd-cmp{font-size:15px;line-height:1.8}
+.pd-cmp .now{font-size:18px;font-weight:800}
+.pd-cmp .warn{font-size:13.5px;color:var(--ink-dim);background:var(--surface-2);border-radius:8px;padding:8px 12px;margin-bottom:10px;line-height:1.6}
+.demo{display:inline-block;background:#2b2b2b;color:#ffd27a;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
