@@ -4,6 +4,7 @@
 //       #schoolinfo/bar/school/{학교}   변시 합격률 — 학교별 추이
 //       #schoolinfo/tuition/fee/{학년도}          정원·등록금(대학알리미 등록금 현황)
 //       #schoolinfo/tuition/scholarship/{실적연도} 장학금(대학알리미 장학금 수혜 현황)
+//       #schoolinfo/tuition/burden/{연도}         실질 부담률(같은 해 연간 수업료 − 1인당 장학금, 계산값)
 // 합격률은 법무부 표에 없으므로 합격자 ÷ 응시자로 여기서 계산한다(계산값). 누적 합격률은 누적 합격자 ÷ 누적 석사학위 취득자다.
 (function () {
   'use strict';
@@ -18,7 +19,7 @@
   const short = n => SHORT[n] || n.replace(/대학교$/, '대');
 
   let D = null, loading = null, root = null;
-  const st = { sec: 'bar', round: 0, school: '', sort: 'rate', dir: -1, tv: 'fee', fy: 0, sy: 0, tsort: { fee: ['tuition', -1], sch: ['annual', -1] } };
+  const st = { sec: 'bar', round: 0, school: '', sort: 'rate', dir: -1, tv: 'fee', fy: 0, sy: 0, by: 0, tsort: { fee: ['tuition', -1], sch: ['annual', -1], burden: ['rate', 1] } };
   const charts = {};
 
   const STYLE = `
@@ -68,6 +69,7 @@
     if (st.sec === 'tuition') {
       if (!D.tuition) return;
       if (p[2] === 'scholarship') { st.tv = 'sch'; if (D.tuition.scholarships.some(x => x.year === +p[3])) st.sy = +p[3]; }
+      else if (p[2] === 'burden') { st.tv = 'burden'; if (burdenYears().includes(+p[3])) st.by = +p[3]; }
       else if (p[2] === 'fee') { st.tv = 'fee'; if (D.tuition.fees.some(x => x.year === +p[3])) st.fy = +p[3]; }
       return;
     }
@@ -75,7 +77,7 @@
     else { st.view = 'round'; if (exam(+p[2])) st.round = +p[2]; }
   }
   function toHash() {
-    const h = st.sec === 'tuition' ? (!D.tuition ? '#schoolinfo/tuition' : st.tv === 'sch' ? '#schoolinfo/tuition/scholarship/' + st.sy : '#schoolinfo/tuition/fee/' + st.fy)
+    const h = st.sec === 'tuition' ? (!D.tuition ? '#schoolinfo/tuition' : st.tv === 'sch' ? '#schoolinfo/tuition/scholarship/' + st.sy : st.tv === 'burden' ? '#schoolinfo/tuition/burden/' + st.by : '#schoolinfo/tuition/fee/' + st.fy)
       : st.view === 'school' ? '#schoolinfo/bar/school/' + encodeURIComponent(st.school)
       : '#schoolinfo/bar/' + st.round;
     if (location.hash !== h) history.replaceState(null, '', h);
@@ -86,7 +88,7 @@
     if (!$('#si-style')) { const s = document.createElement('style'); s.id = 'si-style'; s.textContent = STYLE; document.head.appendChild(s); }
     root.innerHTML = `
       <div class="si-bar"><div class="seg" id="siSec">
-        <button data-s="bar">변호사시험 합격률</button><button data-s="fee">정원·등록금</button><button data-s="sch">장학금</button>
+        <button data-s="bar">변호사시험 합격률</button><button data-s="fee">정원·등록금</button><button data-s="sch">장학금</button><button data-s="burden">실질 부담률</button>
       </div></div>
       <div id="siBarSec">
         <p class="si-lead">법무부가 해마다 공개하는 법학전문대학원별 변호사시험 응시자·합격자 수다. 합격률은 합격자를 응시자로 나눈 값이고, 법무부 원자료로 사이트가 계산했다.</p>
@@ -109,7 +111,7 @@
       const tt = e.target.closest('#siTTable th.s');
       if (tt) { const S = st.tsort[st.tv], k = tt.dataset.k; if (S[0] === k) S[1] = -S[1]; else { S[0] = k; S[1] = k === 'school' || k === 'type' ? 1 : -1; } renderTuition(); return; }
       const ty = e.target.closest('#siTYear button');
-      if (ty) { if (st.tv === 'fee') st.fy = +ty.dataset.y; else st.sy = +ty.dataset.y; render(); track('schoolinfo_select', { view: 'tuition_' + st.tv, year: +ty.dataset.y }); return; }
+      if (ty) { if (st.tv === 'fee') st.fy = +ty.dataset.y; else if (st.tv === 'burden') st.by = +ty.dataset.y; else st.sy = +ty.dataset.y; render(); track('schoolinfo_select', { view: 'tuition_' + st.tv, year: +ty.dataset.y }); return; }
       if (th) { const k = th.dataset.k; if (st.sort === k) st.dir = -st.dir; else { st.sort = k; st.dir = k === 'school' ? 1 : -1; } renderRound(); return; }
       const a = e.target.closest('a[data-s]');
       if (a) { e.preventDefault(); st.school = a.dataset.s; st.view = 'school'; render(); track('schoolinfo_select', { view: 'bar_school', school: st.school, from: 'table' }); window.scrollTo({ top: root.offsetTop - 80, behavior: 'smooth' }); }
@@ -288,16 +290,16 @@
   function renderTuition() {
     const T = D.tuition, box = $('#siTuitionSec', root);
     if (!T) { box.innerHTML = '<div class="card si-wait">정원·등록금·장학금 자료를 공식 공시에서 모으는 중이다. 곧 열린다.</div>'; return; }
-    const years = st.tv === 'fee' ? T.fees.map(x => [x.year, `${x.year}학년도`]) : T.scholarships.map(x => [x.year, `${x.year}년 실적`]);
-    const sel = st.tv === 'fee' ? st.fy : st.sy;
+    const years = st.tv === 'fee' ? T.fees.map(x => [x.year, `${x.year}학년도`]) : st.tv === 'burden' ? burdenYears().map(y => [y, `${y}년`]) : T.scholarships.map(x => [x.year, `${x.year}년 실적`]);
+    const sel = st.tv === 'fee' ? st.fy : st.tv === 'burden' ? st.by : st.sy;
     box.innerHTML = `
-      <p class="si-lead">대학알리미에 공시된 법학전문대학원 ${st.tv === 'fee' ? '입학정원과 등록금' : '장학금'}이다. 법학전문석사 과정 값만 원자료 그대로 싣고, 연간 금액·비율은 사이트가 계산했다.</p>
+      <p class="si-lead">대학알리미에 공시된 법학전문대학원 ${st.tv === 'fee' ? '입학정원과 등록금' : st.tv === 'burden' ? '등록금과 장학금으로 계산한 실질 부담' : '장학금'}이다. ${st.tv === 'burden' ? '같은 해의 연간 수업료에서 재학생 1인당 장학금을 빼서 학생이 평균적으로 실제 내는 몫을 계산했다.' : '법학전문석사 과정 값만 원자료 그대로 싣고, 연간 금액·비율은 사이트가 계산했다.'}</p>
       <div class="si-bar">
         <div class="seg yseg" id="siTYear">${years.map(([y, l]) => `<button data-y="${y}" class="${y === sel ? 'on' : ''}">${l}</button>`).join('')}</div>
       </div>
       <div id="siTBody"></div>
       <p class="si-src">자료: <a href="${esc(T.source)}" target="_blank" rel="noopener">${esc(T.sourceName)}</a>. ${esc(T.note)} 입학정원은 법무부 변호사시험 통계의 학교별 입학정원이다. 정리: 박도현 변호사, 최종 확인 ${esc(D.updated)}.</p>`;
-    if (st.tv === 'fee') renderFee(); else renderSch();
+    if (st.tv === 'fee') renderFee(); else if (st.tv === 'burden') renderBurden(); else renderSch();
   }
 
   function renderFee() {
@@ -368,6 +370,58 @@
       i => ` 1인당 연간 ${man(byA[i].annual)}만 원${byA[i].ratio != null ? ` · 수업료의 ${byA[i].ratio.toFixed(1)}%` : ''}`, v => v + '만', byA.some(x => x.type) ? [['사립', css('--na')], ['국공립', css('--ga')]] : null);
   }
 
+  // ---------- 실질 부담률 ----------
+  // 같은 해의 연간 수업료(학기당 × 2)에서 1인당 연간 장학금을 뺀 값. 등록금·장학금 자료가 모두 있는 해만 계산한다.
+  const burdenYears = () => D.tuition.scholarships.map(x => x.year).filter(y => D.tuition.fees.some(f => f.year === y)).sort((a, b) => b - a);
+  function burdenRows(y) {
+    const fee = D.tuition.fees.find(x => x.year === y);
+    return schRows(y).map(s => {
+      const f = fee.rows.find(x => x.school === s.school), annualFee = f.tuition * 2, net = annualFee - s.annual;
+      return { school: s.school, type: f.type, typeL: typeOf(f.type), annualFee, sch: s.annual, net, rate: Math.round(net / annualFee * 1000) / 10,
+        three: f.admission + net * 3 };
+    });
+  }
+  function renderBurden() {
+    const y = st.by, rows = burdenRows(y), [key, dir] = st.tsort.burden;
+    const byNet = rows.slice().sort((a, b) => b.net - a.net), byRate = rows.slice().sort((a, b) => a.rate - b.rate);
+    const avg = (a, k) => a.reduce((s, x) => s + x[k], 0) / a.length;
+    const pri = rows.filter(x => x.typeL === '사립'), pub = rows.filter(x => x.typeL !== '사립');
+    const cols = [['school', '학교'], ['type', '설립', 1], ['annualFee', '연간 수업료(만 원)<small>학기당 × 2</small>', 1], ['sch', '1인당 연간 장학금(만 원)', 1], ['net', '실질 부담액(만 원)<small>수업료 − 장학금</small>'], ['rate', '실질 부담률(%)<small>실질 부담액 ÷ 수업료</small>'], ['three', '3년 환산(만 원)<small>입학금 + 실질 부담액 × 3</small>', 1]];
+    const body = sortRows(rows.slice(), key, dir).map(x => `<tr>
+        <td class="sch">${esc(x.school)}</td><td class="num mh">${esc(x.type)}</td><td class="num mh">${man(x.annualFee)}</td><td class="num mh">${man(x.sch)}</td>
+        <td class="num">${man(x.net)}</td><td class="num rate">${x.rate.toFixed(1)}<span class="si-meter"><i style="width:${Math.max(0, Math.min(100, x.rate)).toFixed(1)}%"></i></span></td>
+        <td class="num mh">${man(x.three)}</td></tr>`).join('');
+    $('#siTBody', root).innerHTML = `
+      <div class="si-sum">
+        <div><small>25개교 평균 실질 부담률</small><b>${avg(rows, 'rate').toFixed(1)}<em>%</em></b></div>
+        <div><small>평균 실질 부담액(연간)</small><b>${man(avg(rows, 'net'))}<em>만 원</em></b></div>
+        <div><small>사립 ${pri.length}개교 / 국공립 ${pub.length}개교 평균</small><b>${man(avg(pri, 'net'))}<em>/ ${man(avg(pub, 'net'))}만 원</em></b></div>
+        <div><small>부담률이 가장 낮은 학교</small><b>${esc(short(byRate[0].school))} <em>${byRate[0].rate.toFixed(1)}%</em></b></div>
+        <div><small>부담률이 가장 높은 학교</small><b>${esc(short(byRate[byRate.length - 1].school))} <em>${byRate[byRate.length - 1].rate.toFixed(1)}%</em></b></div>
+      </div>
+      <div class="card"><div class="scroll"><table class="grid" id="siTTable"><thead><tr>${tHead(cols, key, dir)}</tr></thead><tbody>${body}</tbody></table></div></div>
+      <p class="hint">모두 사이트가 계산한 값이다. ${y}학년도 학기당 수업료(${y}년 공시)와 ${y}년 장학금 실적(${y + 1}년 공시)을 맞췄다. 장학금은 재학생 전체의 1인당 평균이라 개인이 실제로 내는 돈은 장학금을 받는지에 따라 크게 다르다. 장학금에는 국가장학금·근로장학금도 들어 있다. 3년 환산은 한 해 값이 3년 동안 같다고 보고 입학금을 더한 단순 계산이다. 좁은 화면에서는 설립·수업료·장학금·3년 환산 칸을 숨긴다.</p>
+      <div class="card pad" style="margin-top:12px"><h3>${y}년 학교별 연간 수업료 = 장학금 + 실질 부담 <span class="h3s">실질 부담액이 큰 순서, 단위 만 원</span></h3><div class="cv si-tall"><canvas id="siTChart"></canvas></div></div>`;
+    if (typeof Chart === 'undefined') return;
+    if (charts.t) charts.t.destroy();
+    const ink = css('--ink-dim'), grid = css('--border');
+    charts.t = new Chart($('#siTChart', root), {
+      type: 'bar',
+      data: { labels: byNet.map(x => short(x.school)), datasets: [
+        { label: '실질 부담', data: byNet.map(x => x.net / 10000), backgroundColor: byNet.map(x => x.typeL === '사립' ? css('--na') : css('--ga')), borderRadius: 3, stack: 's' },
+        { label: '1인당 장학금', data: byNet.map(x => x.sch / 10000), backgroundColor: css('--border'), borderRadius: 3, stack: 's' }
+      ] },
+      options: {
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false, animation: false,
+        plugins: {
+          legend: { position: 'bottom', labels: { color: ink, boxWidth: 14, generateLabels: () => [['실질 부담(사립)', css('--na')], ['실질 부담(국공립)', css('--ga')], ['1인당 장학금', css('--border')]].map(([t, c]) => ({ text: t, fillStyle: c, strokeStyle: c, fontColor: ink })) }, onClick: () => {} },
+          tooltip: { callbacks: { label: t => { const x = byNet[t.dataIndex]; return t.datasetIndex === 0 ? ` 실질 부담 ${man(x.net)}만 원(${x.rate.toFixed(1)}%)` : ` 1인당 장학금 ${man(x.sch)}만 원 · 수업료 ${man(x.annualFee)}만 원`; } } }
+        },
+        scales: { x: { stacked: true, min: 0, ticks: { color: ink, callback: v => v + '만' }, grid: { color: grid } }, y: { stacked: true, ticks: { color: ink, autoSkip: false, font: { size: 13 } }, grid: { display: false } } }
+      }
+    });
+  }
+
   // 가로 막대 그래프(학교별)
   function hbar(labels, data, colors, tip, tick, legend) {
     if (typeof Chart === 'undefined') return;
@@ -397,7 +451,7 @@
       st.round = exams()[0].round;
       st.school = '서울대학교';
       st.view = 'round';
-      if (D.tuition) { st.fy = D.tuition.fees[0].year; st.sy = D.tuition.scholarships[0].year; }
+      if (D.tuition) { st.fy = D.tuition.fees[0].year; st.sy = D.tuition.scholarships[0].year; st.by = burdenYears()[0] || 0; }
       frame(); fromHash(); render();
     }).catch(err => { console.error('schoolinfo', err); root.innerHTML = '<p class="lazy-msg">자료를 불러오지 못했다. 잠시 뒤 새로 고침(Ctrl+F5)해 주세요.</p>'; });
   }
