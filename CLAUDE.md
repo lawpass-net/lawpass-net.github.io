@@ -68,10 +68,19 @@
 - 작업 파일(수집 본문 posts.json, 이미지, 추출 명세 SPEC.md, 묶기 스크립트 build.py)은 `C:\Temp\입시결과분석\`. 교차 확인용 원본 엑셀은 `E:\OneDrive_SH\1_Post_LEET\{연도}\입결정보공개\{연도}학년도 로스쿨 입시 결과_*.xlsm`(2019는 `2019신입생선발결과.xlsx`·`2019신입생정량.xlsx`). 2025학년도 엑셀도 있으나 카페 글은 없다.
 - 화면: `js/analysis.js`(탭을 처음 열 때 analysis.json을 불러온다). 주소 `#analysis/2024/서울대학교`, `#analysis/compare/2024`. 대표 전형(추이·비교 그래프) = 통합·일반+특별 → 일반 → 첫 전형. 학점은 학교마다 척도가 달라 비교 그래프에 쓰지 않는다. GA4 이벤트 `analysis_select`(year, school, view).
 
+### 경쟁률 — 2026.11.29 추가
+- 원본: 법학전문대학원협의회(akls.kr) 보도자료 「○○학년도 법학전문대학원별 원서접수 마감현황」 첨부 엑셀. 원본 폴더는 `E:\OneDrive_SH_Post_LEET\{연도}\경쟁률`이다.
+- 범위: **2023~2027학년도**(사용자 지시, `scripts/build-compet.py`의 MIN_YEAR=2023). 학교 × 가·나군 × 일반·특별의 모집·지원 인원을 싣는다. 2022 전북대 경쟁률 불일치(5.75 vs 5.35)는 범위 밖이라 다루지 않는다.
+- 갱신: 매년 10월 초 협의회 글이 올라오면 엑셀을 원본 폴더에 넣고 `python scripts/build-compet.py`를 다시 돌려 `data/compet.json`을 만든다.
+
+### 학교정보 — 2026.11.29 추가
+- 변호사시험 합격률: 법무부 「변호사시험 합격자 통계」(moj.go.kr/bbs/moj/292) 첨부 HWP, 제10~15회(2021~2026) 25개교. 합격률은 합격자 ÷ 응시자로 사이트가 계산한다(계산값으로 표기). 제9회 이전 학교별 자료는 없다. 첨부를 쿠키 없이 받으면 307이 반복되므로 `curl -c/-b` 쿠키와 `--max-redirs 3`을 쓴다.
+- 정원·등록금·장학금: 대학알리미 공시데이터 다운로드(academyinfo.go.kr, 학교종류 '대학원' 학과별 자료). 「8-차 등록금 현황」은 2025·2026학년도로, 원자료는 학기당 금액이고 연간은 ×2 계산값이다. 「12-다-1 장학금 수혜 현황」은 2024·2025년 실적이다(공시 연도의 전년도 실적). 법학전문석사 행만 쓴다. 다운로드에는 신청 양식 제출이 필요하다(개인정보 불필요, 제출 전 사용자 승인).
+
 ## 3. 파일 구조
 
 ```
-index.html              탭 3개(추합현황/전형일정/바로가기), 머리글 로고(SVG 인라인), 배너 자리
+index.html              탭 6개(추합현황/입결분석/경쟁률/학교정보/전형일정/바로가기), 머리글 로고(SVG 인라인), 배너 자리
 css/style.css
 js/config.js            ★ 운영 설정: 시트 ID, publishedId, 연도·gid, 모집군, 배너, 제보 버튼, 바로가기 링크
 js/parser.js            시트 CSV 해석(브라우저·Node 공용)
@@ -79,6 +88,8 @@ js/predict.js           '2027학년도 예측' 계산 모듈(브라우저·Node 
 js/app.js               화면 렌더링, 그래프(Chart.js 4.4.1 CDN), 카페 공지 표시
 js/schedule-data.js     전형일정 데이터
 js/analysis.js          입결분석 탭(data/analysis.json, img/analysis/)
+js/compet.js            경쟁률 탭(data/compet.json) — 경쟁률 세션 담당
+js/schoolinfo.js        학교정보 탭(data/schoolinfo.json) — 학교정보 세션 담당
 data/YYYY.csv           시트 저장본(실시간 읽기 실패·미설정 시 사용)
 data/verified.json      빨간 글자(확인값) 위치
 data/cafe-notice.json   카페 공지 목록(자동 생성, 직접 고치지 말 것)
@@ -86,10 +97,13 @@ img/                    배너 이미지
 scripts/fetch-cafe.mjs  카페 공지 수집(Actions가 실행)
 scripts/sync-from-sheet.mjs  시트 → 저장본 CSV·verified.json 재생성
 scripts/check-predict.js  예측 계산 점검(node scripts/check-predict.js [--json])
+scripts/build-compet.py  협의회 원서접수 마감현황 엑셀 → data/compet.json(원본 폴더 1_Post_LEET\{연도}\경쟁률, MIN_YEAR=2023)
 .github/workflows/cafe-notice.yml  1시간마다(매시 17분 UTC) 카페 공지 갱신, 수동 실행 가능
 CNAME                   lawpass.net
 robots.txt · sitemap.xml · naver63769d3457c7065919149d3a4f55ba64.html — 네이버 서치어드바이저 소유 확인용, 지우지 말 것
 ```
+
+- **경쟁률·학교정보 탭 연결 규칙(커밋 0dd6332)**: 각 파일이 `window.Compet = { open() }`·`window.SchoolInfo = { open() }`를 정의하고 `#competRoot`·`#schoolinfoRoot`에만 그린다. app.js는 탭을 처음 열 때 `js/compet.js?v={bannerVersion}`을 불러온다(index.html에 스크립트 태그 없음). 탭 전환·하위 주소 변경 때마다 `open()`을 부르고, 하위 주소는 각 파일이 `location.hash`로 해석한다. 파일이 없거나 오류가 나면 '준비 중'을 띄운다. 새 파일이 캐시로 안 보이면 bannerVersion을 올린다.
 
 ## 4. 화면 구성(현재 상태)
 
@@ -110,6 +124,9 @@ robots.txt · sitemap.xml · naver63769d3457c7065919149d3a4f55ba64.html — 네�
     - 주소는 `#chuhap/predict/{정식 학교명}/{가군|나군|합계}`(replaceState)다. GA4 이벤트는 `predict_view`(school, group, from: direct/select/table/school/compare)와 `predict_method_open`(school), 기존 view_select의 view=predict다.
     - 점검: `node scripts/check-predict.js`. 화면 값과 대조하면 51개 학교·군이 일치해야 한다.
   - 맨 아래 자료 출처 문구는 추합현황 탭에서만 보인다.
+- **메뉴 순서**: 추합현황 | 입결분석 | 경쟁률 | 학교정보 | 전형일정 | 바로가기. 880px 이하에서는 메뉴 글자와 간격을 줄여 한 줄에 둔다.
+- **경쟁률**: 주소 `#compet/table|compare/{학년도}[/{군}]`, `#compet/school/{학교}`.
+- **학교정보**: 주소 `#schoolinfo/bar/{회차}`, `#schoolinfo/bar/school/{학교}`, `#schoolinfo/tuition/fee/{학년도}`, `#schoolinfo/tuition/scholarship/{실적연도}`.
 - **전형일정**: 기본 달력, [달력 | 표] 전환, 학교 검색, 군 배지(가·나 분할 학교는 가군·나군 배지 2개).
 - **바로가기**: 카드(원본 시트, 추합 제보 게시글, 입시결과 제보 게시글, 다음 카페, 로스쿨 오픈카톡 g0JMskL, 변시 오픈카톡 g50tYJdi) + 📢 카페 공지.
 
@@ -127,7 +144,7 @@ robots.txt · sitemap.xml · naver63769d3457c7065919149d3a4f55ba64.html — 네�
 - 도구 3개: **Cloudflare Web Analytics**(쿠키 없음, 방문 수의 기준), **GA4**(클릭·탭 이동 등 행동 분석), **네이버 애널리틱스**(네이버 검색 유입). 도구끼리 숫자가 다른 것은 정상이며 Cloudflare를 기준으로 본다. 쿠키 동의 창과 수집 고지 문구는 두지 않는다(2026.11.29 사용자 지시로 고지 문구 삭제).
 - 통계 화면 바로가기·설정값·이벤트 목록은 노션 [Lawpass.net 운영 — 방문 통계](https://app.notion.com/p/42643513e27f81ecb076f2bf55710bef)에 둔다(사이트에는 관리자 링크를 두지 않는다).
 - 값은 `js/config.js`의 `analytics: { cloudflareToken, ga4Id, naverId }` 한 곳에만 적는다. `js/analytics.js`가 값이 있는 도구만 비동기로 불러오며, **lawpass.net에서만 켜진다**(로컬 점검은 `?stats=1`, GA4 디버그 뷰는 `?gadebug=1`).
-- GA4 이벤트(`window.track`, app.js에서 호출): `tab_change`(tab), `year_select`(year), `group_select`(group), `view_select`(view), `report_click`(button: sheet/cafe), `banner_click`(position: top/bottom, banner_key, linked), `banner_nav`(position, method: prev/next/dot, banner_key), `predict_view`(school, group, from: direct/select/table/school/compare), `predict_method_open`(school). GA4에서 맞춤 측정기준으로 보려면 관리 → 맞춤 정의에 position·banner_key·button·tab·view 등을 이벤트 범위로 등록한다.
+- GA4 이벤트(`window.track`, app.js에서 호출): `tab_change`(tab), `year_select`(year), `group_select`(group), `view_select`(view), `report_click`(button: sheet/cafe), `banner_click`(position: top/bottom, banner_key, linked), `banner_nav`(position, method: prev/next/dot, banner_key), `predict_view`(school, group, from: direct/select/table/school/compare), `predict_method_open`(school), `compet_view`(view, year, school, compet.js), `schoolinfo_select`(view: bar·tuition·bar_round·bar_school·tuition_fee·tuition_sch, year, school, from, schoolinfo.js). GA4에서 맞춤 측정기준으로 보려면 관리 → 맞춤 정의에 position·banner_key·button·tab·view 등을 이벤트 범위로 등록한다.
 - 계정: Cloudflare(dash.cloudflare.com, Web Analytics), GA4(계정 Lawpass / 속성 lawpass.net / 웹 스트림 Lawpass.net), 네이버 애널리틱스(사이트 Lawpass.net, 스크립트 주소 wcs.pstatic.net). 2026.11.28 세 도구 모두 실사이트 수집과 GA4 이벤트를 사용자가 각 화면에서 확인했다.
 - 로컬에서 가짜 토큰으로 띄우면 Cloudflare 수집 요청이 CORS 오류를 내는데, 실제 사이트에서는 나지 않는다.
 - GA4 맞춤 측정기준 11개 등록됨(2026.11.29, 속성 p566019932: tab·year·group·view·button·position·method·banner_key·linked·school·from). 새 이벤트 매개변수를 추가하면 맞춤 정의에도 등록한다. 네이버 서치어드바이저 소유 확인·사이트맵 제출 완료(2026.11.29).
