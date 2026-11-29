@@ -398,8 +398,11 @@
         <div><small>25개교 평균 실질 부담률</small><b>${avg(rows, 'rate').toFixed(1)}<em>%</em></b></div>
         <div><small>평균 실질 부담액(연간)</small><b>${man(avg(rows, 'net'))}<em>만 원</em></b></div>
         <div><small>사립 ${pri.length}개교 / 국공립 ${pub.length}개교 평균</small><b>${man(avg(pri, 'net'))}<em>/ ${man(avg(pub, 'net'))}만 원</em></b></div>
-        <div><small>부담률이 가장 낮은 학교</small><b>${esc(short(byRate[0].school))} <em>${byRate[0].rate.toFixed(1)}%</em></b></div>
-        <div><small>부담률이 가장 높은 학교</small><b>${esc(short(byRate[byRate.length - 1].school))} <em>${byRate[byRate.length - 1].rate.toFixed(1)}%</em></b></div>
+        ${key === 'rate'   // 부담률로 정렬하면 부담률, 그 밖에는 실질 부담액 기준(사용자 지시)
+          ? `<div><small>부담률이 가장 낮은 학교</small><b>${esc(short(byRate[0].school))} <em>${byRate[0].rate.toFixed(1)}%</em></b></div>
+        <div><small>부담률이 가장 높은 학교</small><b>${esc(short(byRate[byRate.length - 1].school))} <em>${byRate[byRate.length - 1].rate.toFixed(1)}%</em></b></div>`
+          : `<div><small>실질 부담액이 가장 적은 학교</small><b>${esc(short(byNet[byNet.length - 1].school))} <em>${man(byNet[byNet.length - 1].net)}만 원</em></b></div>
+        <div><small>실질 부담액이 가장 많은 학교</small><b>${esc(short(byNet[0].school))} <em>${man(byNet[0].net)}만 원</em></b></div>`}
       </div>
       <div class="card"><div class="scroll"><table class="grid" id="siTTable"><thead><tr>${tHead(cols, key, dir)}</tr></thead><tbody>${body}</tbody></table></div></div>
       <p class="hint">모두 사이트가 계산한 값이다. ${y}학년도 학기당 수업료(${y}년 공시)와 ${y}년 장학금 실적(${y + 1}년 공시)을 맞췄다. 장학금은 재학생 전체의 1인당 평균이라 개인이 실제로 내는 돈은 장학금을 받는지에 따라 크게 다르다. 장학금에는 국가장학금·근로장학금도 들어 있다. 3년 환산은 한 해 값이 3년 동안 같다고 보고 입학금을 더한 단순 계산이다. 좁은 화면에서는 설립·수업료·장학금·3년 환산 칸을 숨긴다.</p>
