@@ -1,0 +1,1304 @@
+{
+ "updated": "2026-11-29",
+ "bar": {
+  "title": "변호사시험 법학전문대학원별 합격자",
+  "sourceName": "법무부 「변호사시험 합격자 통계」(법학전문대학원별 통계 첨부 자료)",
+  "note": "응시자·합격자·누적 값은 법무부 원자료 그대로다. 합격률(합격자÷응시자)은 사이트가 계산한 값이다. 누적 값은 1기부터 그 회차까지 합친 수다.",
+  "quota": {
+   "강원대학교": 40,
+   "건국대학교": 40,
+   "경북대학교": 120,
+   "경희대학교": 60,
+   "고려대학교": 120,
+   "동아대학교": 80,
+   "부산대학교": 120,
+   "서강대학교": 40,
+   "서울대학교": 150,
+   "서울시립대학교": 50,
+   "성균관대학교": 120,
+   "아주대학교": 50,
+   "연세대학교": 120,
+   "영남대학교": 70,
+   "원광대학교": 60,
+   "이화여자대학교": 100,
+   "인하대학교": 50,
+   "전남대학교": 120,
+   "전북대학교": 80,
+   "제주대학교": 40,
+   "중앙대학교": 50,
+   "충남대학교": 100,
+   "충북대학교": 70,
+   "한국외국어대학교": 50,
+   "한양대학교": 100
+  },
+  "exams": [
+   {
+    "round": 15,
+    "year": 2026,
+    "source": "https://www.moj.go.kr/bbs/moj/292/606622/artclView.do",
+    "total": {
+     "applicants": 3364,
+     "passed": 1714
+    },
+    "rows": [
+     {
+      "school": "강원대학교",
+      "applicants": 68,
+      "passed": 33,
+      "admittedCum": 628,
+      "graduatesCum": 557,
+      "passedCum": 448
+     },
+     {
+      "school": "건국대학교",
+      "applicants": 80,
+      "passed": 33,
+      "admittedCum": 630,
+      "graduatesCum": 561,
+      "passedCum": 459
+     },
+     {
+      "school": "경북대학교",
+      "applicants": 212,
+      "passed": 91,
+      "admittedCum": 1912,
+      "graduatesCum": 1703,
+      "passedCum": 1407
+     },
+     {
+      "school": "경희대학교",
+      "applicants": 85,
+      "passed": 51,
+      "admittedCum": 957,
+      "graduatesCum": 869,
+      "passedCum": 792
+     },
+     {
+      "school": "고려대학교",
+      "applicants": 157,
+      "passed": 114,
+      "admittedCum": 1858,
+      "graduatesCum": 1783,
+      "passedCum": 1671
+     },
+     {
+      "school": "동아대학교",
+      "applicants": 196,
+      "passed": 73,
+      "admittedCum": 1248,
+      "graduatesCum": 1116,
+      "passedCum": 824
+     },
+     {
+      "school": "부산대학교",
+      "applicants": 206,
+      "passed": 80,
+      "admittedCum": 1913,
+      "graduatesCum": 1692,
+      "passedCum": 1407
+     },
+     {
+      "school": "서강대학교",
+      "applicants": 59,
+      "passed": 42,
+      "admittedCum": 638,
+      "graduatesCum": 583,
+      "passedCum": 532
+     },
+     {
+      "school": "서울대학교",
+      "applicants": 156,
+      "passed": 134,
+      "admittedCum": 2294,
+      "graduatesCum": 2209,
+      "passedCum": 2120
+     },
+     {
+      "school": "서울시립대학교",
+      "applicants": 80,
+      "passed": 33,
+      "admittedCum": 798,
+      "graduatesCum": 694,
+      "passedCum": 599
+     },
+     {
+      "school": "성균관대학교",
+      "applicants": 165,
+      "passed": 110,
+      "admittedCum": 1894,
+      "graduatesCum": 1708,
+      "passedCum": 1591
+     },
+     {
+      "school": "아주대학교",
+      "applicants": 82,
+      "passed": 42,
+      "admittedCum": 802,
+      "graduatesCum": 708,
+      "passedCum": 633
+     },
+     {
+      "school": "연세대학교",
+      "applicants": 168,
+      "passed": 117,
+      "admittedCum": 1896,
+      "graduatesCum": 1768,
+      "passedCum": 1657
+     },
+     {
+      "school": "영남대학교",
+      "applicants": 131,
+      "passed": 63,
+      "admittedCum": 1082,
+      "graduatesCum": 1015,
+      "passedCum": 891
+     },
+     {
+      "school": "원광대학교",
+      "applicants": 156,
+      "passed": 49,
+      "admittedCum": 948,
+      "graduatesCum": 862,
+      "passedCum": 586
+     },
+     {
+      "school": "이화여자대학교",
+      "applicants": 142,
+      "passed": 93,
+      "admittedCum": 1581,
+      "graduatesCum": 1458,
+      "passedCum": 1329
+     },
+     {
+      "school": "인하대학교",
+      "applicants": 84,
+      "passed": 39,
+      "admittedCum": 795,
+      "graduatesCum": 705,
+      "passedCum": 622
+     },
+     {
+      "school": "전남대학교",
+      "applicants": 228,
+      "passed": 98,
+      "admittedCum": 1913,
+      "graduatesCum": 1708,
+      "passedCum": 1424
+     },
+     {
+      "school": "전북대학교",
+      "applicants": 178,
+      "passed": 69,
+      "admittedCum": 1247,
+      "graduatesCum": 1111,
+      "passedCum": 854
+     },
+     {
+      "school": "제주대학교",
+      "applicants": 90,
+      "passed": 41,
+      "admittedCum": 632,
+      "graduatesCum": 526,
+      "passedCum": 392
+     },
+     {
+      "school": "중앙대학교",
+      "applicants": 67,
+      "passed": 42,
+      "admittedCum": 803,
+      "graduatesCum": 697,
+      "passedCum": 627
+     },
+     {
+      "school": "충남대학교",
+      "applicants": 174,
+      "passed": 61,
+      "admittedCum": 1581,
+      "graduatesCum": 1417,
+      "passedCum": 1151
+     },
+     {
+      "school": "충북대학교",
+      "applicants": 161,
+      "passed": 57,
+      "admittedCum": 1118,
+      "graduatesCum": 979,
+      "passedCum": 756
+     },
+     {
+      "school": "한국외국어대학교",
+      "applicants": 80,
+      "passed": 41,
+      "admittedCum": 791,
+      "graduatesCum": 715,
+      "passedCum": 630
+     },
+     {
+      "school": "한양대학교",
+      "applicants": 159,
+      "passed": 108,
+      "admittedCum": 1613,
+      "graduatesCum": 1431,
+      "passedCum": 1287
+     }
+    ]
+   },
+   {
+    "round": 14,
+    "year": 2025,
+    "source": "https://www.moj.go.kr/bbs/moj/292/595103/artclView.do",
+    "total": {
+     "applicants": 3336,
+     "passed": 1744
+    },
+    "rows": [
+     {
+      "school": "강원대학교",
+      "applicants": 75,
+      "passed": 37,
+      "admittedCum": 584,
+      "graduatesCum": 519,
+      "passedCum": 415
+     },
+     {
+      "school": "건국대학교",
+      "applicants": 78,
+      "passed": 29,
+      "admittedCum": 588,
+      "graduatesCum": 520,
+      "passedCum": 426
+     },
+     {
+      "school": "경북대학교",
+      "applicants": 238,
+      "passed": 116,
+      "admittedCum": 1780,
+      "graduatesCum": 1597,
+      "passedCum": 1316
+     },
+     {
+      "school": "경희대학교",
+      "applicants": 87,
+      "passed": 58,
+      "admittedCum": 891,
+      "graduatesCum": 808,
+      "passedCum": 741
+     },
+     {
+      "school": "고려대학교",
+      "applicants": 155,
+      "passed": 117,
+      "admittedCum": 1735,
+      "graduatesCum": 1654,
+      "passedCum": 1557
+     },
+     {
+      "school": "동아대학교",
+      "applicants": 167,
+      "passed": 43,
+      "admittedCum": 1161,
+      "graduatesCum": 1040,
+      "passedCum": 751
+     },
+     {
+      "school": "부산대학교",
+      "applicants": 216,
+      "passed": 106,
+      "admittedCum": 1781,
+      "graduatesCum": 1578,
+      "passedCum": 1327
+     },
+     {
+      "school": "서강대학교",
+      "applicants": 68,
+      "passed": 41,
+      "admittedCum": 594,
+      "graduatesCum": 544,
+      "passedCum": 490
+     },
+     {
+      "school": "서울대학교",
+      "applicants": 173,
+      "passed": 150,
+      "admittedCum": 2143,
+      "graduatesCum": 2070,
+      "passedCum": 1986
+     },
+     {
+      "school": "서울시립대학교",
+      "applicants": 84,
+      "passed": 50,
+      "admittedCum": 743,
+      "graduatesCum": 646,
+      "passedCum": 566
+     },
+     {
+      "school": "성균관대학교",
+      "applicants": 159,
+      "passed": 111,
+      "admittedCum": 1762,
+      "graduatesCum": 1589,
+      "passedCum": 1481
+     },
+     {
+      "school": "아주대학교",
+      "applicants": 94,
+      "passed": 50,
+      "admittedCum": 747,
+      "graduatesCum": 663,
+      "passedCum": 591
+     },
+     {
+      "school": "연세대학교",
+      "applicants": 165,
+      "passed": 116,
+      "admittedCum": 1772,
+      "graduatesCum": 1641,
+      "passedCum": 1540
+     },
+     {
+      "school": "영남대학교",
+      "applicants": 122,
+      "passed": 58,
+      "admittedCum": 1006,
+      "graduatesCum": 949,
+      "passedCum": 828
+     },
+     {
+      "school": "원광대학교",
+      "applicants": 144,
+      "passed": 44,
+      "admittedCum": 884,
+      "graduatesCum": 800,
+      "passedCum": 537
+     },
+     {
+      "school": "이화여자대학교",
+      "applicants": 160,
+      "passed": 103,
+      "admittedCum": 1471,
+      "graduatesCum": 1364,
+      "passedCum": 1236
+     },
+     {
+      "school": "인하대학교",
+      "applicants": 87,
+      "passed": 51,
+      "admittedCum": 740,
+      "graduatesCum": 654,
+      "passedCum": 583
+     },
+     {
+      "school": "전남대학교",
+      "applicants": 217,
+      "passed": 86,
+      "admittedCum": 1783,
+      "graduatesCum": 1596,
+      "passedCum": 1326
+     },
+     {
+      "school": "전북대학교",
+      "applicants": 162,
+      "passed": 52,
+      "admittedCum": 1159,
+      "graduatesCum": 1032,
+      "passedCum": 785
+     },
+     {
+      "school": "제주대학교",
+      "applicants": 83,
+      "passed": 27,
+      "admittedCum": 590,
+      "graduatesCum": 488,
+      "passedCum": 351
+     },
+     {
+      "school": "중앙대학교",
+      "applicants": 56,
+      "passed": 41,
+      "admittedCum": 748,
+      "graduatesCum": 645,
+      "passedCum": 585
+     },
+     {
+      "school": "충남대학교",
+      "applicants": 189,
+      "passed": 87,
+      "admittedCum": 1473,
+      "graduatesCum": 1328,
+      "passedCum": 1090
+     },
+     {
+      "school": "충북대학교",
+      "applicants": 132,
+      "passed": 46,
+      "admittedCum": 1042,
+      "graduatesCum": 892,
+      "passedCum": 699
+     },
+     {
+      "school": "한국외국어대학교",
+      "applicants": 75,
+      "passed": 39,
+      "admittedCum": 736,
+      "graduatesCum": 669,
+      "passedCum": 589
+     },
+     {
+      "school": "한양대학교",
+      "applicants": 150,
+      "passed": 86,
+      "admittedCum": 1503,
+      "graduatesCum": 1321,
+      "passedCum": 1179
+     }
+    ]
+   },
+   {
+    "round": 13,
+    "year": 2024,
+    "source": "https://www.moj.go.kr/bbs/moj/292/582560/artclView.do",
+    "total": {
+     "applicants": 3290,
+     "passed": 1745
+    },
+    "rows": [
+     {
+      "school": "강원대학교",
+      "applicants": 85,
+      "passed": 31,
+      "admittedCum": 542,
+      "graduatesCum": 484,
+      "passedCum": 378
+     },
+     {
+      "school": "건국대학교",
+      "applicants": 74,
+      "passed": 32,
+      "admittedCum": 544,
+      "graduatesCum": 485,
+      "passedCum": 397
+     },
+     {
+      "school": "경북대학교",
+      "applicants": 213,
+      "passed": 88,
+      "admittedCum": 1649,
+      "graduatesCum": 1466,
+      "passedCum": 1200
+     },
+     {
+      "school": "경희대학교",
+      "applicants": 99,
+      "passed": 58,
+      "admittedCum": 828,
+      "graduatesCum": 755,
+      "passedCum": 683
+     },
+     {
+      "school": "고려대학교",
+      "applicants": 157,
+      "passed": 121,
+      "admittedCum": 1613,
+      "graduatesCum": 1530,
+      "passedCum": 1440
+     },
+     {
+      "school": "동아대학교",
+      "applicants": 164,
+      "passed": 51,
+      "admittedCum": 1076,
+      "graduatesCum": 976,
+      "passedCum": 708
+     },
+     {
+      "school": "부산대학교",
+      "applicants": 190,
+      "passed": 97,
+      "admittedCum": 1649,
+      "graduatesCum": 1443,
+      "passedCum": 1221
+     },
+     {
+      "school": "서강대학교",
+      "applicants": 65,
+      "passed": 34,
+      "admittedCum": 552,
+      "graduatesCum": 504,
+      "passedCum": 449
+     },
+     {
+      "school": "서울대학교",
+      "applicants": 187,
+      "passed": 162,
+      "admittedCum": 1992,
+      "graduatesCum": 1918,
+      "passedCum": 1836
+     },
+     {
+      "school": "서울시립대학교",
+      "applicants": 67,
+      "passed": 37,
+      "admittedCum": 688,
+      "graduatesCum": 589,
+      "passedCum": 516
+     },
+     {
+      "school": "성균관대학교",
+      "applicants": 165,
+      "passed": 113,
+      "admittedCum": 1630,
+      "graduatesCum": 1474,
+      "passedCum": 1370
+     },
+     {
+      "school": "아주대학교",
+      "applicants": 93,
+      "passed": 48,
+      "admittedCum": 692,
+      "graduatesCum": 613,
+      "passedCum": 541
+     },
+     {
+      "school": "연세대학교",
+      "applicants": 151,
+      "passed": 112,
+      "admittedCum": 1648,
+      "graduatesCum": 1510,
+      "passedCum": 1424
+     },
+     {
+      "school": "영남대학교",
+      "applicants": 116,
+      "passed": 56,
+      "admittedCum": 931,
+      "graduatesCum": 881,
+      "passedCum": 770
+     },
+     {
+      "school": "원광대학교",
+      "applicants": 154,
+      "passed": 44,
+      "admittedCum": 821,
+      "graduatesCum": 747,
+      "passedCum": 493
+     },
+     {
+      "school": "이화여자대학교",
+      "applicants": 158,
+      "passed": 97,
+      "admittedCum": 1361,
+      "graduatesCum": 1261,
+      "passedCum": 1133
+     },
+     {
+      "school": "인하대학교",
+      "applicants": 83,
+      "passed": 40,
+      "admittedCum": 685,
+      "graduatesCum": 607,
+      "passedCum": 532
+     },
+     {
+      "school": "전남대학교",
+      "applicants": 217,
+      "passed": 114,
+      "admittedCum": 1651,
+      "graduatesCum": 1460,
+      "passedCum": 1240
+     },
+     {
+      "school": "전북대학교",
+      "applicants": 151,
+      "passed": 60,
+      "admittedCum": 1073,
+      "graduatesCum": 952,
+      "passedCum": 733
+     },
+     {
+      "school": "제주대학교",
+      "applicants": 88,
+      "passed": 28,
+      "admittedCum": 547,
+      "graduatesCum": 454,
+      "passedCum": 324
+     },
+     {
+      "school": "중앙대학교",
+      "applicants": 62,
+      "passed": 43,
+      "admittedCum": 693,
+      "graduatesCum": 603,
+      "passedCum": 544
+     },
+     {
+      "school": "충남대학교",
+      "applicants": 197,
+      "passed": 93,
+      "admittedCum": 1369,
+      "graduatesCum": 1235,
+      "passedCum": 1003
+     },
+     {
+      "school": "충북대학교",
+      "applicants": 128,
+      "passed": 50,
+      "admittedCum": 966,
+      "graduatesCum": 833,
+      "passedCum": 653
+     },
+     {
+      "school": "한국외국어대학교",
+      "applicants": 80,
+      "passed": 48,
+      "admittedCum": 681,
+      "graduatesCum": 620,
+      "passedCum": 550
+     },
+     {
+      "school": "한양대학교",
+      "applicants": 146,
+      "passed": 88,
+      "admittedCum": 1393,
+      "graduatesCum": 1221,
+      "passedCum": 1093
+     }
+    ]
+   },
+   {
+    "round": 12,
+    "year": 2023,
+    "source": "https://www.moj.go.kr/bbs/moj/292/571207/artclView.do",
+    "total": {
+     "applicants": 3255,
+     "passed": 1725
+    },
+    "rows": [
+     {
+      "school": "강원대학교",
+      "applicants": 89,
+      "passed": 36,
+      "admittedCum": 500,
+      "graduatesCum": 442,
+      "passedCum": 347
+     },
+     {
+      "school": "건국대학교",
+      "applicants": 68,
+      "passed": 24,
+      "admittedCum": 500,
+      "graduatesCum": 450,
+      "passedCum": 365
+     },
+     {
+      "school": "경북대학교",
+      "applicants": 210,
+      "passed": 110,
+      "admittedCum": 1524,
+      "graduatesCum": 1351,
+      "passedCum": 1112
+     },
+     {
+      "school": "경희대학교",
+      "applicants": 80,
+      "passed": 43,
+      "admittedCum": 762,
+      "graduatesCum": 693,
+      "passedCum": 625
+     },
+     {
+      "school": "고려대학교",
+      "applicants": 153,
+      "passed": 116,
+      "admittedCum": 1489,
+      "graduatesCum": 1408,
+      "passedCum": 1319
+     },
+     {
+      "school": "동아대학교",
+      "applicants": 164,
+      "passed": 58,
+      "admittedCum": 995,
+      "graduatesCum": 905,
+      "passedCum": 657
+     },
+     {
+      "school": "부산대학교",
+      "applicants": 200,
+      "passed": 101,
+      "admittedCum": 1520,
+      "graduatesCum": 1345,
+      "passedCum": 1124
+     },
+     {
+      "school": "서강대학교",
+      "applicants": 63,
+      "passed": 42,
+      "admittedCum": 508,
+      "graduatesCum": 461,
+      "passedCum": 415
+     },
+     {
+      "school": "서울대학교",
+      "applicants": 178,
+      "passed": 145,
+      "admittedCum": 1839,
+      "graduatesCum": 1767,
+      "passedCum": 1674
+     },
+     {
+      "school": "서울시립대학교",
+      "applicants": 66,
+      "passed": 36,
+      "admittedCum": 633,
+      "graduatesCum": 551,
+      "passedCum": 479
+     },
+     {
+      "school": "성균관대학교",
+      "applicants": 160,
+      "passed": 106,
+      "admittedCum": 1500,
+      "graduatesCum": 1361,
+      "passedCum": 1257
+     },
+     {
+      "school": "아주대학교",
+      "applicants": 76,
+      "passed": 32,
+      "admittedCum": 637,
+      "graduatesCum": 558,
+      "passedCum": 493
+     },
+     {
+      "school": "연세대학교",
+      "applicants": 165,
+      "passed": 122,
+      "admittedCum": 1522,
+      "graduatesCum": 1390,
+      "passedCum": 1312
+     },
+     {
+      "school": "영남대학교",
+      "applicants": 100,
+      "passed": 50,
+      "admittedCum": 861,
+      "graduatesCum": 811,
+      "passedCum": 714
+     },
+     {
+      "school": "원광대학교",
+      "applicants": 149,
+      "passed": 48,
+      "admittedCum": 758,
+      "graduatesCum": 674,
+      "passedCum": 449
+     },
+     {
+      "school": "이화여자대학교",
+      "applicants": 148,
+      "passed": 92,
+      "admittedCum": 1251,
+      "graduatesCum": 1158,
+      "passedCum": 1036
+     },
+     {
+      "school": "인하대학교",
+      "applicants": 84,
+      "passed": 40,
+      "admittedCum": 631,
+      "graduatesCum": 559,
+      "passedCum": 492
+     },
+     {
+      "school": "전남대학교",
+      "applicants": 212,
+      "passed": 98,
+      "admittedCum": 1519,
+      "graduatesCum": 1346,
+      "passedCum": 1126
+     },
+     {
+      "school": "전북대학교",
+      "applicants": 155,
+      "passed": 52,
+      "admittedCum": 990,
+      "graduatesCum": 893,
+      "passedCum": 673
+     },
+     {
+      "school": "제주대학교",
+      "applicants": 81,
+      "passed": 30,
+      "admittedCum": 504,
+      "graduatesCum": 414,
+      "passedCum": 296
+     },
+     {
+      "school": "중앙대학교",
+      "applicants": 73,
+      "passed": 53,
+      "admittedCum": 638,
+      "graduatesCum": 558,
+      "passedCum": 501
+     },
+     {
+      "school": "충남대학교",
+      "applicants": 200,
+      "passed": 90,
+      "admittedCum": 1265,
+      "graduatesCum": 1126,
+      "passedCum": 910
+     },
+     {
+      "school": "충북대학교",
+      "applicants": 154,
+      "passed": 63,
+      "admittedCum": 891,
+      "graduatesCum": 782,
+      "passedCum": 603
+     },
+     {
+      "school": "한국외국어대학교",
+      "applicants": 75,
+      "passed": 43,
+      "admittedCum": 628,
+      "graduatesCum": 564,
+      "passedCum": 502
+     },
+     {
+      "school": "한양대학교",
+      "applicants": 152,
+      "passed": 95,
+      "admittedCum": 1283,
+      "graduatesCum": 1126,
+      "passedCum": 1005
+     }
+    ]
+   },
+   {
+    "round": 11,
+    "year": 2022,
+    "source": "https://www.moj.go.kr/bbs/moj/292/559134/artclView.do",
+    "total": {
+     "applicants": 3197,
+     "passed": 1712
+    },
+    "rows": [
+     {
+      "school": "강원대학교",
+      "applicants": 86,
+      "passed": 30,
+      "admittedCum": 459,
+      "graduatesCum": 410,
+      "passedCum": 311
+     },
+     {
+      "school": "건국대학교",
+      "applicants": 66,
+      "passed": 27,
+      "admittedCum": 459,
+      "graduatesCum": 416,
+      "passedCum": 341
+     },
+     {
+      "school": "경북대학교",
+      "applicants": 191,
+      "passed": 94,
+      "admittedCum": 1395,
+      "graduatesCum": 1226,
+      "passedCum": 1002
+     },
+     {
+      "school": "경희대학교",
+      "applicants": 90,
+      "passed": 58,
+      "admittedCum": 696,
+      "graduatesCum": 638,
+      "passedCum": 582
+     },
+     {
+      "school": "고려대학교",
+      "applicants": 156,
+      "passed": 120,
+      "admittedCum": 1368,
+      "graduatesCum": 1285,
+      "passedCum": 1203
+     },
+     {
+      "school": "동아대학교",
+      "applicants": 170,
+      "passed": 67,
+      "admittedCum": 910,
+      "graduatesCum": 834,
+      "passedCum": 599
+     },
+     {
+      "school": "부산대학교",
+      "applicants": 207,
+      "passed": 90,
+      "admittedCum": 1393,
+      "graduatesCum": 1234,
+      "passedCum": 1023
+     },
+     {
+      "school": "서강대학교",
+      "applicants": 60,
+      "passed": 34,
+      "admittedCum": 465,
+      "graduatesCum": 420,
+      "passedCum": 373
+     },
+     {
+      "school": "서울대학교",
+      "applicants": 192,
+      "passed": 158,
+      "admittedCum": 1683,
+      "graduatesCum": 1613,
+      "passedCum": 1529
+     },
+     {
+      "school": "서울시립대학교",
+      "applicants": 68,
+      "passed": 38,
+      "admittedCum": 578,
+      "graduatesCum": 508,
+      "passedCum": 443
+     },
+     {
+      "school": "성균관대학교",
+      "applicants": 143,
+      "passed": 95,
+      "admittedCum": 1368,
+      "graduatesCum": 1247,
+      "passedCum": 1151
+     },
+     {
+      "school": "아주대학교",
+      "applicants": 92,
+      "passed": 55,
+      "admittedCum": 582,
+      "graduatesCum": 515,
+      "passedCum": 461
+     },
+     {
+      "school": "연세대학교",
+      "applicants": 155,
+      "passed": 110,
+      "admittedCum": 1396,
+      "graduatesCum": 1265,
+      "passedCum": 1190
+     },
+     {
+      "school": "영남대학교",
+      "applicants": 94,
+      "passed": 58,
+      "admittedCum": 790,
+      "graduatesCum": 742,
+      "passedCum": 664
+     },
+     {
+      "school": "원광대학교",
+      "applicants": 151,
+      "passed": 39,
+      "admittedCum": 694,
+      "graduatesCum": 616,
+      "passedCum": 401
+     },
+     {
+      "school": "이화여자대학교",
+      "applicants": 134,
+      "passed": 85,
+      "admittedCum": 1142,
+      "graduatesCum": 1047,
+      "passedCum": 944
+     },
+     {
+      "school": "인하대학교",
+      "applicants": 75,
+      "passed": 38,
+      "admittedCum": 577,
+      "graduatesCum": 510,
+      "passedCum": 452
+     },
+     {
+      "school": "전남대학교",
+      "applicants": 218,
+      "passed": 124,
+      "admittedCum": 1396,
+      "graduatesCum": 1223,
+      "passedCum": 1028
+     },
+     {
+      "school": "전북대학교",
+      "applicants": 151,
+      "passed": 60,
+      "admittedCum": 904,
+      "graduatesCum": 816,
+      "passedCum": 621
+     },
+     {
+      "school": "제주대학교",
+      "applicants": 71,
+      "passed": 24,
+      "admittedCum": 462,
+      "graduatesCum": 370,
+      "passedCum": 266
+     },
+     {
+      "school": "중앙대학교",
+      "applicants": 75,
+      "passed": 40,
+      "admittedCum": 584,
+      "graduatesCum": 515,
+      "passedCum": 448
+     },
+     {
+      "school": "충남대학교",
+      "applicants": 200,
+      "passed": 94,
+      "admittedCum": 1155,
+      "graduatesCum": 1029,
+      "passedCum": 820
+     },
+     {
+      "school": "충북대학교",
+      "applicants": 141,
+      "passed": 45,
+      "admittedCum": 814,
+      "graduatesCum": 718,
+      "passedCum": 540
+     },
+     {
+      "school": "한국외국어대학교",
+      "applicants": 73,
+      "passed": 45,
+      "admittedCum": 575,
+      "graduatesCum": 517,
+      "passedCum": 459
+     },
+     {
+      "school": "한양대학교",
+      "applicants": 138,
+      "passed": 84,
+      "admittedCum": 1173,
+      "graduatesCum": 1027,
+      "passedCum": 910
+     }
+    ]
+   },
+   {
+    "round": 10,
+    "year": 2021,
+    "source": "https://www.moj.go.kr/bbs/moj/292/547355/artclView.do",
+    "total": {
+     "applicants": 3156,
+     "passed": 1706
+    },
+    "rows": [
+     {
+      "school": "강원대학교",
+      "applicants": 90,
+      "passed": 34,
+      "admittedCum": 417,
+      "graduatesCum": 372,
+      "passedCum": 281
+     },
+     {
+      "school": "건국대학교",
+      "applicants": 69,
+      "passed": 36,
+      "admittedCum": 417,
+      "graduatesCum": 373,
+      "passedCum": 314
+     },
+     {
+      "school": "경북대학교",
+      "applicants": 191,
+      "passed": 95,
+      "admittedCum": 1263,
+      "graduatesCum": 1117,
+      "passedCum": 908
+     },
+     {
+      "school": "경희대학교",
+      "applicants": 80,
+      "passed": 54,
+      "admittedCum": 631,
+      "graduatesCum": 572,
+      "passedCum": 524
+     },
+     {
+      "school": "고려대학교",
+      "applicants": 150,
+      "passed": 118,
+      "admittedCum": 1244,
+      "graduatesCum": 1156,
+      "passedCum": 1083
+     },
+     {
+      "school": "동아대학교",
+      "applicants": 154,
+      "passed": 68,
+      "admittedCum": 827,
+      "graduatesCum": 727,
+      "passedCum": 532
+     },
+     {
+      "school": "부산대학교",
+      "applicants": 183,
+      "passed": 92,
+      "admittedCum": 1261,
+      "graduatesCum": 1114,
+      "passedCum": 933
+     },
+     {
+      "school": "서강대학교",
+      "applicants": 56,
+      "passed": 32,
+      "admittedCum": 421,
+      "graduatesCum": 380,
+      "passedCum": 339
+     },
+     {
+      "school": "서울대학교",
+      "applicants": 195,
+      "passed": 159,
+      "admittedCum": 1531,
+      "graduatesCum": 1448,
+      "passedCum": 1371
+     },
+     {
+      "school": "서울시립대학교",
+      "applicants": 79,
+      "passed": 38,
+      "admittedCum": 523,
+      "graduatesCum": 468,
+      "passedCum": 405
+     },
+     {
+      "school": "성균관대학교",
+      "applicants": 158,
+      "passed": 107,
+      "admittedCum": 1245,
+      "graduatesCum": 1148,
+      "passedCum": 1056
+     },
+     {
+      "school": "아주대학교",
+      "applicants": 90,
+      "passed": 42,
+      "admittedCum": 532,
+      "graduatesCum": 463,
+      "passedCum": 406
+     },
+     {
+      "school": "연세대학교",
+      "applicants": 138,
+      "passed": 107,
+      "admittedCum": 1264,
+      "graduatesCum": 1141,
+      "passedCum": 1080
+     },
+     {
+      "school": "영남대학교",
+      "applicants": 94,
+      "passed": 63,
+      "admittedCum": 719,
+      "graduatesCum": 668,
+      "passedCum": 606
+     },
+     {
+      "school": "원광대학교",
+      "applicants": 137,
+      "passed": 42,
+      "admittedCum": 631,
+      "graduatesCum": 538,
+      "passedCum": 362
+     },
+     {
+      "school": "이화여자대학교",
+      "applicants": 135,
+      "passed": 81,
+      "admittedCum": 1032,
+      "graduatesCum": 954,
+      "passedCum": 859
+     },
+     {
+      "school": "인하대학교",
+      "applicants": 82,
+      "passed": 44,
+      "admittedCum": 524,
+      "graduatesCum": 468,
+      "passedCum": 414
+     },
+     {
+      "school": "전남대학교",
+      "applicants": 226,
+      "passed": 96,
+      "admittedCum": 1265,
+      "graduatesCum": 1111,
+      "passedCum": 904
+     },
+     {
+      "school": "전북대학교",
+      "applicants": 159,
+      "passed": 70,
+      "admittedCum": 818,
+      "graduatesCum": 734,
+      "passedCum": 561
+     },
+     {
+      "school": "제주대학교",
+      "applicants": 79,
+      "passed": 25,
+      "admittedCum": 418,
+      "graduatesCum": 338,
+      "passedCum": 242
+     },
+     {
+      "school": "중앙대학교",
+      "applicants": 78,
+      "passed": 40,
+      "admittedCum": 530,
+      "graduatesCum": 472,
+      "passedCum": 408
+     },
+     {
+      "school": "충남대학교",
+      "applicants": 175,
+      "passed": 74,
+      "admittedCum": 1049,
+      "graduatesCum": 922,
+      "passedCum": 726
+     },
+     {
+      "school": "충북대학교",
+      "applicants": 149,
+      "passed": 58,
+      "admittedCum": 737,
+      "graduatesCum": 645,
+      "passedCum": 495
+     },
+     {
+      "school": "한국외국어대학교",
+      "applicants": 79,
+      "passed": 48,
+      "admittedCum": 520,
+      "graduatesCum": 467,
+      "passedCum": 414
+     },
+     {
+      "school": "한양대학교",
+      "applicants": 130,
+      "passed": 83,
+      "admittedCum": 1063,
+      "graduatesCum": 926,
+      "passedCum": 826
+     }
+    ]
+   }
+  ]
+ },
+ "tuition": null
+}
