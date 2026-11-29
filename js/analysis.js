@@ -85,7 +85,7 @@
     const cls = tag === 'td' && !first && (num(t.replace('%', '')) != null || /^[\d.,~+%\s\/PF-]+$/.test(t)) ? ' class="n"' : (first && tag === 'td' ? ' class="lb"' : '');
     return `<${tag}${c ? ` colspan="${c}"` : ''}${r ? ` rowspan="${r}"` : ''}${cls}>${esc(t).replace(/\n/g, '<br>')}</${tag}>`;
   }
-  function tableHtml(sec) {
+  function tableHtml(sec, extra) {
     const head = (sec.head || []).map(r => `<tr>${r.map(v => cellHtml(v, 'th')).join('')}</tr>`).join('');
     // 세로 병합으로 첫 칸이 빠진 줄은 첫 칸 강조를 하지 않는다
     let cover = 0;
@@ -99,7 +99,7 @@
       if (cover > 0) cover--;
       return html;
     }).join('');
-    return `<div class="an-tw"><div class="lp-mark">박도현 변호사</div><div class="scroll"><table class="an-t">${head ? `<thead>${head}</thead>` : ''}<tbody>${body}</tbody></table></div></div>`;
+    return `<div class="an-tw"><div class="lp-mark">박도현 변호사</div><div class="scroll"><table class="an-t">${head ? `<thead>${head}</thead>` : ''}<tbody>${body}</tbody></table></div>${extra || ''}</div>`;
   }
   // 카페 글 주소는 뒤에 ?svc=cafeapi를 붙여야 로그인 없이 열린다
   const cafe = u => /^https?:\/\/cafe\.daum\.net\/lsinfo\/\w+\/\d+$/.test(String(u || '')) ? u + '?svc=cafeapi' : u;
@@ -121,7 +121,7 @@
     const notes = (s.notes || []).filter(n => !/^그래프 비교선/.test(n));
     let chart = '';
     if (COMP_KEYS.includes(s.key) && s.rows && s.rows.length) { const c = compData(s); if (c) { compQueue.push(c); chart = `<div class="an-comp"><div class="cv"><canvas data-comp="${compQueue.length - 1}"></canvas></div></div>`; } }
-    return `<div class="card pad an-sec k-${esc(s.key || 'other')}"><h3>${esc(s.title || '')}</h3>${tableHtml(s)}${chart}${notes.length ? `<ul class="an-notes">${notes.map(n => `<li>${linkify(n.replace(/^[-*※]\s*/, ''))}</li>`).join('')}</ul>` : ''}</div>`;
+    return `<div class="card pad an-sec k-${esc(s.key || 'other')}"><h3>${esc(s.title || '')}</h3>${tableHtml(s, chart)}${notes.length ? `<ul class="an-notes">${notes.map(n => `<li>${linkify(n.replace(/^[-*※]\s*/, ''))}</li>`).join('')}</ul>` : ''}</div>`;
   }
 
   // ---------- 구성비율 꺾은선(출신대학·연령·계열) ----------
@@ -175,8 +175,8 @@
       let all = fromAgg(D.overall && D.overall[st.year] && D.overall[st.year][c.sec.key]);
       if (!has(all)) all = c.av;   // 2019~2021: 표의 '로스쿨 전체' 줄
       const sets = [{ label: short(st.school), data: c.sv, borderColor: acc, backgroundColor: acc, tension: .15, pointRadius: 4 }];
-      if (has(grp)) sets.push({ label: `${GL[gk] || gk} 구성비율`, data: grp, borderColor: dim, backgroundColor: dim, borderDash: [5, 4], tension: .15, pointRadius: 3, spanGaps: true });
-      if (has(all)) sets.push({ label: '전체 로스쿨 구성비율', data: all, borderColor: css('--add2'), backgroundColor: css('--add2'), borderDash: [2, 3], tension: .15, pointRadius: 2, spanGaps: true });
+      if (has(grp)) sets.push({ label: `${GL[gk] || gk} 구성비율`, data: grp, borderColor: css('--ink'), backgroundColor: css('--ink'), borderWidth: 2.5, borderDash: [8, 4], pointStyle: 'rectRot', pointRadius: 5, tension: .15, spanGaps: true });
+      if (has(all)) sets.push({ label: '전체 로스쿨 구성비율', data: all, borderColor: '#d4a017', backgroundColor: '#d4a017', borderWidth: 2, borderDash: [2, 4], pointStyle: 'triangle', pointRadius: 5, tension: .15, spanGaps: true });
       charts2.push(new Chart(cv, {
         type: 'line',
         data: { labels: c.cols.map(l => l.length > 6 ? l.split(' ') : l), datasets: sets },

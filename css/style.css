@@ -256,8 +256,8 @@ a.bn-link:hover img{filter:brightness(1.04)}
 .card:not(.an-sec):has(> h3):has(table, canvas) > h3{min-height:1.2em}
 .an-tw{display:inline-block;max-width:100%;vertical-align:top}
 .lp-mark{text-align:right;font-size:14px;font-weight:900;color:var(--ink);padding:0 2px 5px;white-space:nowrap}
-.an-comp{margin-top:12px;max-width:760px}
-.an-comp .cv{height:220px}
+.an-comp{margin-top:12px;width:100%;min-width:min(480px,100%)}
+.an-comp .cv{height:360px}
 .an-lec ul{list-style:none;margin:0;padding:0}
 .an-lec li{display:flex;gap:10px;align-items:baseline;padding:8px 2px;border-top:1px solid var(--border);font-size:15px}
 .an-lec li:first-child{border-top:0}
@@ -285,3 +285,4 @@ a.bn-link:hover img{filter:brightness(1.04)}
 .an-sec .an-t tr.key td{background:color-mix(in srgb,var(--k) 10%,var(--surface));font-weight:800;color:var(--ink)}
 .an-sec .an-t tr.all td{color:var(--ink-dim);font-style:italic}
 .an-sec + .an-sec{margin-top:16px}
+@media (max-width:560px){.an-comp .cv{height:300px}}
