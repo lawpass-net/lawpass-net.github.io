@@ -248,3 +248,11 @@ a.bn-link:hover img{filter:brightness(1.04)}
 .an-trends > .card[hidden]{display:none}
 .an-trends .cv{height:240px}
 .an-trend-hint{margin:8px 2px 18px}
+
+/* 무단 복사 방지 표시: 표·그래프가 든 상자마다 오른쪽 위에 '박도현 변호사' */
+.card:not(.an-sec):has(table, canvas)::before{content:'박도현 변호사';display:block;text-align:right;font-size:14px;font-weight:900;letter-spacing:-.01em;color:var(--ink);padding:8px 14px 6px;white-space:nowrap}
+.card.pad:not(.an-sec):has(table, canvas)::before{padding:0 0 4px}
+.card:not(.an-sec):has(> h3):has(table, canvas)::before{float:right;padding:2px 0 0 12px}
+.card:not(.an-sec):has(> h3):has(table, canvas) > h3{min-height:1.2em}
+.an-tw{display:inline-block;max-width:100%;vertical-align:top}
+.lp-mark{text-align:right;font-size:14px;font-weight:900;color:var(--ink);padding:0 2px 5px;white-space:nowrap}

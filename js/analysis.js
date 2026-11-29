@@ -98,7 +98,7 @@
       if (cover > 0) cover--;
       return html;
     }).join('');
-    return `<div class="scroll"><table class="an-t">${head ? `<thead>${head}</thead>` : ''}<tbody>${body}</tbody></table></div>`;
+    return `<div class="an-tw"><div class="lp-mark">박도현 변호사</div><div class="scroll"><table class="an-t">${head ? `<thead>${head}</thead>` : ''}<tbody>${body}</tbody></table></div></div>`;
   }
   const linkify = s => esc(s).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, (_, t, u) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`);
   function textHtml(lines) {
@@ -194,6 +194,9 @@
     rows.forEach(e => { if (e.unit) cnt[e.unit] = (cnt[e.unit] || 0) + 1; });
     const units = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
     if (!units.length) { card.hidden = true; return; }   // 그릴 값이 없으면 그래프를 띄우지 않는다
+    // 고른 학년도에 그 항목이 반영되지 않았으면(P/F·공란 등) 그 그래프도 띄우지 않는다(예: 2024 건국대 영어)
+    const sel = rows.find(e => e.y === st.year);
+    if (sel && item(st.year, st.school) && !Object.keys(sel.vals).length) { card.hidden = true; return; }
     card.hidden = false;
     const main = units.slice(0, 2);
     const acc = css('--accent'), dim = css('--ink-dim'), alt = css('--ga');
