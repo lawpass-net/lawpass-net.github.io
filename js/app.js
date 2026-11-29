@@ -250,7 +250,7 @@
         }
       }],
       options: baseOpts({
-        layout: { padding: { top: 18 } },
+        layout: { padding: { top: 40 } },
         plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${comb(years[c.dataIndex]) ? '가·나 통합' : c.dataset.label}: ${c.dataset.raws[c.dataIndex] || c.raw} · ${c.dataset.vf[c.dataIndex] ? '정보공개청구 확인' : '수험생 제보(미확인)'}` } } }
       })
     });
@@ -389,16 +389,16 @@
 
   // 그래프 그림 안 오른쪽 위에 '박도현 변호사'를 찍는다(그래프만 잘라 복사해도 남게). 입결분석 그래프에도 적용된다.
   if (window.Chart && !Chart.registry.plugins.get('lpMark')) {
-  Chart.defaults.layout.padding = { top: 18 };   // 표시 글자 자리(그래프 위 여백)
+  Chart.defaults.layout.padding = { top: 40 };   // 표시 글자 자리(그래프 위 여백)
   Chart.register({
     id: 'lpMark',
     afterDraw(c) {
       const { ctx, chartArea: a } = c; if (!a) return;
       ctx.save();
-      ctx.font = '800 12px Pretendard, "Pretendard Variable", sans-serif';
-      ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--ink-dim').trim() || '#888';
-      ctx.globalAlpha = .7; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
-      ctx.fillText('박도현 변호사 · Lawpass.net', a.right, a.top - 6);
+      ctx.font = '900 15px Pretendard, "Pretendard Variable", sans-serif';
+      ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#222';
+      ctx.globalAlpha = .9; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+      ctx.fillText('박도현 변호사 · Lawpass.net', a.right, 2);
       ctx.restore();
     }
   });
