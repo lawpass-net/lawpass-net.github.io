@@ -127,10 +127,10 @@ robots.txt · sitemap.xml · naver63769d3457c7065919149d3a4f55ba64.html — 네�
 - 도구 3개: **Cloudflare Web Analytics**(쿠키 없음, 방문 수의 기준), **GA4**(클릭·탭 이동 등 행동 분석), **네이버 애널리틱스**(네이버 검색 유입). 도구끼리 숫자가 다른 것은 정상이며 Cloudflare를 기준으로 본다. 쿠키 동의 창과 수집 고지 문구는 두지 않는다(2026.11.29 사용자 지시로 고지 문구 삭제).
 - 통계 화면 바로가기·설정값·이벤트 목록은 노션 [Lawpass.net 운영 — 방문 통계](https://app.notion.com/p/42643513e27f81ecb076f2bf55710bef)에 둔다(사이트에는 관리자 링크를 두지 않는다).
 - 값은 `js/config.js`의 `analytics: { cloudflareToken, ga4Id, naverId }` 한 곳에만 적는다. `js/analytics.js`가 값이 있는 도구만 비동기로 불러오며, **lawpass.net에서만 켜진다**(로컬 점검은 `?stats=1`, GA4 디버그 뷰는 `?gadebug=1`).
-- GA4 이벤트(`window.track`, app.js에서 호출): `tab_change`(tab), `year_select`(year), `group_select`(group), `view_select`(view), `report_click`(button: sheet/cafe), `banner_click`(position: top/bottom, banner_key, linked), `banner_nav`(position, method: prev/next/dot, banner_key). GA4에서 맞춤 측정기준으로 보려면 관리 → 맞춤 정의에 position·banner_key·button·tab·view 등을 이벤트 범위로 등록한다.
+- GA4 이벤트(`window.track`, app.js에서 호출): `tab_change`(tab), `year_select`(year), `group_select`(group), `view_select`(view), `report_click`(button: sheet/cafe), `banner_click`(position: top/bottom, banner_key, linked), `banner_nav`(position, method: prev/next/dot, banner_key), `predict_view`(school, group, from: direct/select/table/school/compare), `predict_method_open`(school). GA4에서 맞춤 측정기준으로 보려면 관리 → 맞춤 정의에 position·banner_key·button·tab·view 등을 이벤트 범위로 등록한다.
 - 계정: Cloudflare(dash.cloudflare.com, Web Analytics), GA4(계정 Lawpass / 속성 lawpass.net / 웹 스트림 Lawpass.net), 네이버 애널리틱스(사이트 Lawpass.net, 스크립트 주소 wcs.pstatic.net). 2026.11.28 세 도구 모두 실사이트 수집과 GA4 이벤트를 사용자가 각 화면에서 확인했다.
 - 로컬에서 가짜 토큰으로 띄우면 Cloudflare 수집 요청이 CORS 오류를 내는데, 실제 사이트에서는 나지 않는다.
-- GA4 맞춤 측정기준 10개 등록됨(2026.11.29, 속성 p566019932: tab·year·group·view·button·position·method·banner_key·linked·school). 새 이벤트 매개변수를 추가하면 맞춤 정의에도 등록한다. 네이버 서치어드바이저 소유 확인·사이트맵 제출 완료(2026.11.29).
+- GA4 맞춤 측정기준 11개 등록됨(2026.11.29, 속성 p566019932: tab·year·group·view·button·position·method·banner_key·linked·school·from). 새 이벤트 매개변수를 추가하면 맞춤 정의에도 등록한다. 네이버 서치어드바이저 소유 확인·사이트맵 제출 완료(2026.11.29).
 
 ## 6. 남은 일·아이디어
 - 시트 웹 게시 후 `publishedId` 설정(실시간 반영) — 사용자 작업 필요.
