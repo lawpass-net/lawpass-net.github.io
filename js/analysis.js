@@ -353,7 +353,7 @@
     const sum = D.items.find(x => x.year === y && x.school === SUMMARY);
     // 맨 위: 25개 로스쿨 요약(정량 분포표 등)
     // 요약: 표(summary)와 참고 표만. 예전 카페 산점도 그림(image)은 위 산점도와 겹치고 '메가로스쿨' 표기가 있어 뺀다
-    $('#anCmpTop').innerHTML = sum ? `<h3 class="an-sumh">${esc(sum.title)}${sum.url ? ` <a href="${esc(cafe(sum.url))}" target="_blank" rel="noopener">카페 원문 ›</a>` : ''}</h3><div class="an-secs">${sum.sections.filter(x => !HIDE_KEYS.includes(x.key) && !(x.image && !(x.rows && x.rows.length))).map(sectionHtml).join('')}</div>` : '';
+    $('#anCmpTop').innerHTML = sum ? `<div class="an-secs">${sum.sections.filter(x => !HIDE_KEYS.includes(x.key) && !(x.image && !(x.rows && x.rows.length))).map(sectionHtml).join('')}</div>${sum.url ? `<p class="hint"><a href="${esc(cafe(sum.url))}" target="_blank" rel="noopener">카페 원문 보기 ›</a></p>` : ''}` : '';
     if (y === 2022 || !rows.length) {
       $('#anCmpWrap').hidden = true; if (charts.cmp) { charts.cmp.destroy(); charts.cmp = null; }
       $('#anCmpBody').innerHTML = `<p class="an-empty">${y}학년도는 카페 분석 글이 없다. 학교별 분석 화면에서 법률저널 기사 링크를 볼 수 있다.</p>`;
