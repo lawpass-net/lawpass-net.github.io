@@ -315,5 +315,5 @@ a.bn-link:hover img{filter:brightness(1.04)}
 /* 학교 비교 정량 표: 머리글과 숫자를 가운데로 맞추고 숫자 칸 폭을 고르게 */
 .an-cmp thead th{text-align:center;vertical-align:middle}
 .an-cmp thead tr:first-child th:nth-child(-n+2){text-align:left}
-.an-cmp td.num{text-align:center;width:64px}
-.an-cmp thead tr:nth-child(2) th{width:64px}
+.an-cmp td.num{text-align:center}
+.an-cmp thead tr:first-child th:nth-child(-n+2),.an-cmp td.sch,.an-cmp td.trk{width:1%}   /* 학교·전형 칸은 내용 폭만, 남는 폭은 숫자 칸이 나눠 쓴다 */
