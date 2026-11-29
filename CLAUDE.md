@@ -10,6 +10,7 @@
 - 수정 후에는 로컬에서 띄워 화면을 확인하고(`python3 -m http.server`, Playwright 스크린샷), main에 커밋·푸시한다. GitHub Pages 반영까지 1~2분, 브라우저 캐시 때문에 사용자에게는 Ctrl+F5 안내가 필요하다.
 - 커밋 작성자: `lawpass-net <lawpass-net@users.noreply.github.com>`
 - **외부 사이트를 여러 번 검색·열람할 때는 천천히 한다 (2026.11.29 지시).** 요청 사이에 4초 이상 두고, 한 사이트에 한꺼번에 수십 건 넘게 보내지 않는다. 서브 에이전트에 맡길 때도 브리프에 이 규칙을 적는다. 같은 사이트를 여러 에이전트가 동시에 두드리지 않게 나눈다. 웹 검색 결과로 확인할 수 있으면 그쪽을 먼저 쓴다. 교훈: 2026.11.29 법률저널(lec.co.kr)을 짧은 시간에 수백 번 검색해 이 PC의 IP(SK브로드밴드)가 403으로 차단됐다. 휴대폰 핫스팟으로 우회해 확인했다.
+- **팀 구성(2026.11.29)**: PM 세션 아래 개발팀(화면 코드·CLAUDE.md)·기획팀·입결분석(data/analysis.json)·배너(원본 이미지)·방문 통계. 같은 파일은 한 팀만 고친다. PM 현황판 `PM_현황.md`와 `_PM/`은 git 제외.
 
 ## 1. 주소·계정·인프라
 
@@ -85,13 +86,14 @@ scripts/fetch-cafe.mjs  카페 공지 수집(Actions가 실행)
 scripts/sync-from-sheet.mjs  시트 → 저장본 CSV·verified.json 재생성
 .github/workflows/cafe-notice.yml  1시간마다(매시 17분 UTC) 카페 공지 갱신, 수동 실행 가능
 CNAME                   lawpass.net
+robots.txt · sitemap.xml · naver63769d3457c7065919149d3a4f55ba64.html — 네이버 서치어드바이저 소유 확인용, 지우지 말 것
 ```
 
 ## 4. 화면 구성(현재 상태)
 
 - **머리글**: 로고 마크(갈색 둥근 사각형 + L + 체크) + "Lawpass.net"(.net 갈색) + 구분선 + "**박도현 변호사**의 / 로스쿨 입시 종합 정보". 모바일은 2줄(이름 줄 / 메뉴 줄).
 - **카운트다운**: 모든 탭 맨 위 한 줄에 [카운트다운 | 📢 카페 공지](바로가기 탭 아래쪽 공지는 숨김). `config.countdown.events`(label·note·at(+09:00)·afterText) + `finals: true`면 전형일정의 최종 합격자 발표를 날짜별로 묶어(그날 적힌 가장 이른 시각, 없으면 09:00) 이어 붙인다. 빠른 순으로 하나씩 보여주고, afterText가 있으면 시각 뒤 그날 자정까지 그 문구를 보여준 뒤 다음으로 넘어간다. 점검은 주소 뒤 `?cdnow=2026-12-10T12:00:00%2B09:00`.
-- **배너**: 8종(`config.banners`: key·alt·url; 그림을 덮어쓰면 `config.bannerVersion`을 바꿔 캐시를 무효화). PC 맨 위 오른쪽 410px 정사각(왼쪽 타이머·공지 묶음은 그림 높이 410px에 맞춤)(`img/banners/sq-{key}.png`, 1080×1080), 모든 탭 맨 아래 가로(`wide-{key}.png`, 2000×400, 최대 폭 1000px). 방문마다 서로 다른 둘을 무작위로 고르고, 좌우 버튼·아래 점으로 8종 모두 고를 수 있고, 다른 칸에 떠 있는 배너를 고르면 두 칸을 맞바꿔 겹치지 않게 한다. url이 빈 배너는 눌러도 이동하지 않는다(멘토링·서포터스 주소 미정). 모바일(820px 이하)은 타이머·맨 위 카페 공지를 빼고 정사각 배너를 맨 위에 두며, 바로가기 탭 공지를 보인다.
+- **배너**: 8종(`config.banners`: key·alt·url; 그림을 덮어쓰면 `config.bannerVersion`을 바꿔 캐시를 무효화). PC 맨 위 오른쪽 410px 정사각(왼쪽 타이머·공지 묶음은 그림 높이 410px에 맞춤)(`img/banners/sq-{key}.png`, 1080×1080), 모든 탭 맨 아래 가로(`wide-{key}.png`, 2000×400, 최대 폭 1000px). 방문마다 서로 다른 둘을 무작위로 고르고, 좌우 버튼·아래 점으로 8종 모두 고를 수 있고, 다른 칸에 떠 있는 배너를 고르면 두 칸을 맞바꿔 겹치지 않게 한다. url이 빈 배너는 눌러도 이동하지 않는다(멘토링·서포터스 주소 미정). 02(result)·07(barn) 문구는 '불합격자'를 빼고 '재도전자'로 쓴다(2026.11.29). 모바일(820px 이하)은 타이머·맨 위 카페 공지를 빼고 정사각 배너를 맨 위에 두며, 바로가기 탭 공지를 보인다.
 - **무단 복사 방지 표시(2026.11.29)**: 표·그래프가 든 상자마다 오른쪽 위에 '박도현 변호사'(css `.card:has(table, canvas)::before`), 입결분석 표는 표 바로 위 오른쪽(`.lp-mark`), 그래프 그림 안 위쪽에는 '박도현 변호사 · Lawpass.net'(app.js의 Chart.js 플러그인 `lpMark`, 위 여백 18px). 입결분석 추이 그래프는 고른 학년도에 그 항목이 P/F·공란이면 숨긴다.
 - **입결분석 표 아래 그래프(2026.11.29)**: 출신대학·연령·계열 표(origin/age/major) 아래 구성비율 꺾은선 3개(학교 / 학교 묶음 `lawGroups`→`overallGroups` / 전체 로스쿨 `overall` 또는 2019~2021 표의 '로스쿨 전체' 줄). 섹션마다 색(정량 갈색·출신대학 파랑·연령 초록·계열 주황·지역인재 보라). 모의지원 추정 컷(mock)은 화면에서 뺀다. 링크: 카페 원문, 학교 공시자료(`gongsi`, 2022는 `gongsi2022`; 2019 서울대·제주대는 학교 게시판에 글이 없어 비어 있음), 법률저널 기사(`lec`, 200칸 모두, `scope:'multi'`는 종합 기사). 2025·2026 학교 공시는 모으지 않기로 했다(2026.11.29). 데이터는 분석 세션, 화면은 메인 세션이 맡는다.
 - **추합현황**: 안내문(빨간 글자 의미 포함) → 📢 카페 공지([공지] 고정글만) → 큰 제보 버튼 2개(시트 직접 입력 = 2026 탭 / 카페 제보 게시글) → 연도 선택(2026~2020) → 전체/가군/나군 → 보기(표 / 학교별 추이 / 학교 비교) → 학교 검색.
@@ -119,9 +121,9 @@ CNAME                   lawpass.net
 - GA4 이벤트(`window.track`, app.js에서 호출): `tab_change`(tab), `year_select`(year), `group_select`(group), `view_select`(view), `report_click`(button: sheet/cafe), `banner_click`(position: top/bottom, banner_key, linked), `banner_nav`(position, method: prev/next/dot, banner_key). GA4에서 맞춤 측정기준으로 보려면 관리 → 맞춤 정의에 position·banner_key·button·tab·view 등을 이벤트 범위로 등록한다.
 - 계정: Cloudflare(dash.cloudflare.com, Web Analytics), GA4(계정 Lawpass / 속성 lawpass.net / 웹 스트림 Lawpass.net), 네이버 애널리틱스(사이트 Lawpass.net, 스크립트 주소 wcs.pstatic.net). 2026.11.28 세 도구 모두 실사이트 수집과 GA4 이벤트를 사용자가 각 화면에서 확인했다.
 - 로컬에서 가짜 토큰으로 띄우면 Cloudflare 수집 요청이 CORS 오류를 내는데, 실제 사이트에서는 나지 않는다.
+- GA4 맞춤 측정기준 10개 등록됨(2026.11.29, 속성 p566019932: tab·year·group·view·button·position·method·banner_key·linked·school). 새 이벤트 매개변수를 추가하면 맞춤 정의에도 등록한다. 네이버 서치어드바이저 소유 확인·사이트맵 제출 완료(2026.11.29).
 
 ## 6. 남은 일·아이디어
-- 네이버 서치어드바이저(searchadvisor.naver.com) 사이트 소유 확인·사이트맵 제출(네이버 검색 노출용, 애널리틱스와 별개).
 - 시트 웹 게시 후 `publishedId` 설정(실시간 반영) — 사용자 작업 필요.
 - 2022 부산대 군 확인.
 - 다른 카페 게시판(nafx 칼럼 등) 목록 추가는 `scripts/fetch-cafe.mjs`의 BOARDS에 추가하면 된다.
