@@ -241,3 +241,10 @@ a.bn-link:hover img{filter:brightness(1.04)}
 .an-sumh{font-size:17px;margin:22px 0 10px}
 .an-sumh a{font-size:13.5px;color:var(--accent);text-decoration:none;margin-left:6px}
 #tab-analysis .foot{border-top:1px solid var(--border);margin-top:18px}
+
+/* 입결분석: LEET·학점·영어 추이 3개 */
+.an-trends{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.an-trends > .card{margin:0}
+.an-trends > .card[hidden]{display:none}
+.an-trends .cv{height:240px}
+.an-trend-hint{margin:8px 2px 18px}

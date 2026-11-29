@@ -28,7 +28,7 @@
   // 학교 간 비교·추이에 쓰는 대표 전형: 신입생 전체(통합·일반+특별) → '일반'(특별 제외) → 첫 전형
   function series(it) {
     const out = [];
-    (it.sections || []).filter(s => s.key === 'quant').forEach(s => (s.series || []).forEach(x => out.push(x)));
+    (it.sections || []).filter(s => s.key === 'quant').forEach(s => (s.series || []).forEach(x => out.push(Object.assign({}, x, { _head: JSON.stringify(s.head || []) }))));
     return out;
   }
   function rep(it) {
@@ -138,25 +138,109 @@
     drawTrend();
   }
 
-  function drawTrend() {
-    if (typeof Chart === 'undefined') return;
+  // ---------- 추이 그래프(LEET·학점·영어) ----------
+  // 원문 값 → 그릴 숫자. "970~985" 같은 구간은 가운데 값(approx), "P/F"·"900~"·"90+"처럼 숫자 하나로 못 정하는 값은 뺀다.
+  function parseVal(raw) {
+    let s = String(raw == null ? '' : raw).replace(/,/g, '').trim();
+    const hint = (s.match(/\/\s*(4\.[35])\s*$/) || [])[1];
+    s = s.replace(/\/\s*4\.[35]\s*$/, '').trim();
+    if (/^\d+(\.\d+)?$/.test(s)) return { v: +s, raw: String(raw), hint };
+    const m = s.match(/^(\d+(?:\.\d+)?)\s*~\s*(\d+(?:\.\d+)?)$/);
+    if (m) return { v: Math.round((+m[1] + +m[2]) / 2 * 100) / 100, raw: String(raw), approx: true, hint };
+    return null;
+  }
+  const METRICS = {
+    leet: { name: 'LEET', unit: () => '표준점수', label: () => 'LEET(언어+추리 표준점수)' },
+    gpa: {
+      name: '학점',
+      unit: (p, head) => p.v > 5 ? '100' : (p.hint || (/4\.3/.test(head) ? '4.3' : '4.5')),
+      label: u => u === '100' ? '학점(100점 환산·백분위)' : `학점(평점, ${u} 만점)`
+    },
+    eng: {
+      name: '영어',
+      unit: p => p.v >= 100 ? 'TOEIC' : '환산',
+      label: u => u === 'TOEIC' ? '영어(TOEIC 점수)' : '영어(학교 환산점)'
+    }
+  };
+  const KEYS = ['평균', '상위 25%', '상위 75%'];
+
+  // 화면 요소: 카드·제목·그래프·설명(index.html의 .an-trends)
+  const TREND_EL = {
+    leet: { card: '#anTrendLeetCard', title: '#anTrendTitle', cv: '#anTrend', note: '#anTrendLeetNote' },
+    gpa: { card: '#anTrendGpaCard', title: '#anTrendGpaTitle', cv: '#anTrendGpa', note: '#anTrendGpaNote' },
+    eng: { card: '#anTrendEngCard', title: '#anTrendEngTitle', cv: '#anTrendEng', note: '#anTrendEngNote' }
+  };
+  function drawMetric(field) {
+    const M = METRICS[field], E = TREND_EL[field], cid = field, card = $(E.card);
+    if (charts[cid]) { charts[cid].destroy(); delete charts[cid]; }
     const ys = years().filter(y => y !== 2022).sort((a, b) => a - b);
-    const pts = ys.map(y => { const it = item(y, st.school); const r = it && rep(it); return r ? { y, r } : { y, r: null }; });
-    const val = (p, k) => p.r && p.r.stats[k] ? num(p.r.stats[k].leet) : null;
-    $('#anTrendTitle').textContent = `${short(st.school)} 신입생 LEET 추이`;
-    const mk = (label, k, color, dash) => ({ label, data: pts.map(p => val(p, k)), borderColor: color, backgroundColor: color, borderDash: dash || [], tension: .2, pointRadius: 4, spanGaps: true });
-    const acc = css('--accent'), dim = css('--ink-dim');
-    if (charts.trend) charts.trend.destroy();
-    charts.trend = new Chart($('#anTrend'), {
+    // 해마다 대표 전형의 평균·상위 25%·상위 75% 값과 그 해의 단위
+    const rows = ys.map(y => {
+      const it = item(y, st.school), r = it && rep(it);
+      const e = { y, track: r ? r.track : '', unit: null, vals: {}, skip: [] };
+      if (!r) return e;
+      KEYS.forEach(k => {
+        const raw = r.stats[k] && r.stats[k][field];
+        if (raw == null || raw === '') return;
+        const p = parseVal(raw);
+        if (!p) { e.skip.push(`${k} ${raw}`); return; }
+        const u = M.unit(p, r._head);
+        if (!e.unit) e.unit = u;
+        if (u === e.unit) e.vals[k] = p;
+      });
+      return e;
+    });
+    const cnt = {};
+    rows.forEach(e => { if (e.unit) cnt[e.unit] = (cnt[e.unit] || 0) + 1; });
+    const units = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
+    if (!units.length) { card.hidden = true; return; }   // 그릴 값이 없으면 그래프를 띄우지 않는다
+    card.hidden = false;
+    const main = units.slice(0, 2);
+    const acc = css('--accent'), dim = css('--ink-dim'), alt = css('--ga');
+    const style = { '평균': [], '상위 25%': [5, 4], '상위 75%': [2, 3] };
+    const ds = [];
+    main.forEach((u, ui) => KEYS.forEach(k => {
+      const data = rows.map(e => e.unit === u && e.vals[k] ? e.vals[k].v : null);
+      if (!data.some(v => v != null)) return;   // 값이 없는 계열은 범례에서도 뺀다
+      const color = k === '평균' ? (ui ? alt : acc) : dim;
+      ds.push({
+        label: k + (ui ? ' ▲' : ''), data, yAxisID: ui ? 'y1' : 'y',
+        raws: rows.map(e => e.unit === u && e.vals[k] ? e.vals[k].raw : ''),
+        borderColor: color, backgroundColor: color, borderDash: style[k], tension: .2, spanGaps: true,
+        pointRadius: ui ? 5 : 4, pointStyle: ui ? 'triangle' : 'circle'
+      });
+    }));
+    const notes = [];
+    if (main.length > 1) notes.push(`해마다 공개 기준이 달라 ${rows.filter(e => e.unit === main[1]).map(e => e.y).join('·')}학년도(▲)는 오른쪽 축(${M.label(main[1])}), 나머지 해는 왼쪽 축(${M.label(main[0])}) 기준이다.`);
+    units.slice(2).forEach(u => notes.push(`${rows.filter(e => e.unit === u).map(e => e.y).join('·')}학년도는 ${M.label(u)} 기준이라 그래프에서 뺐다.`));
+    const ap = rows.filter(e => e.unit && main.includes(e.unit) && Object.values(e.vals).some(p => p.approx));
+    if (ap.length) notes.push(`구간으로 공개된 값(${ap.map(e => `${e.y} ${Object.values(e.vals).filter(p => p.approx).map(p => p.raw)[0]}`).join(', ')})은 구간의 가운데 값으로 찍었다.`);
+    const sk = rows.filter(e => e.skip.length && !Object.keys(e.vals).length);
+    if (sk.length) notes.push(`숫자 하나로 정할 수 없는 해(${sk.map(e => `${e.y} ${e.skip[0].replace(/^\S+ /, '').replace(/^\S+ /, '')}`).join(', ')})는 뺐다.`);
+    $(E.title).textContent = `${short(st.school)} 신입생 ${M.name} 추이` + (main.length === 1 ? ` · ${M.label(main[0]).replace(/^\S+?\(/, '').replace(/\)$/, '')}` : '');
+    $(E.note).textContent = notes.join(' ');
+    $(E.note).hidden = !notes.length;
+    const scales = { x: { grid: { display: false } }, y: { grid: { color: css('--border') }, title: { display: main.length > 1, text: M.label(main[0]) } } };
+    if (main.length > 1) scales.y1 = { position: 'right', grid: { display: false }, title: { display: true, text: '▲ ' + M.label(main[1]) } };
+    charts[cid] = new Chart($(E.cv), {
       type: 'line',
-      data: { labels: ys.map(String), datasets: [mk('평균', '평균', acc), mk('상위 25%', '상위 25%', dim, [5, 4]), mk('상위 75%', '상위 75%', dim, [2, 3])].filter(d => d.data.some(v => v != null)) },
+      data: { labels: ys.map(String), datasets: ds },
       options: {
         responsive: true, maintainAspectRatio: false, animation: { duration: 250 },
-        plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, usePointStyle: true } }, tooltip: { callbacks: { afterTitle: c => { const p = pts[c[0].dataIndex]; return p.r ? `전형: ${p.r.track}` : ''; } } } },
-        scales: { x: { grid: { display: false } }, y: { grid: { color: css('--border') } } },
+        plugins: {
+          legend: { position: 'bottom', labels: { boxWidth: 12, usePointStyle: true } },
+          tooltip: { callbacks: { afterTitle: c => rows[c[0].dataIndex].track ? `전형: ${rows[c[0].dataIndex].track}` : '', label: c => `${c.dataset.label}: ${c.dataset.raws[c.dataIndex] || c.raw}` } }
+        },
+        scales,
         onClick: (e, els) => { if (els.length) { st.year = ys[els[0].index]; render(); } }
       }
     });
+  }
+  function drawTrend() {
+    if (typeof Chart === 'undefined') return;
+    drawMetric('leet');
+    drawMetric('gpa');
+    drawMetric('eng');
   }
 
   // ---------- 학교 비교 ----------

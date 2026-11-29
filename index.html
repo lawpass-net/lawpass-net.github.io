@@ -122,7 +122,12 @@
       <select id="anSchool" class="select"></select>
     </div>
     <div id="an-school" class="view on">
-      <div class="card pad"><h3 id="anTrendTitle">신입생 LEET 추이</h3><div class="cv"><canvas id="anTrend"></canvas></div><p class="hint">대표 전형(신입생 전체 통계가 있으면 그것, 없으면 일반전형) 기준 LEET 점수다. 점을 누르면 그 학년도로 이동한다. 2022학년도는 분석 글이 없어 비어 있다.</p></div>
+      <div class="an-trends">
+        <div class="card pad" id="anTrendLeetCard"><h3 id="anTrendTitle">신입생 LEET 추이</h3><div class="cv"><canvas id="anTrend"></canvas></div><p class="hint" id="anTrendLeetNote"></p></div>
+        <div class="card pad" id="anTrendGpaCard"><h3 id="anTrendGpaTitle">신입생 학점 추이</h3><div class="cv"><canvas id="anTrendGpa"></canvas></div><p class="hint" id="anTrendGpaNote"></p></div>
+        <div class="card pad" id="anTrendEngCard"><h3 id="anTrendEngTitle">신입생 영어 추이</h3><div class="cv"><canvas id="anTrendEng"></canvas></div><p class="hint" id="anTrendEngNote"></p></div>
+      </div>
+      <p class="hint an-trend-hint">대표 전형(신입생 전체 통계가 있으면 그것, 없으면 일반전형) 기준이다. 점을 누르면 그 학년도로 이동한다. 2022학년도는 분석 글이 없다. 구간(예: 970~985)으로 공개된 값은 가운데 값으로 찍고, 하한만(900~, 90+) 또는 P/F로 공개된 값은 뺐다. 자료가 없는 그래프는 보이지 않는다.</p>
       <div id="anBody"></div>
     </div>
     <div id="an-compare" class="view">
