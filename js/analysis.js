@@ -109,10 +109,78 @@
       return `<p>${linkify(l)}</p>`;
     }).join('');
   }
+  // 화면에 띄우지 않는 섹션: 모의지원 추정 컷(2026.11.29 사용자 지시로 전부 제외)
+  const HIDE_KEYS = ['mock'];
+  const COMP_KEYS = ['origin', 'age', 'major'];
+  let compQueue = [];
   function sectionHtml(s) {
     if (s.image && !(s.rows && s.rows.length)) return `<div class="card pad an-sec"><h3>${esc(s.title || '참고 그림')}</h3><img class="an-img" src="${esc(s.image)}" alt="${esc(s.title || '')}" loading="lazy"></div>`;
     const notes = (s.notes || []).filter(n => !/^그래프 비교선/.test(n));
-    return `<div class="card pad an-sec"><h3>${esc(s.title || '')}</h3>${tableHtml(s)}${notes.length ? `<ul class="an-notes">${notes.map(n => `<li>${linkify(n.replace(/^[-*※]\s*/, ''))}</li>`).join('')}</ul>` : ''}</div>`;
+    let chart = '';
+    if (COMP_KEYS.includes(s.key) && s.rows && s.rows.length) { const c = compData(s); if (c) { compQueue.push(c); chart = `<div class="an-comp"><div class="cv"><canvas data-comp="${compQueue.length - 1}"></canvas></div></div>`; } }
+    return `<div class="card pad an-sec"><h3>${esc(s.title || '')}</h3>${tableHtml(s)}${chart}${notes.length ? `<ul class="an-notes">${notes.map(n => `<li>${linkify(n.replace(/^[-*※]\s*/, ''))}</li>`).join('')}</ul>` : ''}</div>`;
+  }
+
+  // ---------- 구성비율 꺾은선(출신대학·연령·계열) ----------
+  // 표 머리글의 병합을 펼쳐 열마다 이름을 붙이고, '구성비율'(2023·2024) 또는 '비율'(2019~2021) 줄을 학교 선으로,
+  // '로스쿨 전체' 줄(2019~2021) 또는 overall[학년도][key](2023·2024)를 비교선으로 쓴다.
+  const cellOf = v => { const m = String(v == null ? '' : v).match(/^((?:\{[cr]\d+\})*)([\s\S]*)$/); return { c: +((m[1].match(/\{c(\d+)\}/) || [])[1] || 1), r: +((m[1].match(/\{r(\d+)\}/) || [])[1] || 1), t: m[2].replace(/\s+/g, ' ').trim() }; };
+  const normL = t => String(t).replace(/\s+/g, '');
+  function spans(row, occupied) {   // 한 줄의 칸을 [시작열, 끝열) 범위로 펼친다(위 줄의 세로 병합 칸은 건너뜀)
+    const out = []; let col = 0;
+    row.forEach(v => { const x = cellOf(v); while (occupied.has(col)) col++; out.push({ a: col, b: col + x.c, t: x.t, r: x.r }); col += x.c; });
+    return out;
+  }
+  function compData(sec) {
+    const headCells = []; const occ = [];
+    (sec.head || []).forEach((row, ri) => {
+      const o = new Set(); occ.forEach(z => { if (z.until > ri) for (let k = z.a; k < z.b; k++) o.add(k); });
+      spans(row, o).forEach(x => { headCells.push({ ...x, depth: ri }); if (x.r > 1) occ.push({ a: x.a, b: x.b, until: ri + x.r }); });
+    });
+    const label = (a, b) => { const hs = headCells.filter(h => h.a === a && h.b === b).sort((p, q) => q.depth - p.depth); return hs.length ? hs[0].t : ''; };
+    const rowBy = re => (sec.rows || []).find(r => re.test(cellOf(r[0]).t));
+    const school = rowBy(/구성비율|^비율$/), all = rowBy(/로스쿨\s*전체/);
+    if (!school) return null;
+    const pct = t => { const m = String(t).match(/^(-?\d+(?:\.\d+)?)\s*%$/); return m ? +m[1] : null; };
+    const cols = [], sv = [], av = [];
+    const aMap = {};
+    if (all) spans(all, new Set()).forEach(x => { aMap[x.a + ':' + x.b] = pct(x.t); });
+    spans(school, new Set()).forEach((x, i) => {
+      if (i === 0) return;   // 줄 이름 칸
+      const l = label(x.a, x.b) || (headCells.filter(h => h.a <= x.a && h.b >= x.b).sort((p, q) => q.depth - p.depth)[0] || {}).t || '';
+      if (!l || /정원|총계|합계|^남$|^여$/.test(l)) return;
+      const v = pct(x.t); if (v == null) return;
+      cols.push(l); sv.push(v); av.push(aMap[x.a + ':' + x.b] ?? null);
+    });
+    if (cols.length < 2) return null;
+    return { sec, cols, sv, av };
+  }
+  const charts2 = [];
+  function drawComp() {
+    charts2.splice(0).forEach(c => c.destroy());
+    if (typeof Chart === 'undefined') { compQueue = []; return; }
+    const acc = css('--accent'), dim = css('--ink-dim');
+    document.querySelectorAll('#anBody canvas[data-comp]').forEach(cv => {
+      const c = compQueue[+cv.dataset.comp]; if (!c) return;
+      let all = c.av;
+      if (!all.some(v => v != null) && D.overall && D.overall[st.year] && D.overall[st.year][c.sec.key]) {
+        const o = D.overall[st.year][c.sec.key], m = {};
+        o.cols.forEach((k, i) => { m[normL(k)] = Math.round(o.ratio[i] * 1000) / 10; });
+        all = c.cols.map(k => m[normL(k)] ?? null);
+      }
+      const sets = [{ label: short(st.school), data: c.sv, borderColor: acc, backgroundColor: acc, tension: .15, pointRadius: 4 }];
+      if (all.some(v => v != null)) sets.push({ label: '로스쿨 전체', data: all, borderColor: dim, backgroundColor: dim, borderDash: [5, 4], tension: .15, pointRadius: 3, spanGaps: true });
+      charts2.push(new Chart(cv, {
+        type: 'line',
+        data: { labels: c.cols.map(l => l.length > 6 ? l.split(' ') : l), datasets: sets },
+        options: {
+          responsive: true, maintainAspectRatio: false, animation: { duration: 250 },
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, usePointStyle: true } }, tooltip: { callbacks: { label: x => `${x.dataset.label} ${x.raw}%` } } },
+          scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: css('--border') }, ticks: { callback: v => v + '%' } } }
+        }
+      }));
+    });
+    compQueue = [];
   }
 
   // ---------- 학교별 ----------
@@ -132,9 +200,10 @@
       </div>`;
       const txt = textHtml(it.text);
       if (txt) h += `<div class="card pad an-text"><h3>박도현 변호사의 분석</h3>${txt}</div>`;
-      h += `<div class="an-secs">${it.sections.map(sectionHtml).join('')}</div>`;
+      h += `<div class="an-secs">${it.sections.filter(x => !HIDE_KEYS.includes(x.key)).map(sectionHtml).join('')}</div>`;
     }
     $('#anBody').innerHTML = h;
+    drawComp();
     drawTrend();
   }
 
@@ -283,7 +352,7 @@
     });
     h += '</tbody></table></div><p class="hint">학점은 학교마다 반영 방식(4.5·4.3 만점, 백분위 등)이 달라 그대로 비교할 수 없다. 학교 이름을 누르면 그 학교 분석으로 이동한다.</p>';
     const sum = D.items.find(x => x.year === y && x.school === SUMMARY);
-    if (sum) h += `<h3 class="an-sumh">${esc(sum.title)} <a href="${esc(sum.url)}" target="_blank" rel="noopener">카페 원문 ›</a></h3><div class="an-secs">${sum.sections.map(sectionHtml).join('')}</div>`;
+    if (sum) h += `<h3 class="an-sumh">${esc(sum.title)} <a href="${esc(sum.url)}" target="_blank" rel="noopener">카페 원문 ›</a></h3><div class="an-secs">${sum.sections.filter(x => !HIDE_KEYS.includes(x.key)).map(sectionHtml).join('')}</div>`;
     $('#anCmpBody').innerHTML = h;
   }
 

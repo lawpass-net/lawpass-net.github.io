@@ -256,3 +256,5 @@ a.bn-link:hover img{filter:brightness(1.04)}
 .card:not(.an-sec):has(> h3):has(table, canvas) > h3{min-height:1.2em}
 .an-tw{display:inline-block;max-width:100%;vertical-align:top}
 .lp-mark{text-align:right;font-size:14px;font-weight:900;color:var(--ink);padding:0 2px 5px;white-space:nowrap}
+.an-comp{margin-top:12px;max-width:760px}
+.an-comp .cv{height:220px}
