@@ -71,7 +71,7 @@ if (process.argv.includes('--json')) { console.log(JSON.stringify(out, null, 1))
 const caps = schools.map(n => out[n].cap);
 console.log(`결보 한도 합계: 정원 ${caps.reduce((a, c) => a + c.q, 0)} / 10% ${caps.reduce((a, c) => a + c.a, 0)} / 7% ${caps.reduce((a, c) => a + c.b, 0)}`);
 
-// 2) 기획서 3절 집계를 '특별 더하기' 기준으로 다시 센다
+// 2) 기획서 3절 집계를 첫 숫자 기준으로 다시 센다
 console.log('\n학년도 | 총계 칸 | 확인값 | 주차 합 80~120% / 주차 없음 / 80% 미만 / 120% 초과');
 CFG.years.slice().reverse().forEach(y => {
   let tot = 0, vf = 0, ok = 0, none = 0, lo = 0, hi = 0;

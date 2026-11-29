@@ -228,7 +228,7 @@
     const pc = n => Math.round(n * 100) + '%';
     $('#pdHowList').innerHTML = [
       `${y0}~${y1}학년도 기록만 쓴다. ${y0 - 1}학년도 이전은 대부분 제보값이라 쓰지 않는다.`,
-      '인원은 첫 숫자에 괄호 안 <b>특별전형</b> 인원을 더해 센다. 지역인재는 첫 숫자에 이미 들어 있어 더하지 않는다. 예: <code>33(특1,지2)</code> → 34명.',
+      '인원은 첫 숫자로 센다. 괄호 안 <b>특별전형</b>·<b>지역인재</b> 인원은 더하지 않는다(학교별 추이·학교 비교와 같은 기준). 예: <code>33(특1,지2)</code> → 33명.',
       '<b>+</b>는 ‘그 이상’, <b>?</b>·‘내외’는 추정이다. 평균에는 넣고 결과 옆에 표시한다. 빈칸과 숫자 없는 칸은 통계에서 뺀다.',
       '평균은 반올림한 정수로 보이고, 기록이 2개 해 미만이면 평균을 내지 않는다.',
       '가·나 통합으로 선발한 해는 가군·나군 표에서 빼고, ‘가+나 합계’에서만 센다. 합계는 그해 가군과 나군을 더한 값이다.',
@@ -294,7 +294,7 @@
       if (r.empty) { t += `<tr class="off"><td class="sch">${r.year}</td><td colspan="3" class="empty-t">기록 없음${mark}</td></tr>`; return; }
       if (r.combined) { t += `<tr class="off"><td class="sch">${r.year}</td><td>${esc(r.raw)}</td><td class="num">${pdNum(r.count)}</td><td><span class="tag c">가·나 통합</span> 통계 제외</td></tr>`; return; }
       const raw = r.verified ? `<span class="vf">${esc(r.raw)}</span>` : esc(r.raw);
-      const how = r.count == null ? '<small>인원 미상</small>' : r.special ? `<small>${r.n} + 특별 ${r.special}</small>` : r.plus ? '<small>이상</small>' : '';
+      const how = r.count == null ? '<small>인원 미상</small>' : r.plus ? '<small>이상</small>' : '';
       t += `<tr><td class="sch">${r.year}</td><td class="${r.guess ? 'guess' : ''}"${r.tip ? ` title="${esc(r.tip)}"` : ''}>${raw}${r.combinedYear ? ' <span class="tag c">통합</span>' : ''}</td>`
         + `<td class="num tot">${pdNum(r.count, r.plus)}${r.guess ? '?' : ''}${how}</td>`
         + `<td>${r.verified ? '<span class="tag v">확인값</span>' : '<span class="tag r">제보값</span>'}${mark}</td></tr>`;

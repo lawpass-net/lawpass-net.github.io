@@ -9,8 +9,8 @@
   const BLABEL = ['1주', '2주', '3주', '4주', '5주', '6주', '7주', '8주', '이후'];
   const bucketOf = w => w.after || w.week > 8 ? 'after' : 'w' + w.week;
 
-  // 통계용 인원 = 첫 숫자 n + 괄호 안 특별 s. 지역인재는 첫 숫자에 들어 있어 더하지 않는다.
-  const count = v => (v && v.n != null) ? v.n + (v.special || 0) : null;
+  // 통계용 인원 = 첫 숫자 n. 괄호 안 특별전형·지역인재 인원은 더하지 않는다(2026-11-29 사용자 결정, 학교별 추이·학교 비교와 같은 기준).
+  const count = v => (v && v.n != null) ? v.n : null;
   const isGuess = v => !!(v && (v.guess || /내외/.test(v.raw || '')));
 
   // 표에 띄울 풀이(툴팁)
@@ -18,7 +18,6 @@
     if (!v || v.n == null) return '';
     const parts = [];
     if (v.lawSplit) parts.push(`법학 ${v.lawSplit.law}·비법학 ${v.lawSplit.non}`);
-    if (v.special) parts.push(`일반 ${v.n}${v.local ? `(지역인재 ${v.local} 포함)` : ''} + 특별 ${v.special} = ${count(v)}`);
     return parts.join(' / ');
   }
 
