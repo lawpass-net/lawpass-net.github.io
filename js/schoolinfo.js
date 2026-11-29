@@ -86,7 +86,7 @@
     if (!$('#si-style')) { const s = document.createElement('style'); s.id = 'si-style'; s.textContent = STYLE; document.head.appendChild(s); }
     root.innerHTML = `
       <div class="si-bar"><div class="seg" id="siSec">
-        <button data-s="bar">변호사시험 합격률</button><button data-s="tuition">정원·등록금·장학금</button>
+        <button data-s="bar">변호사시험 합격률</button><button data-s="fee">정원·등록금</button><button data-s="sch">장학금</button>
       </div></div>
       <div id="siBarSec">
         <p class="si-lead">법무부가 해마다 공개하는 법학전문대학원별 변호사시험 응시자·합격자 수다. 합격률은 합격자를 응시자로 나눈 값이고, 법무부 원자료로 사이트가 계산했다.</p>
@@ -100,7 +100,7 @@
         <p class="si-src" id="siSrc"></p>
       </div>
       <div id="siTuitionSec"></div>`;
-    $('#siSec', root).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.sec = b.dataset.s; render(); track('schoolinfo_select', { view: st.sec }); });
+    $('#siSec', root).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.s; if (k === 'bar') st.sec = 'bar'; else { st.sec = 'tuition'; st.tv = k; } render(); track('schoolinfo_select', { view: k === 'bar' ? 'bar' : 'tuition_' + k }); });
     $('#siRound', root).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.round = +b.dataset.r; st.view = 'round'; render(); track('schoolinfo_select', { view: 'bar_round', year: exam(st.round).year }); });
     $('#siView', root).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.view = b.dataset.v; render(); track('schoolinfo_select', { view: 'bar_' + st.view, school: st.view === 'school' ? st.school : undefined }); });
     $('#siSchool', root).addEventListener('change', e => { st.school = e.target.value; render(); track('schoolinfo_select', { view: 'bar_school', school: st.school }); });
@@ -110,8 +110,6 @@
       if (tt) { const S = st.tsort[st.tv], k = tt.dataset.k; if (S[0] === k) S[1] = -S[1]; else { S[0] = k; S[1] = k === 'school' || k === 'type' ? 1 : -1; } renderTuition(); return; }
       const ty = e.target.closest('#siTYear button');
       if (ty) { if (st.tv === 'fee') st.fy = +ty.dataset.y; else st.sy = +ty.dataset.y; render(); track('schoolinfo_select', { view: 'tuition_' + st.tv, year: +ty.dataset.y }); return; }
-      const tv = e.target.closest('#siTView button');
-      if (tv) { st.tv = tv.dataset.v; render(); track('schoolinfo_select', { view: 'tuition_' + st.tv }); return; }
       if (th) { const k = th.dataset.k; if (st.sort === k) st.dir = -st.dir; else { st.sort = k; st.dir = k === 'school' ? 1 : -1; } renderRound(); return; }
       const a = e.target.closest('a[data-s]');
       if (a) { e.preventDefault(); st.school = a.dataset.s; st.view = 'school'; render(); track('schoolinfo_select', { view: 'bar_school', school: st.school, from: 'table' }); window.scrollTo({ top: root.offsetTop - 80, behavior: 'smooth' }); }
@@ -119,7 +117,7 @@
   }
 
   function render() {
-    root.querySelectorAll('#siSec button').forEach(b => b.classList.toggle('on', b.dataset.s === st.sec));
+    root.querySelectorAll('#siSec button').forEach(b => b.classList.toggle('on', b.dataset.s === (st.sec === 'bar' ? 'bar' : st.tv)));   // 정원·등록금/장학금은 맨 위 탭에서 바로 고른다
     $('#siBarSec', root).hidden = st.sec !== 'bar';
     $('#siTuitionSec', root).hidden = st.sec !== 'tuition';
     toHash();
@@ -293,9 +291,8 @@
     const years = st.tv === 'fee' ? T.fees.map(x => [x.year, `${x.year}학년도`]) : T.scholarships.map(x => [x.year, `${x.year}년 실적`]);
     const sel = st.tv === 'fee' ? st.fy : st.sy;
     box.innerHTML = `
-      <p class="si-lead">대학알리미에 공시된 법학전문대학원 등록금과 장학금이다. 법학전문석사 과정 값만 원자료 그대로 싣고, 연간 금액·비율은 사이트가 계산했다.</p>
+      <p class="si-lead">대학알리미에 공시된 법학전문대학원 ${st.tv === 'fee' ? '입학정원과 등록금' : '장학금'}이다. 법학전문석사 과정 값만 원자료 그대로 싣고, 연간 금액·비율은 사이트가 계산했다.</p>
       <div class="si-bar">
-        <div class="seg" id="siTView"><button data-v="fee" class="${st.tv === 'fee' ? 'on' : ''}">정원·등록금</button><button data-v="sch" class="${st.tv === 'sch' ? 'on' : ''}">장학금</button></div>
         <div class="seg yseg" id="siTYear">${years.map(([y, l]) => `<button data-y="${y}" class="${y === sel ? 'on' : ''}">${l}</button>`).join('')}</div>
       </div>
       <div id="siTBody"></div>
