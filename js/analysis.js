@@ -347,20 +347,11 @@
   }
 
   // ---------- 학교 비교 ----------
-  function renderCompare() {
-    const y = st.year;
-    const rows = D.items.filter(x => x.year === y && x.school !== SUMMARY);
-    const sum = D.items.find(x => x.year === y && x.school === SUMMARY);
-    // 맨 위: 25개 로스쿨 요약(정량 분포표 등)
-    // 요약: 표(summary)와 참고 표만. 예전 카페 산점도 그림(image)은 위 산점도와 겹치고 '메가로스쿨' 표기가 있어 뺀다
-    $('#anCmpTop').innerHTML = sum ? `<div class="an-secs">${sum.sections.filter(x => !HIDE_KEYS.includes(x.key) && !(x.image && !(x.rows && x.rows.length))).map(sectionHtml).join('')}</div>${sum.url ? `<p class="hint"><a href="${esc(cafe(sum.url))}" target="_blank" rel="noopener">카페 원문 보기 ›</a></p>` : ''}` : '';
-    if (y === 2022 || !rows.length) {
-      $('#anCmpWrap').hidden = true; if (charts.cmp) { charts.cmp.destroy(); charts.cmp = null; }
-      $('#anCmpBody').innerHTML = `<p class="an-empty">${y}학년도는 카페 분석 글이 없다. 학교별 분석 화면에서 법률저널 기사 링크를 볼 수 있다.</p>`;
-      return;
-    }
+  // 학교 비교 산점도의 점(학년도별)
+  function cmpPoints(y) {
     // LEET-학점 산점도: 대표 전형의 LEET 평균 × 학점 평균. 학점은 100점 환산·백분위로 공개한 학교만(평점 4.5·4.3 만점은 축이 달라 뺀다)
     const pts = [], out = [];
+    const rows = D.items.filter(x => x.year === y && x.school !== SUMMARY), sum = D.items.find(x => x.year === y && x.school === SUMMARY);
     // 2025·2026처럼 요약표에 25개교 학점 평균(백분위)이 있으면 그 값을 쓴다
     const st0 = sum && sum.sections.find(x => (x.head || [])[0] && x.head[0].some(h => /학점\s*평균/.test(h)));
     if (st0) {
@@ -378,9 +369,44 @@
       if (!G || G.v <= 5) { out.push(short(it.school)); return; }
       pts.push({ x: L, y: G.v, s: it.school, t: r.track, g: (D.lawGroups || {})[it.school] || 'regional' });
     });
+    return { pts, out };
+  }
+  // 모든 학년도에 같은 축 범위를 쓴다(LEET 5점, 학점 1점 단위로 넓힘)
+  let _bounds = null;
+  function cmpBounds() {
+    if (_bounds) return _bounds;
+    const all = years().filter(y => y !== 2022).flatMap(y => cmpPoints(y).pts);
+    const xs = all.map(p => p.x), ys = all.map(p => p.y);
+    return (_bounds = { x0: Math.floor(Math.min(...xs) / 5) * 5, x1: Math.ceil(Math.max(...xs) / 5) * 5, y0: Math.floor(Math.min(...ys)), y1: Math.min(100, Math.ceil(Math.max(...ys))) });
+  }
+
+  function renderCompare() {
+    const y = st.year;
+    const rows = D.items.filter(x => x.year === y && x.school !== SUMMARY);
+    const sum = D.items.find(x => x.year === y && x.school === SUMMARY);
+    // 맨 위: 25개 로스쿨 요약(정량 분포표 등)
+    // 요약: 표(summary)와 참고 표만. 예전 카페 산점도 그림(image)은 위 산점도와 겹치고 '메가로스쿨' 표기가 있어 뺀다
+    const sumNotes = sum ? sum.sections.filter(x => x.key === 'summary').flatMap(x => x.notes || []) : [];
+    $('#anCmpTop').innerHTML = sum ? `<div class="an-secs">${sum.sections.filter(x => !HIDE_KEYS.includes(x.key) && !(x.image && !(x.rows && x.rows.length))).map(x => x.key === 'summary' ? sectionHtml(Object.assign({}, x, { notes: [] })) : sectionHtml(x)).join('')}</div>${sum.url ? `<p class="hint"><a href="${esc(cafe(sum.url))}" target="_blank" rel="noopener">카페 원문 보기 ›</a></p>` : ''}` : '';
+    if (y === 2022 || !rows.length) {
+      $('#anCmpWrap').hidden = true; if (charts.cmp) { charts.cmp.destroy(); charts.cmp = null; }
+      $('#anCmpBody').innerHTML = `<p class="an-empty">${y}학년도는 카페 분석 글이 없다. 학교별 분석 화면에서 법률저널 기사 링크를 볼 수 있다.</p>`;
+      return;
+    }
+    const { pts, out } = cmpPoints(y);
+    const B = cmpBounds();
     $('#anCmpWrap').hidden = !pts.length;
     $('#anCmpTitle').textContent = `${y}학년도 학교별 신입생 평균 LEET-학점(대표 전형)`;
-    $('#anCmpHint').textContent = '가로는 LEET 평균, 세로는 학점 평균(100점 환산·백분위)이다. 점을 누르면 그 학교 분석으로 이동한다.' + (out.length ? ` 학점을 평점(4.5·4.3 만점)이나 범위로 공개한 학교(${out.join('·')})는 축이 달라 뺐다.` : '');
+    // 전체 평균(요약표 '전체 평균' 줄)은 점선으로 긋는다
+    const st1 = sum && sum.sections.find(x => x.key === 'summary' && (x.head || [])[0]);
+    let avg = null;
+    if (st1) { const hd = st1.head[0].map(h => cellOf(h).t), iL = hd.findIndex(h => /LEET/.test(h)), iG = hd.findIndex(h => /학점/.test(h));
+      const ar = (st1.rows || []).find(r => /전체\s*평균/.test(cellOf(r[0]).t));
+      if (ar) { const cs = ar.map(v => cellOf(v)); const pos = []; cs.forEach(c => { for (let k = 0; k < c.c; k++) pos.push(c.t); });
+        const L = num(pos[iL]), G = num(pos[iG]); if (L != null && G != null) avg = { L, G }; } }
+    const hint = ['가로는 LEET 평균, 세로는 학점 평균(100점 환산·백분위)이다. 점을 누르면 그 학교 분석으로 이동한다.'];
+    if (out.length) hint.push(`학점을 평점(4.5·4.3 만점)이나 범위로 공개한 학교(${out.join('·')})는 축이 달라 뺐다.`);
+    $('#anCmpHint').innerHTML = `<ul class="an-notes">${hint.concat(sumNotes.map(n => n.replace(/^[-*※]\s*/, ''))).map(n => `<li>${linkify(n)}</li>`).join('')}</ul>`;
     $('#anCmp').parentElement.style.height = '';
     if (charts.cmp) charts.cmp.destroy();
     const GL = D.groupLabels || {}, gc = { big: css('--accent'), mini: css('--ga'), regional: css('--intA') };
@@ -394,12 +420,18 @@
           tooltip: { callbacks: { label: c => `${short(c.raw.s)} · LEET ${c.raw.x} · 학점 ${c.raw.y} (${c.raw.t})` } }
         },
         scales: {
-          x: { title: { display: true, text: 'LEET 평균' }, grid: { color: css('--border') } },
-          y: { title: { display: true, text: '학점 평균(100점 환산·백분위)' }, grid: { color: css('--border') } }
+          x: { min: B.x0, max: B.x1, ticks: { stepSize: 5 }, title: { display: true, text: 'LEET 평균' }, grid: { color: css('--border') } },
+          y: { min: B.y0, max: B.y1, ticks: { stepSize: 1 }, title: { display: true, text: '학점 평균(100점 환산·백분위)' }, grid: { color: css('--border') } }
         },
         onClick: (e, els) => { if (els.length) { const el = els[0]; goSchool(charts.cmp.data.datasets[el.datasetIndex].data[el.index].s); } }
       },
-      plugins: [{ id: 'anLabels', afterDatasetsDraw(ch) {
+      plugins: [{ id: 'anAvg', beforeDatasetsDraw(ch) {
+        if (!avg) return; const { ctx, chartArea: a, scales: { x, y } } = ch; ctx.save(); ctx.strokeStyle = css('--ink-dim'); ctx.setLineDash([6, 5]); ctx.lineWidth = 1.2;
+        const px = x.getPixelForValue(avg.L), py = y.getPixelForValue(avg.G);
+        ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.moveTo(a.left, py); ctx.lineTo(a.right, py); ctx.stroke();
+        ctx.setLineDash([]); ctx.fillStyle = css('--ink-dim'); ctx.font = '700 11.5px Pretendard, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+        ctx.fillText(`전체 평균 LEET ${avg.L}`, px + 4, a.bottom - 4); ctx.textAlign = 'right'; ctx.fillText(`학점 ${avg.G}`, a.right - 4, py - 3); ctx.restore();
+      } }, { id: 'anLabels', afterDatasetsDraw(ch) {
         const ctx = ch.ctx; ctx.save(); ctx.font = '700 12px Pretendard, sans-serif'; ctx.fillStyle = css('--ink'); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
         ch.data.datasets.forEach((d, di) => ch.getDatasetMeta(di).data.forEach((pt, i) => ctx.fillText(({ '이화여대': '이화', '한국외대': '외대' })[short(d.data[i].s)] || short(d.data[i].s).replace(/대$/, ''), pt.x + 8, pt.y)));
         ctx.restore();
