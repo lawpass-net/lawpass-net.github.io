@@ -388,7 +388,7 @@
     // 맨 위: 25개 로스쿨 요약(정량 분포표 등)
     // 요약: 표(summary)와 참고 표만. 예전 카페 산점도 그림(image)은 위 산점도와 겹치고 '메가로스쿨' 표기가 있어 뺀다
     const sumNotes = sum ? sum.sections.filter(x => x.key === 'summary').flatMap(x => x.notes || []) : [];
-    $('#anCmpTop').innerHTML = sum ? `<div class="an-secs">${sum.sections.filter(x => !HIDE_KEYS.includes(x.key) && !(x.image && !(x.rows && x.rows.length))).map(x => x.key === 'summary' ? sectionHtml(Object.assign({}, x, { notes: [] })) : sectionHtml(x)).join('')}</div>${sum.url ? `<p class="hint"><a href="${esc(cafe(sum.url))}" target="_blank" rel="noopener">카페 원문 보기 ›</a></p>` : ''}` : '';
+    $('#anCmpTop').innerHTML = '';   // 오른쪽 요약표는 두지 않는다(2026.11.29). 요약표 값은 산점도 점·전체 평균 점선·각주에만 쓴다
     if (y === 2022 || !rows.length) {
       $('#anCmpWrap').hidden = true;   // 그래프는 지우지 않고 감춰, 다른 학년도로 돌아오면 점이 이어서 움직이게 한다
       $('#anCmpBody').innerHTML = `<p class="an-empty">${y}학년도는 카페 분석 글이 없다. 학교별 분석 화면에서 법률저널 기사 링크를 볼 수 있다.</p>`;
