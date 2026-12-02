@@ -47,13 +47,13 @@ window.SITE_CONFIG = {
   bannerVersion: '20261129c',
   banners: [
     { key: 'interview',  alt: '면접 문제 제보 — 가·나군 면접 응시생 리워드 증정', url: 'https://forms.cloud.microsoft/r/9hYfptwVrL' },
-    { key: 'result',     alt: '로스쿨 입시 결과 제보 EVENT', url: 'https://cafe.daum.net/lsinfo/nafW/79?svc=cafeapi' },
-    { key: 'leet',       alt: '박도현 변호사의 LEET 추리논증·논술 과외', url: 'https://cafe.daum.net/lsinfo/nafW/80?svc=cafeapi' },
+    { key: 'result',     alt: '로스쿨 입시 결과 제보 EVENT', url: 'https://cafe.daum.net/lsinfo/nafW/94?svc=cafeapi' },
+    { key: 'leet',       alt: '박도현 변호사의 LEET 추리논증·논술 과외', url: 'https://cafe.daum.net/lsinfo/nafW/90?svc=cafeapi' },
     { key: 'civil',      alt: '박도현 변호사의 민법 사례형 클리닉(온라인)', url: 'https://cafe.daum.net/lsinfo/nafW/81?svc=cafeapi' },
-    { key: 'mentoring',  alt: '로스쿨 생활 멘토링 특강', url: '' },
-    { key: 'supporters', alt: '재학생 서포터스 모집', url: '' },
-    { key: 'barn',       alt: '외양간 고치기 프로젝트', url: '' },  // 2026학년도 글은 nafW/75. 2027학년도 글 확인 후 넣는다
-    { key: 'casewriting', alt: '민·형·공 사례형 답안작성법 특강(2027 예비 로1 대상)', url: '' }
+    { key: 'mentoring',  alt: '로스쿨 생활 멘토링 특강', url: 'https://cafe.daum.net/lsinfo/nafW/91?svc=cafeapi' },
+    { key: 'supporters', alt: '재학생 서포터스 모집', url: 'https://cafe.daum.net/lsinfo/nafW/92?svc=cafeapi' },
+    { key: 'barn',       alt: '외양간 고치기 프로젝트', url: 'https://cafe.daum.net/lsinfo/nafW/95?svc=cafeapi' },
+    { key: 'casewriting', alt: '민·형·공 사례형 답안작성법 특강(2027 예비 로1 대상)', url: 'https://cafe.daum.net/lsinfo/nafW/93?svc=cafeapi' }
   ],
 
   // 추합현황 '2027학년도 예측' 보기(js/predict.js). 계산한 예상 인원은 내지 않고 과거 기록만 정리한다.
@@ -94,7 +94,7 @@ window.SITE_CONFIG = {
   links: [
     { title: '추합 현황 시트', desc: '수험생 제보로 갱신되는 원본 시트. 직접 수정·추가할 수 있다.', url: 'https://docs.google.com/spreadsheets/d/11J1_WlzSdtp3BQuFiI9oVglM4RNSxuKrApN3nDaWVXs', tag: '원본' },
     { title: '추합 제보 게시글', desc: '틀린 내용이나 새 소식은 이 게시글 댓글로 알려 달라.', url: 'https://cafe.daum.net/lsinfo/nafW/82?svc=cafeapi', tag: '제보' },
-    { title: '입시결과 제보 게시글', desc: 'LEET·학점·영어 등 입시결과(합불) 제보 게시글.', url: 'https://cafe.daum.net/lsinfo/nafW/79?svc=cafeapi', tag: '제보' },
+    { title: '입시결과 제보 게시글', desc: 'LEET·학점·영어 등 입시결과(합불) 제보 게시글.', url: 'https://cafe.daum.net/lsinfo/nafW/94?svc=cafeapi', tag: '제보' },
     { title: '다음 카페 로스쿨 입시정보', desc: '입시 정보·후기·질문 게시판.', url: 'https://cafe.daum.net/lsinfo', tag: '카페' },
     { title: '"박도현 변호사와 함께 로스쿨로 Go!" 오픈카톡방', desc: '로스쿨 입시생·예비합격자를 위한 오픈카톡방.', url: 'https://open.kakao.com/o/g0JMskL', tag: '오픈카톡' },
     { title: '"박도현 변호사와 함께 변시 합격으로 Go!" 오픈카톡방', desc: '로스쿨 재학생·변호사시험 수험생을 위한 오픈카톡방.', url: 'https://open.kakao.com/o/g50tYJdi', tag: '오픈카톡' }
