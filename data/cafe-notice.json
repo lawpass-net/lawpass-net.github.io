@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-02T18:08:21.917Z",
+ "updated": "2026-12-02T20:16:30.511Z",
  "boards": [
   {
    "fldid": "nafW",
@@ -11,7 +11,7 @@
      "id": 88,
      "title": "[면접 문제 제보] 제보해주신 분들께 면접 기출 정리 자료 보내드립니다.",
      "created": "26.10.02",
-     "views": 213,
+     "views": 216,
      "comments": 0,
      "date": "2026-10-02",
      "url": "https://cafe.daum.net/lsinfo/nafW/88?svc=cafeapi"
@@ -35,6 +35,66 @@
      "comments": 0,
      "date": "2025-12-03",
      "url": "https://cafe.daum.net/lsinfo/nafW/80?svc=cafeapi"
+    },
+    {
+     "pinned": false,
+     "id": 95,
+     "title": "[외양간 고치기 프로젝트] 2027학년도 로스쿨 입시 재도전자 무료 상담",
+     "created": "04:46",
+     "views": 4,
+     "comments": 0,
+     "date": "2026-12-03",
+     "url": "https://cafe.daum.net/lsinfo/nafW/95?svc=cafeapi"
+    },
+    {
+     "pinned": false,
+     "id": 94,
+     "title": "2027학년도 로스쿨 입시 결과 제보 Event (합격자 / 재도전자 모두 가능)",
+     "created": "04:43",
+     "views": 5,
+     "comments": 0,
+     "date": "2026-12-03",
+     "url": "https://cafe.daum.net/lsinfo/nafW/94?svc=cafeapi"
+    },
+    {
+     "pinned": false,
+     "id": 93,
+     "title": "[예비 로스쿨 1학년 대상] 박도현 변호사의 민·형·공 사례형 답안작성법 특강 (총 4회)",
+     "created": "04:32",
+     "views": 2,
+     "comments": 0,
+     "date": "2026-12-03",
+     "url": "https://cafe.daum.net/lsinfo/nafW/93?svc=cafeapi"
+    },
+    {
+     "pinned": false,
+     "id": 92,
+     "title": "[로스쿨 재학생 서포터스] 19기 합격자 대상 모집",
+     "created": "04:31",
+     "views": 2,
+     "comments": 0,
+     "date": "2026-12-03",
+     "url": "https://cafe.daum.net/lsinfo/nafW/92?svc=cafeapi"
+    },
+    {
+     "pinned": false,
+     "id": 91,
+     "title": "[19기 합격자 대상 특강] 2027 로스쿨 생활 멘토링 특강 (12/19 토)",
+     "created": "04:30",
+     "views": 0,
+     "comments": 0,
+     "date": "2026-12-03",
+     "url": "https://cafe.daum.net/lsinfo/nafW/91?svc=cafeapi"
+    },
+    {
+     "pinned": false,
+     "id": 90,
+     "title": "추리논증 98.9% 박도현 변호사의 [LEET 추리논증·논술 그룹과외] 수강생 모집",
+     "created": "04:28",
+     "views": 2,
+     "comments": 0,
+     "date": "2026-12-03",
+     "url": "https://cafe.daum.net/lsinfo/nafW/90?svc=cafeapi"
     },
     {
      "pinned": false,
@@ -91,7 +151,7 @@
      "id": 82,
      "title": "2026학년도 법학전문대학원 추가합격자 현황",
      "created": "26.01.07",
-     "views": 25776,
+     "views": 25780,
      "comments": 0,
      "date": "2026-01-07",
      "url": "https://cafe.daum.net/lsinfo/nafW/82?svc=cafeapi"
@@ -101,7 +161,7 @@
      "id": 81,
      "title": "[로스쿨 1학년 대상] 변호사시험 고득점자의 민법 사례형 클리닉",
      "created": "25.12.10",
-     "views": 1019,
+     "views": 1020,
      "comments": 0,
      "date": "2025-12-10",
      "url": "https://cafe.daum.net/lsinfo/nafW/81?svc=cafeapi"
@@ -145,66 +205,6 @@
      "comments": 0,
      "date": "2025-12-01",
      "url": "https://cafe.daum.net/lsinfo/nafW/76?svc=cafeapi"
-    },
-    {
-     "pinned": false,
-     "id": 75,
-     "title": "[외양간 고치기 프로젝트] 2026학년도 로스쿨 입시 불합격자&재시예정자 대상 상담 진행",
-     "created": "25.11.10",
-     "views": 961,
-     "comments": 0,
-     "date": "2025-11-10",
-     "url": "https://cafe.daum.net/lsinfo/nafW/75?svc=cafeapi"
-    },
-    {
-     "pinned": false,
-     "id": 74,
-     "title": "면접 문제 복원 제보 부탁드립니다. 답변 내용 코멘트해드립니다.",
-     "created": "25.11.07",
-     "views": 1927,
-     "comments": 0,
-     "date": "2025-11-07",
-     "url": "https://cafe.daum.net/lsinfo/nafW/74?svc=cafeapi"
-    },
-    {
-     "pinned": false,
-     "id": 73,
-     "title": "[박도현 로스쿨 면접] 교재 구매 이벤트 (1:1 상담 제공)",
-     "created": "25.08.28",
-     "views": 378,
-     "comments": 0,
-     "date": "2025-08-28",
-     "url": "https://cafe.daum.net/lsinfo/nafW/73?svc=cafeapi"
-    },
-    {
-     "pinned": false,
-     "id": 72,
-     "title": "[무료특강] 2026학년도 대비 Post-LEET 가이드 특강 (8월)",
-     "created": "25.08.18",
-     "views": 430,
-     "comments": 0,
-     "date": "2025-08-18",
-     "url": "https://cafe.daum.net/lsinfo/nafW/72?svc=cafeapi"
-    },
-    {
-     "pinned": false,
-     "id": 71,
-     "title": "[자기소개서 특강 5] 학업계획 작성을 위한 법학 공부방법론 특강",
-     "created": "25.08.03",
-     "views": 386,
-     "comments": 0,
-     "date": "2025-08-03",
-     "url": "https://cafe.daum.net/lsinfo/nafW/71?svc=cafeapi"
-    },
-    {
-     "pinned": false,
-     "id": 70,
-     "title": "[유료특강] 지원자 그룹별 전략 특강 (직장인/고령, 특수전공, 해외대, 저학벌)",
-     "created": "25.07.29",
-     "views": 446,
-     "comments": 0,
-     "date": "2025-07-29",
-     "url": "https://cafe.daum.net/lsinfo/nafW/70?svc=cafeapi"
     }
    ]
   }
