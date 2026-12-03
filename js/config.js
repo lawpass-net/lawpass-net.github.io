@@ -52,7 +52,7 @@ window.SITE_CONFIG = {
     { key: 'civil',      alt: '박도현 변호사의 민법 사례형 클리닉(온라인)', url: 'https://cafe.daum.net/lsinfo/nafW/81?svc=cafeapi' },
     { key: 'mentoring',  alt: '로스쿨 생활 멘토링 특강', url: 'https://forms.cloud.microsoft/r/xD8AWVAPu1' },
     { key: 'supporters', alt: '재학생 서포터스 모집', url: 'https://cafe.daum.net/lsinfo/nafW/92?svc=cafeapi' },
-    { key: 'barn',       alt: '외양간 고치기 프로젝트', url: 'https://cafe.daum.net/lsinfo/nafW/95?svc=cafeapi' },
+    { key: 'barn',       alt: '외양간 고치기 프로젝트', url: 'https://forms.cloud.microsoft/r/Mvu61Wy4Ns' },
     { key: 'casewriting', alt: '민·형·공 사례형 답안작성법 특강(2027 예비 로1 대상)', url: 'https://cafe.daum.net/lsinfo/nafW/93?svc=cafeapi' }
   ],
 
