@@ -47,7 +47,7 @@ window.SITE_CONFIG = {
   bannerVersion: '20261129c',
   banners: [
     { key: 'interview',  alt: '면접 문제 제보 — 가·나군 면접 응시생 리워드 증정', url: 'https://forms.cloud.microsoft/r/9hYfptwVrL' },
-    { key: 'result',     alt: '로스쿨 입시 결과 제보 EVENT', url: 'https://cafe.daum.net/lsinfo/nafW/94?svc=cafeapi' },
+    { key: 'result',     alt: '로스쿨 입시 결과 제보 EVENT', url: 'https://forms.cloud.microsoft/r/Mvu61Wy4Ns' },
     { key: 'leet',       alt: '박도현 변호사의 LEET 추리논증·논술 과외', url: 'https://cafe.daum.net/lsinfo/nafW/90?svc=cafeapi' },
     { key: 'civil',      alt: '박도현 변호사의 민법 사례형 클리닉(온라인)', url: 'https://cafe.daum.net/lsinfo/nafW/81?svc=cafeapi' },
     { key: 'mentoring',  alt: '로스쿨 생활 멘토링 특강', url: 'https://cafe.daum.net/lsinfo/nafW/91?svc=cafeapi' },
