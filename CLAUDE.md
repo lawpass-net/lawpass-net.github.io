@@ -100,18 +100,22 @@ scripts/fetch-cafe.mjs  카페 공지 수집(Actions가 실행)
 scripts/sync-from-sheet.mjs  시트 → 저장본 CSV·verified.json 재생성
 scripts/check-predict.js  예측 계산 점검(node scripts/check-predict.js [--json])
 scripts/build-compet.py  협의회 원서접수 마감현황 엑셀 → data/compet.json(원본 폴더 1_Post_LEET\{연도}\경쟁률, MIN_YEAR=2023)
-scripts/build-static.mjs  검색 노출용 정적 페이지 104개(추합/·입결/·경쟁률/·학교정보/ 폴더, 생성 전용이라 직접 고치지 말 것) + data/static-pages.json(주소 목록)
-scripts/build-feed.mjs  rss.xml(카페 공지) + sitemap.xml(첫 화면 + 정적 페이지, lastmod = 사이트 파일 마지막 커밋 날짜)
+scripts/build-static.mjs  검색 노출용 정적 페이지 104개(chuhap/·result/·rate/·info/·{학교 코드}/ 폴더, 생성 전용이라 직접 고치지 말 것) + 학교 안내 25개 + 404.html + data/static-pages.json(주소 목록)
+scripts/build-feed.mjs  rss.xml + sitemap.xml(둘 다 첫 화면 + 정적 페이지 104개 = 105건, lawpass.net 주소만. lastmod = 사이트 파일 마지막 커밋 날짜)
 .github/workflows/cafe-notice.yml  1시간마다(매시 17분 UTC) 카페 공지 갱신 → build-feed.mjs, 수동 실행 가능
 .github/workflows/static-pages.yml  data·index.html·config·생성 스크립트 변경 푸시 때와 매일 04:37(KST) build-static.mjs → build-feed.mjs, 봇이 커밋
-추합/ 입결/ 경쟁률/ 학교정보/  정적 페이지(자동 생성) · rss.xml · sitemap.xml(자동 생성)
+chuhap/ result/ rate/ info/ {학교 코드}/  정적 페이지·학교 안내(자동 생성) · 404.html · rss.xml · sitemap.xml(자동 생성)
 CNAME                   lawpass.net
 robots.txt · naver63769d3457c7065919149d3a4f55ba64.html — 네이버 서치어드바이저 소유 확인용, 지우지 말 것
 ```
 
 - **검색 노출(2026.12.06, SEO 1·2단계)**:
   - 첫 화면 head에 canonical, og(url·type·site_name·locale·image), twitter 카드, JSON-LD(WebSite), RSS alternate를 둔다. 페이지 h1은 머리글 로고(`.brand-h`, display:contents) 하나이고, 탭 제목은 h2다(겉모습은 h1과 같다). 모든 탭 아래에 사이트 소개 상자(`.about`, 탭 내용·25개교 정식 이름)와 noscript 안내를 둔다.
-  - **정적 페이지**는 `/추합/{약칭}/`·`/입결/`·`/경쟁률/`·`/학교정보/` × 25개교 + 모음 4개, 모두 104개다. 주소는 한글로 정했다(사용자 결정). 학교별 종합 페이지와 학년도별 페이지는 만들지 않는다(보류). 약칭 표와 만든 탭 목록은 `config.staticPages`(short·tabs) 한 곳에 둔다.
+  - **정적 페이지 주소는 영문이다(2026.12.06 사용자 결정 "한글주소 빼고 영문주소로 일원화", 커밋 e631fe2).** 모음 `/chuhap/`·`/result/`·`/rate/`·`/info/`(추합·입결·경쟁률·학교정보), 학교별 `/{코드}/chuhap|result|rate|info/` × 25개교, 모두 104개다. 이 주소가 canonical·sitemap·rss·내부 링크·주소창 경로다. 제목·설명·본문은 한글이다.
+  - 학교 코드(사용자 확정, 대학 홈페이지 도메인 앞부분): 강원 kangwon, 건국 konkuk, 경북 knu, 경희 khu, 고려 korea, 동아 donga, 부산 pusan, 서강 sogang, 서울 snu, 시립 uos, 성균관 skku, 아주 ajou, 연세 yonsei, 영남 yu, 원광 wku, 이화 ewha, 인하 inha, 전남 jnu, 전북 jbnu, 제주 jejunu, 중앙 cau, 충남 cnu, 충북 chungbuk, 외대 hufs, 한양 hanyang. **대표 주소라 바꾸지 않는다.**
+  - `/{코드}/`는 학교 안내 페이지(noindex, 탭 4개 링크, sitemap·rss 제외)다. 옛 한글 주소(`/추합/경희대/` 등)는 지웠고, 들어오면 404.html(첫 화면·모음 링크)이 뜬다. `?from=short` 같은 유입 표시는 쓰지 않는다.
+  - 설정은 `config.staticPages` 한 곳이다: tabs(만든 탭), short(정식 이름 → 약칭, 화면 글자용), english(true = 영문 주소, false면 예전 한글 주소로 만든다), dir(탭 → 영문 폴더), codes(학교 → 코드), shareButton(요약 카드 '공유 링크 복사' 버튼, 꺼 둠·사용자 결정 대기). 주소는 build-static.mjs의 `pth(탭, 학교)`와 app.js의 `staticPath(해시)` 두 곳에서 만든다. 고치면 함께 고친다.
+  - 학교별 종합 페이지와 학년도별 페이지는 만들지 않는다(보류).
   - 틀은 index.html 그대로 쓰고, 페이지마다 title·description·canonical·og·BreadcrumbList와 맨 위 요약 카드(`#staticSum`, 숨기지 않음)만 바꾼다. 카드에는 연도별 표, 두 문장 요약(=description), 다른 학교 25개 링크, 같은 학교 다른 탭 링크를 넣는다. 숫자는 data 파일에서만 읽는다. 추합·입결 규칙은 app.js·analysis.js와 같은 식을 복사해 쓰므로, 고치면 함께 고친다.
   - 정적 페이지는 `<html data-static-path data-static-hash>`로 연다. app.js가 해시가 없으면 그 해시로 화면을 그리고, 학교·탭을 바꾸면 경로를 그 화면의 정적 주소(없으면 `/`)로 바꾼다. 주소 끝에는 내부 해시가 붙는다. 요약 카드는 경로가 자기 주소일 때만 보인다. 첫 화면(`/`)에서는 경로를 바꾸지 않는다. 기존 해시 주소는 그대로 동작한다.
   - 그래서 **자원 주소는 모두 루트 기준**(`/css`·`/js`·`/data`·`/img`)으로 쓴다. 상대 주소를 쓰면 정적 페이지에서 깨진다.
@@ -174,7 +178,7 @@ robots.txt · naver63769d3457c7065919149d3a4f55ba64.html — 네이버 서치어
 - GA4 이벤트(`window.track`, app.js에서 호출): `tab_change`(tab), `year_select`(year), `group_select`(group), `view_select`(view), `report_click`(button: sheet/cafe), `banner_click`(position: top/bottom, banner_key, linked), `banner_nav`(position, method: prev/next/dot, banner_key), `predict_view`(school, group, from: direct/select/table/school/compare), `predict_method_open`(school), `compet_view`(view, year, school, compet.js), `schoolinfo_select`(view: bar·tuition·bar_round·bar_school·tuition_fee·tuition_sch, year, school, from, schoolinfo.js), `image_save`(tab, view, year, school, kind: chart/table), `content_copy`(tab). GA4에서 맞춤 측정기준으로 보려면 관리 → 맞춤 정의에 position·banner_key·button·tab·view 등을 이벤트 범위로 등록한다.
 - 계정: Cloudflare(dash.cloudflare.com, Web Analytics), GA4(계정 Lawpass / 속성 lawpass.net / 웹 스트림 Lawpass.net), 네이버 애널리틱스(사이트 Lawpass.net, 스크립트 주소 wcs.pstatic.net). 2026.11.28 세 도구 모두 실사이트 수집과 GA4 이벤트를 사용자가 각 화면에서 확인했다.
 - 로컬에서 가짜 토큰으로 띄우면 Cloudflare 수집 요청이 CORS 오류를 내는데, 실제 사이트에서는 나지 않는다.
-- GA4 맞춤 측정기준 12개 등록됨(2026.11.29, 속성 p566019932: tab·year·group·view·button·position·method·banner_key·linked·school·from, kind — kind는 2026.12.06). 새 이벤트 매개변수를 추가하면 맞춤 정의에도 등록한다. 네이버 서치어드바이저 소유 확인·사이트맵 제출 완료(2026.11.29). 정적 페이지 104개 추가(2026.12.06) 뒤 사이트맵 재제출·수집 요청·RSS 제출은 통계 세션이 맡는다. 정적 페이지 방문은 GA4 page_location(착지 페이지)으로 본다.
+- GA4 맞춤 측정기준 12개 등록됨(2026.11.29, 속성 p566019932: tab·year·group·view·button·position·method·banner_key·linked·school·from, kind — kind는 2026.12.06). 새 이벤트 매개변수를 추가하면 맞춤 정의에도 등록한다. 네이버 서치어드바이저 소유 확인·사이트맵 제출 완료(2026.11.29). 정적 페이지 104개 추가(2026.12.06)와 영문 주소 전환(같은 날) 뒤 사이트맵 재제출·수집 요청·RSS 제출은 통계 세션이 맡는다. 정적 페이지 방문은 GA4 page_location(착지 페이지)으로 본다.
 
 ## 6. 남은 일·아이디어
 - 시트 웹 게시 후 `publishedId` 설정(실시간 반영) — 사용자 작업 필요.
