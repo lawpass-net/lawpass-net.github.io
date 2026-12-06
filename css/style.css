@@ -414,11 +414,13 @@ details.pd-how code{background:var(--surface-2);border-radius:4px;padding:0 4px}
 .ctl-opt .legend{margin-left:auto}
 .ctl-opt .select{padding:5px 10px;font-size:14px}
 /* 학교정보 맨 위 영역 탭(합격률·등록금·장학금·부담률): 학년도보다 한 단계 위라 밑줄 탭으로 구분 */
-.seg.tabs{gap:2px;padding:0;border-bottom:2px solid color-mix(in srgb,var(--nv) 25%,var(--surface));width:100%;flex-wrap:wrap}
-.seg.tabs button{border:0;border-radius:0;background:transparent;font-size:16px;padding:9px 16px;margin-bottom:-2px;border-bottom:3px solid transparent;color:var(--ink-dim)}
-.seg.tabs button:hover:not(.on){background:transparent;color:var(--ink);border-bottom-color:color-mix(in srgb,var(--nv) 35%,var(--surface))}
-.seg.tabs button.on{background:transparent;color:var(--ink);border-bottom-color:var(--nv);font-weight:800}
-@media(max-width:560px){.seg.tabs button{font-size:14.5px;padding:8px 10px}}
+.seg.tabs{gap:4px;padding:0;border-bottom:2px solid var(--nv);width:100%;flex-wrap:wrap;align-items:flex-end}
+/* 영역 탭: 칸이 보이는 폴더형 탭(눌러 바꾸는 버튼임이 드러나게, 2026-12-06 사용자 지시) */
+.seg.tabs button{border:1.5px solid color-mix(in srgb,var(--nv) 35%,var(--surface));border-bottom:0;border-radius:9px 9px 0 0;background:color-mix(in srgb,var(--nv) 7%,var(--surface));font-size:16px;font-weight:700;padding:9px 18px 8px;margin-bottom:0;color:var(--ink)}
+.seg.tabs button:hover:not(.on){background:color-mix(in srgb,var(--nv) 14%,var(--surface));border-color:var(--nv)}
+.seg.tabs button.on{background:var(--nv);border-color:var(--nv);color:var(--nv-ink);font-weight:800}
+.seg.tabs button.on small{color:inherit;opacity:.8}
+@media(max-width:560px){.seg.tabs{gap:3px;flex-wrap:nowrap}.seg.tabs button{font-size:13.5px;padding:8px 8px 7px;flex:1 1 auto;white-space:nowrap;letter-spacing:-.02em}.seg.tabs button small{display:none}}
 /* 추합현황 갈래 탭(학년도별/학교별)과 학교별 선택 줄 */
 .mode-tabs{margin:0 0 14px}
 .mode-tabs button small{font-size:13px;font-weight:600;color:var(--ink-dim)}
@@ -426,3 +428,4 @@ details.pd-how code{background:var(--surface-2);border-radius:4px;padding:0 4px}
 .ctl-sel{font-size:16px;font-weight:700;padding:8px 12px;min-width:220px;border:1.5px solid var(--nv)}
 .ctl-sticky{position:sticky;top:var(--toph,76px);z-index:5;background:var(--bg);padding:8px 0 2px;margin-top:-8px}
 @media(max-width:560px){.ctl-sel{width:100%;min-width:0}.mode-tabs button{flex:1}}
+@media(max-width:380px){.seg.tabs button{font-size:12.5px;padding:7px 5px 6px;letter-spacing:-.04em}}
