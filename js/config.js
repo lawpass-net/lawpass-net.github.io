@@ -43,7 +43,7 @@ window.SITE_CONFIG = {
     // english가 true면 정적 페이지를 /{dir}/(모음)·/{코드}/{dir}/(학교)에 만들고, /{코드}/에는 학교 안내 페이지(noindex)를 둔다. 한글 폴더는 지운다.
     // false면 지금처럼 /추합/경희대/ 등 한글 주소로 만든다. 코드 = 대학 홈페이지 도메인 앞부분(단어장 확정 전에는 false로 둔다).
     // shareButton이 true면 학교 페이지 요약 카드에 '공유 링크 복사' 버튼을 넣는다(사용자 결정 대기).
-    english: false,
+    english: true,
     shareButton: false,
     dir: { '추합': 'chuhap', '입결': 'result', '경쟁률': 'rate', '학교정보': 'info' },
     codes: {
