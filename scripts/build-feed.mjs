@@ -24,7 +24,8 @@ for (const b of cafe.boards || []) for (const it of b.items || []) {
   items.push({ title: `[${b.name}] ${it.title}`, link: it.url, date: (it.date || day) + 'T09:00:00+09:00', desc: `다음 카페 로스쿨 입시 정보(박도현 변호사) ${b.name} 게시글` });
 }
 items.sort((a, b) => b.date.localeCompare(a.date));
-items.push({ title: 'Lawpass.net · 박도현 변호사의 로스쿨 입시 종합 정보', link: SITE, date: siteDate, desc: '25개 로스쿨 추가합격 현황, 입시 결과 분석, 원서 경쟁률, 변호사시험 합격률·등록금·장학금, 전형일정' });
+items.push({ title: 'Lawpass.net · 박도현 변호사의 로스쿨 입시 종합 정보', link: SITE, date: day + 'T09:00:00+09:00',   // 날짜만 쓴다(커밋마다 rss가 바뀌지 않게)
+  desc: '25개 로스쿨 추가합격 현황, 입시 결과 분석, 원서 경쟁률, 변호사시험 합격률·등록금·장학금, 전형일정' });
 const latest = items.reduce((m, x) => (x.date > m ? x.date : m), '');
 const rss = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
