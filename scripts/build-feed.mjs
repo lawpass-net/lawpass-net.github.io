@@ -1,6 +1,6 @@
 // 검색 노출용 파일을 만든다(GitHub Actions의 카페 공지 갱신 뒤에 실행, 로컬에서도 node scripts/build-feed.mjs).
 // 1) rss.xml: data/cafe-notice.json의 카페 공지 + 사이트 소개 항목
-// 2) sitemap.xml의 lastmod: 사이트 파일(봇이 만드는 파일 제외)을 마지막으로 고친 커밋 날짜
+// 2) sitemap.xml: 첫 화면과 정적 페이지 주소, lastmod는 사이트 파일(봇이 만드는 파일 제외)을 마지막으로 고친 커밋 날짜
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 
@@ -47,7 +47,15 @@ ${items.slice(0, 30).map(x => `<item>
 `;
 writeFileSync('rss.xml', rss);
 
-// ---- sitemap.xml lastmod ----
-const sm = readFileSync('sitemap.xml', 'utf8');
-writeFileSync('sitemap.xml', sm.replace(/<lastmod>[^<]*<\/lastmod>/, `<lastmod>${day}</lastmod>`));
-console.log('rss.xml', items.length, '건 · sitemap lastmod', day);
+// ---- sitemap.xml: 첫 화면 + 정적 페이지(data/static-pages.json, scripts/build-static.mjs가 만든다) ----
+const pages = existsSync('data/static-pages.json') ? JSON.parse(readFileSync('data/static-pages.json', 'utf8')) : [];
+const locs = ['/', ...pages];
+writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${locs.map(p => `  <url>
+    <loc>${esc('https://lawpass.net' + encodeURI(p))}</loc>
+    <lastmod>${day}</lastmod>
+  </url>`).join('\n')}
+</urlset>
+`);
+console.log('rss.xml', items.length, '건 · sitemap', locs.length, '개 · lastmod', day);

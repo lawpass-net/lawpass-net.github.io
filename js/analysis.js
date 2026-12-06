@@ -17,7 +17,7 @@
 
   // ---------- 데이터 ----------
   function load() {
-    if (!loading) loading = fetch('data/analysis.json').then(r => r.json()).then(d => { D = d; init(); });
+    if (!loading) loading = fetch('/data/analysis.json').then(r => r.json()).then(d => { D = d; init(); });
     return loading;
   }
   const years = () => [...new Set(D.items.map(x => x.year))].concat([2022]).sort((a, b) => b - a);
@@ -117,7 +117,7 @@
   const COMP_KEYS = ['origin', 'age', 'major'];
   let compQueue = [];
   function sectionHtml(s) {
-    if (s.image && !(s.rows && s.rows.length)) return `<div class="card pad an-sec"><h3>${esc(s.title || '참고 그림')}</h3><img class="an-img" src="${esc(s.image)}" alt="${esc(s.title || '')}" loading="lazy"></div>`;
+    if (s.image && !(s.rows && s.rows.length)) return `<div class="card pad an-sec"><h3>${esc(s.title || '참고 그림')}</h3><img class="an-img" src="${esc(/^(https?:)?\//.test(s.image) ? s.image : '/' + s.image)}" alt="${esc(s.title || '')}" loading="lazy"></div>`;
     const notes = (s.notes || []).filter(n => !/^그래프 비교선/.test(n));
     let chart = '';
     if (COMP_KEYS.includes(s.key) && s.rows && s.rows.length) { const c = compData(s); if (c) { compQueue.push(c); chart = `<div class="an-comp"><div class="cv"><canvas data-comp="${compQueue.length - 1}"></canvas></div></div>`; } }

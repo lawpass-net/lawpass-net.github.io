@@ -22,7 +22,7 @@
 
   // ---------- 데이터 ----------
   function load() {
-    if (!loading) loading = fetch('data/compet.json?v=' + encodeURIComponent((window.SITE_CONFIG || {}).bannerVersion || ''))
+    if (!loading) loading = fetch('/data/compet.json?v=' + encodeURIComponent((window.SITE_CONFIG || {}).bannerVersion || ''))
       .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(d => { D = d; D.years.sort((a, b) => b.year - a.year); st.year = D.years[0].year; });
     return loading;

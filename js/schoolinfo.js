@@ -59,7 +59,7 @@
 
   // ---------- 데이터 ----------
   function load() {
-    if (!loading) loading = fetch('data/schoolinfo.json?v=' + encodeURIComponent((window.SITE_CONFIG || {}).bannerVersion || ''))
+    if (!loading) loading = fetch('/data/schoolinfo.json?v=' + encodeURIComponent((window.SITE_CONFIG || {}).bannerVersion || ''))
       .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(d => { D = d; });
     return loading;

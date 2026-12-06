@@ -449,3 +449,22 @@ details.pd-how code{background:var(--surface-2);border-radius:4px;padding:0 4px}
 .about h2{font-size:13px;margin:0 0 4px;color:var(--ink-dim)}
 .about p{margin:0 0 4px}.about ul{margin:0 0 4px;padding-left:18px}
 .about .about-sch{font-size:12px}
+/* 정적 페이지(/추합/경희대/ 등) 맨 위 요약 카드 — scripts/build-static.mjs가 만든다 */
+.static-sum{margin:0 0 22px}
+.static-sum h1{font-size:clamp(22px,3.4vw,30px);font-weight:900;letter-spacing:-.03em;line-height:1.25;margin:4px 0 10px}
+.ss-crumb{font-size:12.5px;color:var(--ink-dim)}
+.ss-crumb a{color:inherit}
+.ss-lead{margin:0 0 12px;line-height:1.7}
+.ss-t{width:auto;min-width:min(100%,520px)}
+.ss-t td.vf{color:#d1302a;font-weight:800}
+.ss-none{color:var(--ink-dim)}
+.ss-note{font-size:13px;color:var(--ink-dim);margin:8px 0 0}
+.ss-note .vf{color:#d1302a;font-weight:800}
+.ss-go{margin:10px 0 0;font-weight:700}
+.ss-more{margin:6px 0 0}.ss-more summary{cursor:pointer;font-weight:700;margin-bottom:8px}
+.ss-nav{margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:13.5px}
+.ss-k{display:block;margin-bottom:6px;font-size:13px;color:var(--ink-dim)}
+.ss-links{display:flex;flex-wrap:wrap;gap:6px}
+.ss-links a,.ss-links b{padding:4px 9px;border:1px solid var(--border);border-radius:6px;text-decoration:none;color:var(--ink)}
+.ss-links b{background:var(--nv);color:var(--nv-ink);border-color:var(--nv)}
+.ss-links a:hover{border-color:var(--ink-dim)}

@@ -6,6 +6,39 @@
   const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   const track = (name, params) => { if (window.track) window.track(name, params); };  // GA4 이벤트(js/analytics.js)
 
+  // ---------------- 정적 페이지(/추합/경희대/ 등) ↔ 해시 주소 ----------------
+  // 정적 페이지는 <html data-static-path="/추합/경희대/" data-static-hash="#chuhap/school/경희대학교">로 연다(scripts/build-static.mjs).
+  // 해시가 없으면 그 해시로 화면을 그리고, 학교·탭을 바꾸면 경로도 그 화면의 정적 주소로 바꾼다(없으면 '/'). 루트(index.html)에서는 경로를 건드리지 않는다.
+  const SPC = C.staticPages || {}, SP_SHORT = SPC.short || {}, BUILT = SPC.tabs || [];
+  const TABDIR = { chuhap: '추합', analysis: '입결', compet: '경쟁률', schoolinfo: '학교정보' };
+  function staticPath(hash) {
+    const p = String(hash || '').slice(1).split('/').map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
+    const dir = TABDIR[p[0] || 'chuhap']; if (!dir || !BUILT.includes(dir)) return '/';
+    const sch = p.find(x => SP_SHORT[x]);
+    const one = p[0] === 'chuhap' ? /^(school|predict)$/.test(p[1] || '') : p[0] === 'analysis' ? p[1] !== 'compare' : p[0] === 'compet' ? p[1] === 'school' : p[0] === 'schoolinfo' ? p[2] === 'school' : false;
+    return one && sch ? `/${dir}/${SP_SHORT[sch]}/` : `/${dir}/`;
+  }
+  const STD = document.documentElement.dataset;
+  const syncStatic = () => { const c = $('#staticSum'); if (c) c.hidden = decodeURI(location.pathname) !== STD.staticPath; };
+  if (STD.staticPath) {
+    const rs = history.replaceState.bind(history), ps = history.pushState.bind(history);
+    const fix = u => (typeof u === 'string' && u[0] === '#') ? encodeURI(staticPath(u)) + location.search + u : u;
+    if (!location.hash && STD.staticHash) rs(null, '', location.pathname + location.search + STD.staticHash);
+    else if (decodeURI(location.pathname) !== staticPath(location.hash)) rs(null, '', encodeURI(staticPath(location.hash)) + location.search + location.hash);   // 다른 화면 해시를 붙여 열면 경로를 맞춘다
+    history.replaceState = (st, t, u) => { rs(st, t, fix(u)); lastHash = location.hash; syncStatic(); };
+    history.pushState = (st, t, u) => { ps(st, t, fix(u)); lastHash = location.hash; syncStatic(); };
+    // 경로를 바꾼 기록으로 '뒤로'를 누르면 hashchange가 안 올 때가 있다 → popstate에서 해시가 바뀌었으면 대신 보낸다
+    let lastHash = location.hash;
+    window.addEventListener('popstate', () => setTimeout(() => { if (location.hash !== lastHash) window.dispatchEvent(new HashChangeEvent('hashchange')); }, 0));
+    window.addEventListener('hashchange', () => {
+      lastHash = location.hash;
+      const want = staticPath(location.hash);
+      if (decodeURI(location.pathname) !== want) rs(null, '', encodeURI(want) + location.search + location.hash);
+      syncStatic();
+    });
+    syncStatic();
+  }
+
   // ---------------- 탭 이동 ----------------
   function showTab() {
     const t = (location.hash || '#chuhap').slice(1).split('/')[0];
@@ -26,8 +59,8 @@
   //   open()은 탭 전환·하위 주소 변경(hashchange) 때마다 불린다. 처음 열릴 때 json을 불러오고, 하위 주소는 각 파일이 location.hash로 해석한다.
   //   app.js는 주소가 'compet'·'schoolinfo'로 시작하면 탭만 연다. 파일이 없거나 오류가 나면 '준비 중'을 띄운다.
   const LAZY = {
-    compet: { src: 'js/compet.js', api: 'Compet', root: '#competRoot' },
-    schoolinfo: { src: 'js/schoolinfo.js', api: 'SchoolInfo', root: '#schoolinfoRoot' }
+    compet: { src: '/js/compet.js', api: 'Compet', root: '#competRoot' },
+    schoolinfo: { src: '/js/schoolinfo.js', api: 'SchoolInfo', root: '#schoolinfoRoot' }
   };
   function lazyTab(id) {
     const L = LAZY[id], el = $(L.root);
@@ -105,7 +138,7 @@
         return { text: t, live: true };
       } catch (e) { console.warn(y.year, '실시간 읽기 실패 → 스냅샷 사용', e); }
     }
-    const r = await fetch(`data/${y.year}.csv`);
+    const r = await fetch(`/data/${y.year}.csv`);
     return { text: await r.text(), live: false };
   }
 
@@ -152,7 +185,7 @@
   }
 
   async function loadAll() {
-    try { VERIFIED = await (await fetch('data/verified.json', { cache: 'no-cache' })).json(); } catch (e) { VERIFIED = {}; }
+    try { VERIFIED = await (await fetch('/data/verified.json', { cache: 'no-cache' })).json(); } catch (e) { VERIFIED = {}; }
     const ALL = C.years.concat(C.historyYears || []);
     const res = await Promise.all(ALL.map(async y => {
       try {
@@ -635,7 +668,7 @@
     slots.forEach((x, k) => { x.i = n > 1 ? (first + k * (1 + Math.floor(Math.random() * (n - 1)))) % n : 0; });
     function render(x) {
       const b = list[x.i];
-      const img = `<img src="img/banners/${x.kind}-${esc(b.key)}.png?v=${esc(C.bannerVersion || "")}" alt="${esc(b.alt)}" width="${x.w}" height="${x.h}">`;
+      const img = `<img src="/img/banners/${x.kind}-${esc(b.key)}.png?v=${esc(C.bannerVersion || "")}" alt="${esc(b.alt)}" width="${x.w}" height="${x.h}">`;
       x.el.querySelector('.bn-link').outerHTML = b.url
         ? `<a class="bn-link" href="${esc(b.url)}" target="_blank" rel="noopener">${img}</a>`
         : `<span class="bn-link nolink">${img}</span>`;
@@ -885,7 +918,7 @@
   // ---------------- 카페 공지 ----------------
   async function loadNotices() {
     let d;
-    try { d = await (await fetch('data/cafe-notice.json', { cache: 'no-cache' })).json(); } catch (e) { return; }
+    try { d = await (await fetch('/data/cafe-notice.json', { cache: 'no-cache' })).json(); } catch (e) { return; }
     const b = (d.boards || [])[0]; if (!b || !b.items || !b.items.length) return;
     const pinned = b.items.filter(x => x.pinned);
     const yr = String(new Date().getFullYear());
