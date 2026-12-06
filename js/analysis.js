@@ -391,7 +391,7 @@
     $('#anCmpTop').innerHTML = '';   // 오른쪽 요약표는 두지 않는다(2026.11.29). 요약표 값은 산점도 점·전체 평균 점선·각주에만 쓴다
     if (y === 2022 || !rows.length) {
       $('#anCmpWrap').hidden = true;   // 그래프는 지우지 않고 감춰, 다른 학년도로 돌아오면 점이 이어서 움직이게 한다
-      $('#anCmpBody').innerHTML = `<p class="an-empty">${y}학년도는 카페 분석 글이 없다. '한 학교 자세히' 화면에서 법률저널 기사 링크를 볼 수 있다.</p>`;
+      $('#anCmpBody').innerHTML = `<p class="an-empty">${y}학년도는 카페 분석 글이 없다. '학교별 분석' 화면에서 법률저널 기사 링크를 볼 수 있다.</p>`;
       return;
     }
     const { pts, out } = cmpPoints(y);
