@@ -179,6 +179,9 @@
     C.years.concat(C.historyYears || []).forEach(y => DATA[y.year] && DATA[y.year].schools.forEach(s => names.add(s.school)));
     const list = [...names].sort((a, b) => a.localeCompare(b, 'ko'));
     state.school = state.school || list[0];
+    // 학교별 갈래의 첫 보기 이름: 자료가 있는 학년도 범위(예: 2020~2026학년도 추이)
+    const ys = C.years.concat(C.historyYears || []).map(y => y.year).filter(y => DATA[y]);
+    if (ys.length) $('#trendBtn').textContent = `${Math.min(...ys)}~${Math.max(...ys)}학년도 추이`;
     $('#schoolSel').innerHTML = list.map(n => `<option ${n === state.school ? 'selected' : ''}>${esc(n)}</option>`).join('');
   }
   segment($('#yearSeg'), 'y', v => { state.year = +v; render(); track('year_select', { year: +v }); });
