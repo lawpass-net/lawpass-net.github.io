@@ -336,10 +336,9 @@ a.bn-link:hover img{filter:brightness(1.04)}
 
 /* ---- 추합현황 '2027학년도 예측' 보기(js/predict.js) ---- */
 .seg.dim{opacity:.38;pointer-events:none}
-#viewSeg .shortl{display:none}
+#viewSeg2 .shortl{display:none}
 .pd-notice{background:color-mix(in srgb,#f2c94c 18%,var(--surface));border:1px solid color-mix(in srgb,#d9a400 45%,var(--border));border-radius:var(--r);padding:13px 16px;margin:0 0 14px;font-size:15px;line-height:1.65}
 .pd-notice .short{display:none}
-.pd-pick{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;position:sticky;top:var(--toph,76px);z-index:5;background:var(--bg);padding:8px 0}
 .pd-sum{display:grid;gap:6px;font-size:15.5px}
 .pd-sum .big{font-size:20px;font-weight:800;letter-spacing:-.02em}
 .pd-sum .big em{font-style:normal;color:var(--accent)}
@@ -365,8 +364,7 @@ a.bn-link:hover img{filter:brightness(1.04)}
   .pd-notice .long{display:none}.pd-notice .short{display:block}
   .pd-stat strong{font-size:20px}
   .pd-stat .yl{display:none}
-  #viewSeg button{padding:7px 11px;font-size:14px}
-  #viewSeg .full{display:none}#viewSeg .shortl{display:inline}
+  #viewSeg2 .full{display:none}#viewSeg2 .shortl{display:inline}
 }
 .card h3 .h3s{font-weight:400;font-size:13.5px;color:var(--ink-dim)}
 #pdChartBox{margin-bottom:10px}
@@ -379,10 +377,6 @@ details.pd-how ul{margin:10px 0 2px;padding-left:20px}
 details.pd-how li{margin:5px 0;font-size:14.5px;line-height:1.6}
 details.pd-how code{background:var(--surface-2);border-radius:4px;padding:0 4px}
 @media(max-width:560px){
-  .pd-pick{flex-wrap:nowrap;gap:6px}
-  .pd-pick .select{min-width:0;flex:1 1 auto;width:0;font-size:14.5px;padding:7px 6px}
-  .pd-pick .seg{flex:none}
-  .pd-pick .seg button{padding:6px 9px;font-size:14px}
 }
 .pd-cmp{font-size:15px;line-height:1.8}
 .pd-cmp .now{font-size:18px;font-weight:800}
@@ -425,3 +419,10 @@ details.pd-how code{background:var(--surface-2);border-radius:4px;padding:0 4px}
 .seg.tabs button:hover:not(.on){background:transparent;color:var(--ink);border-bottom-color:color-mix(in srgb,var(--nv) 35%,var(--surface))}
 .seg.tabs button.on{background:transparent;color:var(--ink);border-bottom-color:var(--nv);font-weight:800}
 @media(max-width:560px){.seg.tabs button{font-size:14.5px;padding:8px 10px}}
+/* 추합현황 갈래 탭(학년도별/학교별)과 학교별 선택 줄 */
+.mode-tabs{margin:0 0 14px}
+.mode-tabs button small{font-size:13px;font-weight:600;color:var(--ink-dim)}
+.ctl[hidden],.ctl-g[hidden]{display:none}
+.ctl-sel{font-size:16px;font-weight:700;padding:8px 12px;min-width:220px;border:1.5px solid var(--nv)}
+.ctl-sticky{position:sticky;top:var(--toph,76px);z-index:5;background:var(--bg);padding:8px 0 2px;margin-top:-8px}
+@media(max-width:560px){.ctl-sel{width:100%;min-width:0}.mode-tabs button{flex:1}}

@@ -50,7 +50,9 @@
   }
   window.addEventListener('hashchange', () => { showTab(); track('tab_change', { tab: document.body.dataset.tab }); });
 
-  // 추합현황 하위 주소: #chuhap/predict[/{정식 학교명}[/{가군|나군|합계}]]
+  // 추합현황 하위 주소: #chuhap(학년도별) · #chuhap/school/{정식 학교명}(학교별 추이) · #chuhap/predict[/{학교}[/{가군|나군|합계}]]
+  const SCHOOL_VIEWS = ['school', 'predict'];
+  const isSchoolMode = () => SCHOOL_VIEWS.includes(state.view);
   function chuhapRoute() {
     const parts = (location.hash || '').slice(1).split('/').map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
     if (parts[1] === 'predict' && PD) {
@@ -58,15 +60,19 @@
       state.view = 'predict';
       if (parts[2] && C.groups[parts[2]]) { if (state.school !== parts[2]) state.pgroup = ''; state.school = parts[2]; }
       if (parts[3]) state.pgroup = parts[3];
-    } else if (state.view === 'predict') state.view = 'table';   // 머리글 '추합현황'을 누르면 표로 돌아간다
+    } else if (parts[1] === 'school') {
+      state.view = 'school';
+      if (parts[2]) state.school = parts[2];
+    } else if (isSchoolMode()) state.view = state.yview || 'table';   // 머리글 '추합현황'을 누르면 학년도별로 돌아간다
     else return;
-    document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === state.view));
     if (DATA[state.year]) render();
   }
-  // 예측 보기의 학교·군을 주소에 반영(기록을 쌓지 않게 replaceState)
+  // 학교별 보기의 학교·군을 주소에 반영(기록을 쌓지 않게 replaceState)
   function syncHash() {
     if (document.body.dataset.tab !== 'chuhap') return;
-    const want = state.view === 'predict' ? `#chuhap/predict/${encodeURIComponent(state.school)}/${encodeURIComponent(state.pgroup || '')}` : (/^#chuhap\/predict/.test(location.hash) ? '#chuhap' : null);
+    const want = state.view === 'predict' ? `#chuhap/predict/${encodeURIComponent(state.school)}/${encodeURIComponent(state.pgroup || '')}`
+      : state.view === 'school' ? `#chuhap/school/${encodeURIComponent(state.school)}`
+      : (/^#chuhap\/(predict|school)/.test(location.hash) ? '#chuhap' : null);
     if (want && want !== location.hash) history.replaceState(null, '', want);
   }
 
@@ -80,7 +86,7 @@
 
   // ---------------- 추합현황 데이터 ----------------
   const DATA = {};            // year -> parsed
-  const state = { year: C.years[0].year, group: 'all', view: 'table', q: '', school: '' };
+  const state = { year: C.years[0].year, group: 'all', view: 'table', q: '', school: '', yview: 'table', sview: 'school' };   // yview·sview: 갈래를 오갈 때 돌아갈 보기
   let source = '';
 
   function csvUrl(y) {
@@ -174,21 +180,52 @@
     const list = [...names].sort((a, b) => a.localeCompare(b, 'ko'));
     state.school = state.school || list[0];
     $('#schoolSel').innerHTML = list.map(n => `<option ${n === state.school ? 'selected' : ''}>${esc(n)}</option>`).join('');
-    if (PD) $('#pdSchool').innerHTML = Object.keys(C.groups).sort((a, b) => a.localeCompare(b, 'ko')).map(n => `<option ${n === state.school ? 'selected' : ''}>${esc(n)}</option>`).join('');
   }
   segment($('#yearSeg'), 'y', v => { state.year = +v; render(); track('year_select', { year: +v }); });
-  segment($('#groupSeg'), 'g', v => { state.group = v; render(); track('group_select', { group: v }); });
-  segment($('#viewSeg'), 'v', v => { if (v === 'predict' && state.view !== 'predict') pdFrom = state.view; state.view = v; render(); track('view_select', { view: v }); });
+  const pickGroup = v => { state.group = v; render(); track('group_select', { group: v }); };
+  segment($('#groupSeg'), 'g', pickGroup);
+  segment($('#groupSeg2'), 'g', pickGroup);
+  const pickView = v => { if (v === 'predict' && state.view !== 'predict') pdFrom = state.view; state.view = v; render(); track('view_select', { view: v }); };
+  segment($('#viewSeg'), 'v', pickView);
+  segment($('#viewSeg2'), 'v', pickView);
+  // 맨 위 갈래 탭: 학년도별(한 학년도 25개교) ↔ 학교별(한 학교 여러 학년도). 각 갈래에서 마지막으로 본 보기로 돌아간다
+  segment($('#modeSeg'), 'm', m => {
+    if ((m === 'school') === isSchoolMode()) return;
+    if (m === 'school' && state.sview === 'predict') pdFrom = state.view;
+    state.view = m === 'school' ? state.sview : state.yview;
+    render(); track('view_select', { view: m });
+  });
   $('#q').addEventListener('input', e => { state.q = e.target.value.trim(); render(); });
-  $('#schoolSel').addEventListener('change', e => { state.school = e.target.value; render(); });
-  $('#pdSchool').addEventListener('change', e => { state.school = e.target.value; state.pgroup = ''; $('#schoolSel').value = state.school; render(); });
+  $('#schoolSel').addEventListener('change', e => { state.school = e.target.value; state.pgroup = ''; render(); });
   $('#pdGroup').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { state.pgroup = b.dataset.g; render(); } });
 
+  // 학년도별 표·25개교 비교에서 학교를 누르면 → 그 학교의 학교별 보기
   function goSchool(name) {
-    state.school = name; state.view = 'school';
-    $('#schoolSel').value = name;
-    $('#viewSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === 'school'));
-    render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (state.sview === 'predict') pdFrom = state.view;
+    state.school = name; state.view = state.sview || 'school'; state.pgroup = '';
+    render(); $('#modeSeg').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  // 학교별 추이 그래프에서 학년도를 누르면 → 그 학년도의 학년도별 표
+  function goYear(y) {
+    if (!C.years.some(x => x.year === y)) return;
+    state.year = y; state.view = state.yview || 'table';
+    render(); $('#modeSeg').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    track('year_select', { year: y });
+  }
+  // 갈래·보기에 맞게 선택 버튼 상태를 맞춘다
+  function syncControls() {
+    const sm = isSchoolMode();
+    if (sm) state.sview = state.view; else state.yview = state.view;
+    const on = (sel, attr, val) => document.querySelectorAll(sel + ' button').forEach(b => b.classList.toggle('on', b.dataset[attr] === String(val)));
+    on('#modeSeg', 'm', sm ? 'school' : 'year');
+    on('#yearSeg', 'y', state.year);
+    on('#groupSeg', 'g', state.group); on('#groupSeg2', 'g', state.group);
+    on('#viewSeg', 'v', state.view); on('#viewSeg2', 'v', state.view);
+    $('#ctlYear').hidden = sm; $('#ctlSchool').hidden = !sm;
+    if (state.school && $('#schoolSel').value !== state.school) $('#schoolSel').value = state.school;
+    // 학교별 추이의 군: 가·나 분할 학교만 고른다. 예측은 예측 전용 군(가군·나군·가+나 합계)
+    $('#groupSeg2G').hidden = state.view !== 'school' || (C.groups || {})[state.school] !== 'AB';
+    $('#pdGroupG').hidden = state.view !== 'predict';
   }
 
   // ---------------- 렌더 ----------------
@@ -220,7 +257,7 @@
 
   function render() {
     document.querySelectorAll('#tab-chuhap .view').forEach(v => v.classList.toggle('on', v.id === 'view-' + state.view));
-    $('#yearSeg').classList.toggle('dim', state.view === 'predict');   // 예측 보기는 여러 해 묶음이라 연도 선택이 의미 없다
+    syncControls();
     placeCaret();
     renderTable();
     if (state.view === 'school') renderSchoolHist();
@@ -311,8 +348,8 @@
 
   function renderPredict() {
     if (!PD) return;
-    if (!C.groups[state.school]) state.school = $('#pdSchool').value;
-    $('#pdSchool').value = state.school;
+    if (!C.groups[state.school]) state.school = Object.keys(C.groups).sort((a, b) => a.localeCompare(b, 'ko'))[0];
+    $('#schoolSel').value = state.school;
     const { opts, g } = pdGroupOf(state.school);
     state.pgroup = g;
     if (pdLastKey !== state.school + '|' + g) {
@@ -321,6 +358,7 @@
     }
     pdFrom = 'select';
     $('#pdGroup').innerHTML = opts.map(x => `<button data-g="${x}" class="${x === g ? 'on' : ''}">${pdName(x)}</button>`).join('');
+    $('#pdGroupG').hidden = opts.length < 2;
     const R = PR.summarize(DATA, state.school, g, PD), st = R.stat;
     const cap = PR.supplementCap(PD.quota[state.school], PD.supplement);
     const y0 = PD.years[0], y1 = PD.years[PD.years.length - 1];
@@ -436,7 +474,8 @@
       scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: grid }, ticks: { precision: 0 } } }
     }, extra || {});
   }
-  const showGroups = () => state.group === 'all' ? ['가군', '나군'] : [state.group];
+  // 학교별 추이에서 한 군만 뽑는 학교는 군 선택을 숨기므로 늘 두 군을 다 본다
+  const showGroups = () => state.group === 'all' || (state.view === 'school' && (C.groups || {})[state.school] !== 'AB') ? ['가군', '나군'] : [state.group];
   const gColor = g => g === '가군' ? css('--ga') : g === '통합' ? css('--ink-dim') : css('--na');
 
   function drawCharts() {
@@ -482,7 +521,8 @@
       }],
       options: baseOpts({
         layout: { padding: { top: 40 } },
-        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${comb(years[c.dataIndex]) ? '가·나 통합' : c.dataset.label}: ${c.dataset.raws[c.dataIndex] || c.raw} · ${c.dataset.vf[c.dataIndex] ? '정보공개청구 확인' : '수험생 제보(미확인)'}` } } }
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${comb(years[c.dataIndex]) ? '가·나 통합' : c.dataset.label}: ${c.dataset.raws[c.dataIndex] || c.raw} · ${c.dataset.vf[c.dataIndex] ? '정보공개청구 확인' : '수험생 제보(미확인)'}`, footer: () => '누르면 그 학년도 25개교 표로 간다' } } },
+        onClick: (e, els) => { if (els.length) goYear(years[els[0].index]); }
       })
     });
 
@@ -506,7 +546,7 @@
 
   function drawCompare() {
     const d = DATA[state.year];
-    $('#cCmpTitle').textContent = `${state.year}학년도 학교별 추합 총계`;
+    $('#cCmpTitle').textContent = `${state.year}학년도 25개교 추합 총계 비교${state.group === 'all' ? '' : ' · ' + state.group}`;
     // 가·나 통합 선발한 학교는 별도 막대(회색)로 그린다
     const gs = showGroups().concat(d.schools.some(s => s.combined) ? ['통합'] : []);
     const cv = (s, g) => s.combined ? (g === '통합' ? s.total['통합'] : null) : (g === '통합' ? null : s.total[g]);

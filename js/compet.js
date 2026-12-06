@@ -1,6 +1,7 @@
 // 경쟁률 탭 — 법학전문대학원협의회 「법학전문대학원별 원서접수 마감현황」(data/compet.json)을 보여준다.
 // app.js가 탭을 처음 열 때 이 파일을 불러오고, 탭 전환·주소 변경 때마다 window.Compet.open()을 부른다.
 // 주소: #compet/table/{학년도}[/{가군|나군}] · #compet/school/{정식 학교명|전체} · #compet/compare/{학년도}[/{가군|나군}]
+// 화면은 두 갈래: 학년도별(표·25개교 비교) / 학교별(연도 추이). 각 갈래는 2단 선택(.ctl)이다.
 // 데이터 원본은 협의회 엑셀이다. 다시 만들 때는 C:\Temp\경쟁률\build.py(엑셀 → data/compet.json)를 쓴다.
 (function () {
   'use strict';
@@ -101,15 +102,18 @@
     root.innerHTML = `
       <span class="eyebrow cp-eye">${ys[ys.length - 1]}~${ys[0]}학년도 · 25개 로스쿨 · 원서접수 마감 기준</span>
       <p class="sub">법학전문대학원협의회가 원서접수 마감 뒤 공개하는 「법학전문대학원별 원서접수 마감현황」을 학교·군(가·나)·전형(일반·특별)별로 옮겼다. 정원 내 모집 기준이며, 경쟁률은 지원자 ÷ 모집정원이다.</p>
-      <div class="ctl">
+      <div class="seg tabs mode-tabs" id="cpMode"><button data-m="year">학년도별 <small>· 25개교</small></button><button data-m="school">학교별 <small>· 연도 추이</small></button></div>
+      <div class="ctl" id="cpCtlY">
         <div class="ctl-year"><span class="ctl-k">학년도</span><div class="seg yseg" id="cpYear">${ys.map(y => `<button data-y="${y}">${y}<small>학년도</small></button>`).join('')}</div></div>
         <div class="ctl-opt">
           <div class="ctl-g" id="cpGroupG"><span class="ctl-k">군</span><div class="seg sub" id="cpGroup"><button data-g="all">전체</button><button data-g="가군">가군</button><button data-g="나군">나군</button></div></div>
-          <div class="ctl-g"><span class="ctl-k">보기</span><div class="seg sub" id="cpView"><button data-v="table">표</button><button data-v="school">학교별 추이</button><button data-v="compare">학교 비교</button></div></div>
-          <select id="cpSchool" class="select" aria-label="학교 선택"><option value="${ALL}">전체(25개교 합계)</option>${list.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select>
+          <div class="ctl-g"><span class="ctl-k">보기</span><div class="seg sub" id="cpView"><button data-v="table">표</button><button data-v="compare">25개교 비교</button></div></div>
           <div class="ctl-g" id="cpSortG"><span class="ctl-k">정렬</span><div class="seg sub" id="cpSort"><button data-s="name">학교명순</button><button data-s="rate">경쟁률순</button></div></div>
           <input id="cpQ" class="search" placeholder="학교 검색">
         </div>
+      </div>
+      <div class="ctl" id="cpCtlS" hidden>
+        <div class="ctl-year"><span class="ctl-k">학교</span><select id="cpSchool" class="select ctl-sel" aria-label="학교 선택"><option value="${ALL}">전체(25개교 합계)</option>${list.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select></div>
       </div>
       <div class="card pad" id="cpSum"></div>
       <div id="cpTable" class="view"></div>
@@ -121,11 +125,13 @@
         <div class="card pad"><h3 id="cpHistTitle">연도별 원서접수 현황</h3><div class="scroll"><table class="grid cp-t cp-y" id="cpHist"></table></div><p class="hint">칸 위 숫자는 경쟁률(: 1), 아래는 지원자 / 모집정원이다. '—'는 그 전형을 모집하지 않은 경우다.</p></div>
       </div>
       <div id="cpCompare" class="view">
-        <div class="card pad"><h3 id="cpCmpTitle"></h3><div class="cv cp-tall"><canvas id="cpCmp"></canvas></div><p class="hint">학교를 누르면 학교별 추이로 간다. 세로 점선은 전체 평균 경쟁률이다.</p></div>
+        <div class="card pad"><h3 id="cpCmpTitle"></h3><div class="cv cp-tall"><canvas id="cpCmp"></canvas></div><p class="hint">고른 학년도·군의 25개교를 경쟁률 높은 순으로 놓았다. 막대를 누르면 그 학교의 학교별 보기로 간다. 세로 점선은 전체 평균 경쟁률이다.</p></div>
       </div>
       <p class="foot" id="cpFoot"></p>`;
 
-    $('#cpYear', root).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.year = +b.dataset.y; if (st.view === 'school') st.view = 'table'; render(); log(); });
+    $('#cpYear', root).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.year = +b.dataset.y; render(); log(); });
+    // 맨 위 갈래 탭: 학년도별(한 학년도 25개교) ↔ 학교별(한 학교 여러 학년도)
+    $('#cpMode', root).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const sm = b.dataset.m === 'school'; if (sm === (st.view === 'school')) return; st.view = sm ? 'school' : (st.yview || 'table'); render(); log(); });
     $('#cpView', root).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.view = b.dataset.v; render(); log(); });
     $('#cpGroup', root).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.group = b.dataset.g; render(); log(); });
     $('#cpSort', root).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.sort = b.dataset.s; render(); });
@@ -142,14 +148,14 @@
 
   function render() {
     const on = (sel, attr, val) => root.querySelectorAll(sel + ' button').forEach(b => b.classList.toggle('on', b.dataset[attr] === String(val)));
-    on('#cpYear', 'y', st.view === 'school' ? '' : st.year);
+    if (st.view !== 'school') st.yview = st.view;
+    on('#cpMode', 'm', st.view === 'school' ? 'school' : 'year');
+    $('#cpCtlY', root).hidden = st.view === 'school'; $('#cpCtlS', root).hidden = st.view !== 'school';
+    on('#cpYear', 'y', st.year);
     on('#cpView', 'v', st.view);
     on('#cpGroup', 'g', st.group);
     on('#cpSort', 's', st.sort);
-    $('#cpYear', root).classList.toggle('dim', st.view === 'school');
     const vis = (sel, on) => { $(sel, root).style.display = on ? '' : 'none'; };   // .seg의 display:flex가 hidden을 덮으므로 직접 숨긴다
-    vis('#cpGroupG', st.view !== 'school');
-    vis('#cpSchool', st.view === 'school');
     vis('#cpSortG', st.view === 'table');
     vis('#cpQ', st.view === 'table');
     $('#cpSchool', root).value = st.school;
@@ -289,7 +295,7 @@
     const rows = y.schools.map(s => ({ name: s.name, p: pick(rec(st.year, s.name), g) })).filter(x => x.p && x.p.q)
       .map(x => ({ name: x.name, r: rt(x.p.a, x.p.q), a: x.p.a, q: x.p.q })).sort((a, b) => b.r - a.r);
     const tot = pick(rec(st.year, ALL), g), avg = rt(tot.a, tot.q);
-    $('#cpCmpTitle', root).textContent = `${st.year}학년도 학교별 경쟁률 · ${g === 'all' ? '가·나군 합계' : g} (${rows.length}개교, 평균 ${rs(avg)} : 1)`;
+    $('#cpCmpTitle', root).textContent = `${st.year}학년도 25개교 경쟁률 비교 · ${g === 'all' ? '가·나군 합계' : g} (${rows.length}개교, 평균 ${rs(avg)} : 1)`;
     const color = g === '가군' ? css('--ga') : g === '나군' ? css('--na') : css('--accent');
     draw('cpCmp', {
       type: 'bar',

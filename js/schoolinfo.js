@@ -102,7 +102,7 @@
         <div class="ctl">
           <div class="ctl-year"><span class="ctl-k">회차</span><div class="seg yseg" id="siRound">${exams().map(e => `<button data-r="${e.round}">제${e.round}회<small>(${e.year})</small></button>`).join('')}</div></div>
           <div class="ctl-opt">
-            <div class="ctl-g"><span class="ctl-k">보기</span><div class="seg sub" id="siView"><button data-v="round">회차별 비교</button><button data-v="school">학교별 추이</button></div></div>
+            <div class="ctl-g"><span class="ctl-k">보기</span><div class="seg sub" id="siView"><button data-v="round">25개교 비교</button><button data-v="school">학교별 추이</button></div></div>
             <select class="select" id="siSchool" aria-label="학교 선택">${schools().map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select>
           </div>
         </div>
@@ -181,7 +181,7 @@
       </div>
       <div class="card"><div class="scroll"><table class="grid" id="siTable"><thead><tr>${th}</tr></thead><tbody>${body}${totRow}</tbody></table></div></div>
       <p class="hint">머리글을 누르면 정렬한다. 좁은 화면에서는 입학정원·누적 칸을 숨긴다. 학교 이름을 누르면 그 학교의 회차별 추이로 간다. 순위는 합격률 기준이다.</p>
-      <div class="card pad" style="margin-top:12px"><h3>제${e.round}회 학교별 합격률 <span class="h3s">점선 = 전체 합격률 ${p2(tot.rate)}%</span></h3><div class="cv si-tall"><canvas id="siRoundChart"></canvas></div></div>`;
+      <div class="card pad" style="margin-top:12px"><h3>제${e.round}회 25개교 합격률 비교 <span class="h3s">점선 = 전체 합격률 ${p2(tot.rate)}%</span></h3><div class="cv si-tall"><canvas id="siRoundChart"></canvas></div></div>`;
     drawRoundChart(byRate, tot.rate);
   }
 
