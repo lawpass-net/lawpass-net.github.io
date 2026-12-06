@@ -46,7 +46,7 @@ window.SITE_CONFIG = {
       enabled: false,
       shareButton: false,
       from: 'short',
-      sub: { '추합': '', '입결': 'result', '경쟁률': 'rate', '학교정보': 'info' },
+      sub: { '추합': 'chuhap', '입결': 'result', '경쟁률': 'rate', '학교정보': 'info' },
       codes: {
         '강원대학교': 'kangwon', '건국대학교': 'konkuk', '경북대학교': 'knu', '경희대학교': 'khu', '고려대학교': 'korea',
         '동아대학교': 'donga', '부산대학교': 'pusan', '서강대학교': 'sogang', '서울대학교': 'snu', '서울시립대학교': 'uos',

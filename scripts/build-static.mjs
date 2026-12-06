@@ -389,7 +389,8 @@ for (const tab of SP.tabs) {
   }
 }
 // ---------- 공유용 영문 짧은 주소(이동 페이지, config.staticPages.shortLinks) ----------
-// 각 폴더의 index.html: meta refresh 0 + location.replace, canonical = 한글 대상 주소, noindex, og는 대상과 같게(카톡 미리보기). sitemap에는 넣지 않는다.
+// /{코드}/{chuhap|result|rate|info}/index.html: meta refresh 0 + location.replace, canonical = 한글 대상 주소, noindex, og는 대상과 같게(카톡 미리보기). sitemap에는 넣지 않는다.
+// /{코드}/index.html: 이동하지 않는 학교 안내 페이지(noindex, 탭 4개 링크).
 const shortOut = [];
 if (SL.enabled) {
   const used = new Set(['css', 'js', 'data', 'img', 'scripts', '_PM', '_mockup', '.github', ...Object.keys(TABS)]);
@@ -433,6 +434,53 @@ if (SL.enabled) {
       writeFileSync(dir + '/index.html', html);
       shortOut.push('/' + dir);
     }
+    // 학교 안내 페이지(꼬리말 없는 /{코드})
+    const LAND = { '추합': '연도별 추가합격 인원', '입결': '합격자 정량·출신 분석', '경쟁률': '모집·지원 인원', '학교정보': '변시 합격률·등록금·장학금·실질 부담률' };
+    const nm = `${SHORT[school]} 로스쿨`;
+    const items = SP.tabs.filter(t => existsSync(`./${t}/${SHORT[school]}/index.html`))
+      .map(t => `<li><a href="${encodeURI(`/${t}/${SHORT[school]}/`)}"><b>${esc(TABS[t].label)}</b><span>${esc(LAND[t] || '')} ›</span></a></li>`).join('\n');
+    const ld = `${school} 법학전문대학원의 추가합격·입시 결과·경쟁률·변호사시험 합격률과 등록금을 한곳에서 본다. 박도현 변호사의 로스쿨 입시 종합 정보 Lawpass.net.`;
+    writeFileSync(code + '/index.html', `<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(nm)}</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="${esc(ld)}">
+<meta property="og:title" content="${esc(nm)} 입시 정보 · Lawpass.net">
+<meta property="og:description" content="${esc(ld)}">
+<meta property="og:url" content="https://lawpass.net/${code}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lawpass.net">
+<meta property="og:image" content="https://lawpass.net/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#f6f4ef;color:#24303a}
+.w{max-width:560px;margin:0 auto;padding:28px 18px 40px}
+.b{display:inline-block;color:#24303a;text-decoration:none;font-weight:800;font-size:18px}.b i{font-style:normal;color:#8a5a2b}
+h1{font-size:26px;margin:22px 0 4px}p{margin:0 0 18px;color:#5d6670;font-size:14px;line-height:1.6}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li a{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;background:#fff;border:1px solid #ddd6ca;border-radius:10px;color:#24303a;text-decoration:none;font-size:16px}
+li a:hover{border-color:#24303a}li span{color:#8a5a2b;font-size:13px}
+.f{margin-top:26px;font-size:12px;color:#8a929a}.f a{color:inherit}
+@media (prefers-color-scheme:dark){body{background:#1c2127;color:#e6e8ea}.b{color:#e6e8ea}li a{background:#252c33;border-color:#3a434c;color:#e6e8ea}p{color:#a9b1b9}}
+</style>
+</head>
+<body><div class="w">
+<a class="b" href="/">Lawpass<i>.net</i></a>
+<h1>${esc(nm)}</h1>
+<p>${esc(school)} 법학전문대학원 입시 정보다. 볼 항목을 골라 주세요.</p>
+<ul>
+${items}
+</ul>
+<div class="f">박도현 변호사의 로스쿨 입시 종합 정보 · <a href="/">lawpass.net</a></div>
+</div></body>
+</html>
+`);
+    shortOut.push('/' + code);
   }
   writeFileSync('data/short-links.json', JSON.stringify(shortOut) + '\n');
 }
@@ -441,7 +489,7 @@ else if (existsSync('data/short-links.json')) {   // 껐으면 지난번에 만�
   new Set(old.map(p => p.split('/')[1])).forEach(c => { if (/^[a-z0-9-]+$/.test(c) && !TABS[c]) rmSync(c, { recursive: true, force: true }); });
   rmSync('data/short-links.json', { force: true });
 }
-console.log('짧은 주소', SL.enabled ? shortOut.length + '개' : '꺼짐(config.staticPages.shortLinks.enabled)');
+console.log('짧은 주소', SL.enabled ? shortOut.length + '개(이동 + 학교 안내)' : '꺼짐(config.staticPages.shortLinks.enabled)');
 
 writeFileSync('data/static-pages.json', JSON.stringify(out, null, 0) + '\n');   // build-feed.mjs가 sitemap에 넣는다
 console.log('정적 페이지', out.length, '개');
