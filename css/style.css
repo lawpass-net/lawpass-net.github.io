@@ -441,3 +441,11 @@ details.pd-how code{background:var(--surface-2);border-radius:4px;padding:0 4px}
 .lp-cap{width:max-content!important;max-width:none!important;overflow:visible!important}
 .lp-cap .scroll,.lp-cap.scroll{overflow:visible!important;max-height:none!important}
 .lp-cap th,.lp-cap td{position:static!important}
+/* 검색 노출 보완(2026.12.06): 페이지 h1은 머리글 로고, 탭 제목은 h2(겉모습은 그대로), 하단 사이트 소개 */
+.brand-h{display:contents}
+.head h2{display:flex;align-items:center;gap:12px;font-size:clamp(27px,4.2vw,38px);font-weight:900;margin:0 0 26px;letter-spacing:-.03em;line-height:1.2}
+.head h2::before{content:'';flex:none;width:7px;height:.95em;border-radius:4px;background:var(--accent)}
+.about{color:var(--ink-dim);font-size:12.5px;line-height:1.65;padding-top:10px;padding-bottom:6px}
+.about h2{font-size:13px;margin:0 0 4px;color:var(--ink-dim)}
+.about p{margin:0 0 4px}.about ul{margin:0 0 4px;padding-left:18px}
+.about .about-sch{font-size:12px}

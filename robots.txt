@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://lawpass.net/sitemap.xml
+# RSS: https://lawpass.net/rss.xml
