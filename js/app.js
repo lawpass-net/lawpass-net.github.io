@@ -676,7 +676,122 @@
       ctx.restore();
     }
   });
+  // 그래프 가운데 반투명 표시: 막대·선보다 먼저(뒤에) 그려 값을 가리지 않는다. 높은 그래프는 1/3·2/3 지점에 두 번.
+  const wmQ = new URLSearchParams(location.search).get('wm');   // 농도 점검용(?wm=0.05)
+  Chart.register({
+    id: 'lpWatermark',
+    beforeDatasetsDraw(c) {
+      const { ctx, chartArea: a } = c; if (!a || a.width < 60) return;
+      const dark = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+      const scatter = ['scatter', 'bubble'].includes(c.config.type);
+      let alpha = wmQ ? +wmQ : (dark ? .09 : .07);
+      if (scatter && !wmQ) alpha = dark ? .07 : .05;
+      const size = Math.max(18, Math.min(48, Math.round(a.width / 14)));
+      const ys = a.height >= 360 ? [a.top + a.height / 3, a.top + a.height * 2 / 3] : [a.top + a.height / 2];
+      ctx.save();
+      ctx.beginPath(); ctx.rect(a.left, a.top, a.width, a.height); ctx.clip();
+      ctx.font = `800 ${size}px Pretendard, "Pretendard Variable", sans-serif`;
+      ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#222';
+      ctx.globalAlpha = alpha; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ys.forEach(y => { ctx.save(); ctx.translate(a.left + a.width / 2, y); ctx.rotate(-20 * Math.PI / 180); ctx.fillText('Lawpass.net · 박도현 변호사', 0, 0); ctx.restore(); });
+      ctx.restore();
+    }
+  });
+  // 해석에 꼭 필요한 곳에 출처: 범례가 있으면 범례 끝 회색 항목, 없으면 X축 제목 끝. 그래프를 만들기 전(beforeInit)에 설정을 고친다.
+  const SRC = '출처 Lawpass.net', SRC_C = '#9a948a';
+  Chart.register({
+    id: 'lpSource',
+    beforeInit(c) {
+      const o = c.config.options; if (!o || o._lpSrc) return; o._lpSrc = true;
+      const P = o.plugins || (o.plugins = {}), L = P.legend || (P.legend = {});
+      if (L.display !== false) {
+        const lab = L.labels || (L.labels = {}), D = Chart.defaults.plugins.legend;
+        const gen = lab.generateLabels || D.labels.generateLabels, click = L.onClick || D.onClick;
+        lab.generateLabels = ch => [...gen(ch), { text: SRC, fillStyle: 'rgba(0,0,0,0)', strokeStyle: 'rgba(0,0,0,0)', lineWidth: 0, fontColor: SRC_C, pointStyle: false, hidden: false, datasetIndex: -1, index: -1, _lp: true }];
+        L.onClick = function (e, item, lg) { if (item && item._lp) return; return click.call(this, e, item, lg); };
+        return;
+      }
+      if (!['bar', 'line', 'scatter', 'bubble'].includes(c.config.type)) return;
+      const S = o.scales || (o.scales = {}), ax = S.x && S.x.display === false && S.y ? S.y : (S.x || (S.x = {}));
+      const t = ax.title || (ax.title = {});
+      if (t.display && t.text) { if (!String(t.text).includes('Lawpass.net')) t.text = t.text + ' · ' + SRC; }
+      else Object.assign(t, { display: true, text: SRC, color: SRC_C, font: { size: 11 } });
+    }
+  });
   }
+
+  // 표 머리글 첫 칸에 둘째 줄로 작은 'Lawpass.net'(머리글이 고정이라 어디를 찍어도 같이 찍힌다). 모든 탭의 표에 자동으로 붙인다.
+  (function tableSource() {
+    const stamp = () => document.querySelectorAll('main table thead tr:first-child > th:first-child:not([data-lp])').forEach(th => {
+      th.dataset.lp = '1'; th.insertAdjacentHTML('beforeend', '<span class="lp-src">Lawpass.net</span>');
+    });
+    stamp();
+    let q = false;
+    new MutationObserver(() => { if (!q) { q = true; requestAnimationFrame(() => { q = false; stamp(); }); } }).observe(document.querySelector('main') || document.body, { childList: true, subtree: true });
+  })();
+
+  // 글자를 복사하면(탭 안, 20자 이상) 끝에 출처를 붙인다. 입력칸·선택 상자 안 복사는 건드리지 않는다.
+  document.addEventListener('copy', e => {
+    const a = document.activeElement;
+    if (a && (a.matches('input, textarea, select') || a.isContentEditable)) return;
+    const sel = window.getSelection(); if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+    const node = sel.getRangeAt(0).commonAncestorContainer, el = node.nodeType === 1 ? node : node.parentElement;
+    const tab = el && el.closest('.tab'); if (!tab) return;
+    const text = sel.toString(); if (text.trim().length < 20 || !e.clipboardData) return;
+    const box = document.createElement('div'); box.appendChild(sel.getRangeAt(0).cloneContents());
+    const url = location.href, src = `출처: Lawpass.net(박도현 변호사) ${decodeURI(url)}`;
+    e.clipboardData.setData('text/plain', text + '\n\n' + src);
+    e.clipboardData.setData('text/html', box.innerHTML + `<p>출처: Lawpass.net(박도현 변호사) <a href="${esc(url)}">${esc(decodeURI(url))}</a></p>`);
+    e.preventDefault();
+    track('content_copy', { tab: tab.id.replace(/^tab-/, '') });
+  });
+
+  // 그래프 '이미지로 저장': 제목 + 그래프 + 출처 띠를 한 장으로 묶어 PNG로 내려받는다.
+  (function imageSave() {
+    const ymd = (d = new Date()) => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')];
+    function where() {
+      const parts = decodeURIComponent(location.hash.slice(1)).split('/').filter(Boolean);
+      const tab = parts[0] || (document.querySelector('.tab.on') || {}).id?.replace(/^tab-/, '') || 'chuhap';
+      const year = parts.find(p => /^\d{4}$/.test(p)) || '', school = parts.find(p => /[가-힣]/.test(p) && !/^[가나]군$|^합계$/.test(p)) || '';
+      const view = parts.slice(1).find(p => /^[a-z_]+$/.test(p)) || '';
+      return { tab, year, school, view };
+    }
+    function titleOf(cv) {
+      const card = cv.closest('.card, .an-sec, section');
+      const h = cv.closest('.an-comp') ? cv.closest('.an-sec')?.querySelector('h3, h4') : card?.querySelector('h3, h2');
+      return (h ? h.textContent : document.title).replace(/\s+/g, ' ').trim();
+    }
+    function save(cv) {
+      const src = cv.querySelector('canvas'); if (!src) return;
+      const css = getComputedStyle(document.documentElement), ink = css.getPropertyValue('--ink').trim() || '#222';
+      const bg = css.getPropertyValue('--surface').trim() || '#fff', dim = css.getPropertyValue('--ink-dim').trim() || '#666';
+      const s = src.width / (src.clientWidth || src.width), pad = 20 * s, tH = 30 * s, fH = 30 * s;
+      const out = document.createElement('canvas'); out.width = src.width + pad * 2; out.height = src.height + pad * 2 + tH + fH;
+      const x = out.getContext('2d');
+      x.fillStyle = bg; x.fillRect(0, 0, out.width, out.height);
+      x.fillStyle = ink; x.font = `800 ${18 * s}px Pretendard, "Pretendard Variable", sans-serif`; x.textBaseline = 'top';
+      x.fillText(titleOf(cv), pad, pad);
+      x.drawImage(src, pad, pad + tH);
+      const d = ymd(), fy = pad + tH + src.height + 8 * s;
+      x.fillStyle = dim; x.fillRect(pad, fy - 4 * s, out.width - pad * 2, Math.max(1, s));
+      x.font = `500 ${12 * s}px Pretendard, "Pretendard Variable", sans-serif`;
+      x.fillText(`출처: Lawpass.net(박도현 변호사) · ${decodeURI(location.href)} · ${d.join('.')} 기준`, pad, fy + 2 * s, out.width - pad * 2);
+      const w = where(), name = ['lawpass', w.tab, w.year || w.school, d.join('')].filter(Boolean).join('_').replace(/[\\/:*?"<>|\s]+/g, '') + '.png';
+      out.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
+      track('image_save', { tab: w.tab, view: w.view, year: w.year, school: w.school, kind: 'chart' });
+    }
+    const add = () => document.querySelectorAll('main .cv:not([data-lps])').forEach(cv => {
+      if (!cv.querySelector('canvas')) return;
+      cv.dataset.lps = '1';
+      const row = document.createElement('div'); row.className = 'lp-save-row';
+      row.innerHTML = '<button type="button" class="lp-save" title="출처를 붙여 그림 파일로 저장">⤓ 이미지</button>';
+      row.firstChild.addEventListener('click', () => save(cv));
+      cv.before(row);
+    });
+    add();
+    let q = false;
+    new MutationObserver(() => { if (!q) { q = true; requestAnimationFrame(() => { q = false; add(); }); } }).observe(document.querySelector('main') || document.body, { childList: true, subtree: true });
+  })();
 
   // ---------------- 카운트다운 ----------------
   (function countdown() {
