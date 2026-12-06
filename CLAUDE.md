@@ -98,11 +98,14 @@ data/cafe-notice.json   카페 공지 목록(자동 생성, 직접 고치지 말
 img/                    배너 이미지, og.png(1200×630 공유 미리보기 그림)
 scripts/fetch-cafe.mjs  카페 공지 수집(Actions가 실행)
 scripts/sync-from-sheet.mjs  시트 → 저장본 CSV·verified.json 재생성
+scripts/xlsx-to-sheet-json.py  시트 xlsx(키 없이 내려받음) → sync-from-sheet.mjs가 읽는 시트 JSON(글자색·수식 계산값 포함)
+scripts/check-sheet.mjs  시트 JSON 점검(탭 수 = config.years, 탭마다 '학교명' 머리글·학교 20개 이상). 실패하면 저장본을 덮지 않는다
 scripts/check-predict.js  예측 계산 점검(node scripts/check-predict.js [--json])
 scripts/build-compet.py  협의회 원서접수 마감현황 엑셀 → data/compet.json(원본 폴더 1_Post_LEET\{연도}\경쟁률, MIN_YEAR=2023)
 scripts/build-static.mjs  검색 노출용 정적 페이지 104개(chuhap/·result/·rate/·info/·{학교 코드}/ 폴더, 생성 전용이라 직접 고치지 말 것) + 학교 안내 25개 + 404.html + data/static-pages.json(주소 목록)
 scripts/build-feed.mjs  rss.xml + sitemap.xml(둘 다 첫 화면 + 정적 페이지 104개 = 105건, lawpass.net 주소만. lastmod = 사이트 파일 마지막 커밋 날짜)
 .github/workflows/cafe-notice.yml  1시간마다(매시 17분 UTC) 카페 공지 갱신 → build-feed.mjs, 수동 실행 가능
+.github/workflows/sheet-sync.yml  1시간마다(매시 47분 UTC) 시트 xlsx → 점검 → 저장본·verified.json, 바뀌면 check-predict·build-static·build-feed까지 돌려 커밋(API 키·비밀값 없음), 수동 실행 가능
 .github/workflows/static-pages.yml  data·index.html·config·생성 스크립트 변경 푸시 때와 매일 04:37(KST) build-static.mjs → build-feed.mjs, 봇이 커밋
 chuhap/ result/ rate/ info/ {학교 코드}/  정적 페이지·학교 안내(자동 생성) · 404.html · rss.xml · sitemap.xml(자동 생성)
 CNAME                   lawpass.net
@@ -165,7 +168,7 @@ googlef1cb54abcc3f57bf.html  구글 Search Console 소유 확인, 지우지 말 
 ## 5. 자주 하는 작업
 
 - **새 학년도(예: 2027) 추가**: 시트에 탭을 만들면 gid 확인 → `config.js` years 맨 위에 `{ year: 2027, gid: ... }` 추가, `report.sheet` 링크의 gid도 새 탭으로 변경 → `data/2027.csv` 저장본 생성.
-- **저장본·빨간 글자 갱신**: Sheets 커넥터 `get_spreadsheet`(includeGridData, 위 fields) 결과 파일로 `node scripts/sync-from-sheet.mjs <파일>` 실행. CSV 줄바꿈 방식만 달라져도 diff가 크게 나므로 내용 변화가 없으면 커밋하지 않는다.
+- **저장본·빨간 글자 갱신(2026.12.06부터 자동)**: 시트를 고치면 **1시간 안에 사이트에 자동 반영된다**(sheet-sync.yml, 매시 47분 UTC). 시트를 키 없이 `export?format=xlsx`로 받아 글자색까지 읽으므로, 시트는 '링크가 있는 모든 사용자 보기' 공유를 유지해야 한다. 바로 반영하려면 작업(Actions) 탭 → "시트 저장본 갱신" → 워크플로 실행. 봇 커밋이 생기므로 푸시 전에 `git pull --rebase`. 로컬에서 돌릴 때는 xlsx를 받아 `python scripts/xlsx-to-sheet-json.py <xlsx> <json> && node scripts/check-sheet.mjs <json> && node scripts/sync-from-sheet.mjs <json>`(Sheets 커넥터 `get_spreadsheet` 결과 파일도 sync-from-sheet.mjs가 그대로 읽는다).
 - **실시간 연결**: 시트에서 파일 → 공유 → 웹에 게시 → 전체 문서·쉼표로 구분된 값(.csv) 게시 후, 주소의 `/d/e/` 뒤 값(2PACX-...)을 `config.js`의 `publishedId`에 넣는다. ⚠️ 현재 **비어 있다 → 사이트는 저장본(2026.11.27 기준)을 보여주는 중**. `gviz/tq` 주소는 글자 섞인 칸(4+ 등)을 빈칸으로 바꾸므로 쓰지 않는다.
 - **배너 추가·교체**: 원본은 `E:\OneDrive_SH\1_Post_LEET\2026\홍보\이미지\배너_정사각_1080_*.png`·`배너_가로_2000x400_*.png`(생성 스크립트 `_배너제작\make4.py`, 파일 이름 고정) → `img/banners/sq-{key}.png`·`wide-{key}.png`로 복사하고 `config.banners`에 key를 추가.
 - **바로가기 링크**: `config.links` 수정.
