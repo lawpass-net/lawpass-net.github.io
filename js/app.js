@@ -684,8 +684,8 @@
       const { ctx, chartArea: a } = c; if (!a || a.width < 60) return;
       const dark = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
       const scatter = ['scatter', 'bubble'].includes(c.config.type);
-      let alpha = wmQ ? +wmQ : (dark ? .09 : .07);
-      if (scatter && !wmQ) alpha = dark ? .07 : .05;
+      let alpha = wmQ ? +wmQ : (dark ? .12 : .10);
+      if (scatter && !wmQ) alpha = dark ? .09 : .07;
       const size = Math.max(18, Math.min(48, Math.round(a.width / 14)));
       const ys = a.height >= 360 ? [a.top + a.height / 3, a.top + a.height * 2 / 3] : [a.top + a.height / 2];
       ctx.save();
@@ -754,40 +754,84 @@
       const tab = parts[0] || (document.querySelector('.tab.on') || {}).id?.replace(/^tab-/, '') || 'chuhap';
       const year = parts.find(p => /^\d{4}$/.test(p)) || '', school = parts.find(p => /[가-힣]/.test(p) && !/^[가나]군$|^합계$/.test(p)) || '';
       const view = parts.slice(1).find(p => /^[a-z_]+$/.test(p)) || '';
-      return { tab, year, school, view };
+      let y = year;   // 주소에 학년도가 없으면(#chuhap) 고른 학년도 버튼에서 읽는다
+      if (!y && !school) { const on = document.querySelector('section.tab.on .ctl:not([hidden]) .ctl-year .on'); y = (on && (on.textContent.match(/\d{4}/) || [])[0]) || ''; }
+      return { tab, year: y, school, view };
     }
-    function titleOf(cv) {
-      const card = cv.closest('.card, .an-sec, section');
-      const h = cv.closest('.an-comp') ? cv.closest('.an-sec')?.querySelector('h3, h4') : card?.querySelector('h3, h2');
-      return (h ? h.textContent : document.title).replace(/\s+/g, ' ').trim();
+    function titleOf(el) {
+      if (el.closest('.an-comp')) return clean(el.closest('.an-sec')?.querySelector('h3, h4'));
+      const own = el.closest('.card')?.querySelector('h3, h2'); if (own) return clean(own);
+      for (let n = el; n && !n.matches('section.tab'); n = n.parentElement) {   // 표 바로 위 제목을 찾는다
+        for (let p = n.previousElementSibling; p; p = p.previousElementSibling) {
+          const h = p.matches('h2, h3, h4') ? p : [...p.querySelectorAll('h2, h3, h4')].pop(); if (h) return clean(h);
+        }
+      }
+      const w = where(), tabName = clean(document.querySelector('nav .on, .tabs .on')) || document.title;
+      return [w.year && w.year + '학년도', w.school, tabName].filter(Boolean).join(' ');
     }
-    function save(cv) {
-      const src = cv.querySelector('canvas'); if (!src) return;
+    function clean(h) { return h ? h.textContent.replace(/\s+/g, ' ').trim() : ''; }
+    // 그림(canvas) 위에 제목, 아래에 출처 띠를 붙여 내려받는다
+    function compose(src, s, title, kind) {
       const css = getComputedStyle(document.documentElement), ink = css.getPropertyValue('--ink').trim() || '#222';
       const bg = css.getPropertyValue('--surface').trim() || '#fff', dim = css.getPropertyValue('--ink-dim').trim() || '#666';
-      const s = src.width / (src.clientWidth || src.width), pad = 20 * s, tH = 30 * s, fH = 30 * s;
+      const pad = 20 * s, tH = 30 * s, fH = 30 * s;
       const out = document.createElement('canvas'); out.width = src.width + pad * 2; out.height = src.height + pad * 2 + tH + fH;
       const x = out.getContext('2d');
       x.fillStyle = bg; x.fillRect(0, 0, out.width, out.height);
       x.fillStyle = ink; x.font = `800 ${18 * s}px Pretendard, "Pretendard Variable", sans-serif`; x.textBaseline = 'top';
-      x.fillText(titleOf(cv), pad, pad);
+      x.fillText(title, pad, pad);
       x.drawImage(src, pad, pad + tH);
       const d = ymd(), fy = pad + tH + src.height + 8 * s;
       x.fillStyle = dim; x.fillRect(pad, fy - 4 * s, out.width - pad * 2, Math.max(1, s));
       x.font = `500 ${12 * s}px Pretendard, "Pretendard Variable", sans-serif`;
       x.fillText(`출처: Lawpass.net(박도현 변호사) · ${decodeURI(location.href)} · ${d.join('.')} 기준`, pad, fy + 2 * s, out.width - pad * 2);
-      const w = where(), name = ['lawpass', w.tab, w.year || w.school, d.join('')].filter(Boolean).join('_').replace(/[\\/:*?"<>|\s]+/g, '') + '.png';
+      const w = where(), name = ['lawpass', w.tab, w.year || w.school, d.join('')].filter(Boolean).join('_').replace(/[\/:*?"<>|\s]+/g, '') + '.png';
       out.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
-      track('image_save', { tab: w.tab, view: w.view, year: w.year, school: w.school, kind: 'chart' });
+      track('image_save', { tab: w.tab, view: w.view, year: w.year, school: w.school, kind });
     }
-    const add = () => document.querySelectorAll('main .cv:not([data-lps])').forEach(cv => {
-      if (!cv.querySelector('canvas')) return;
-      cv.dataset.lps = '1';
+    function saveChart(cv) {
+      const src = cv.querySelector('canvas'); if (!src) return;
+      compose(src, src.width / (src.clientWidth || src.width), titleOf(cv), 'chart');
+    }
+    // 표: html2canvas를 누를 때만 불러온다. 가로로 넘치는 표는 스크롤 상자를 잠시 펼쳐 전체 폭을 찍는다.
+    let h2c;
+    const loadH2C = () => h2c || (h2c = new Promise((ok, no) => {
+      const fn = () => { const f = window.html2canvas; return typeof f === 'function' ? f : f && (f.default || f.html2canvas); };
+      if (fn()) return ok(fn());
+      const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/html2canvas-pro@2.6.6/dist/html2canvas-pro.min.js';
+      sc.onload = () => fn() ? ok(fn()) : no(new Error('html2canvas')); sc.onerror = () => { h2c = null; no(new Error('html2canvas')); }; document.head.appendChild(sc);
+    }));
+    async function saveTable(box, btn) {
+      const label = btn.textContent; btn.disabled = true; btn.textContent = '만드는 중…';
+      try {
+        const html2canvas = await loadH2C(), s = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+        const bg = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim() || '#fff';
+        box.classList.add('lp-cap');
+        const cap = await html2canvas(box, { backgroundColor: bg, scale: s, logging: false, windowWidth: Math.max(innerWidth, box.scrollWidth + 40),
+          ignoreElements: el => el.classList && el.classList.contains('lp-save-row') });
+        box.classList.remove('lp-cap');
+        const t = titleOf(box), w = where();   // 제목에 학년도·학교가 없으면 앞에 붙인다(입결분석 '정량' → '2024학년도 서울대학교 정량')
+        compose(cap, s, [w.year && !t.includes(w.year) && w.year + '학년도', w.school && !t.includes(w.school) && w.school, t].filter(Boolean).join(' '), 'table');
+      } catch (e) { box.classList.remove('lp-cap'); console.error(e); alert('이미지를 만들지 못했다. 잠시 뒤 다시 눌러 주세요.'); }
+      btn.disabled = false; btn.textContent = label;
+    }
+    const button = fn => {
       const row = document.createElement('div'); row.className = 'lp-save-row';
       row.innerHTML = '<button type="button" class="lp-save" title="출처를 붙여 그림 파일로 저장">⤓ 이미지</button>';
-      row.firstChild.addEventListener('click', () => save(cv));
-      cv.before(row);
-    });
+      row.firstChild.addEventListener('click', e => fn(e.currentTarget));
+      return row;
+    };
+    const add = () => {
+      document.querySelectorAll('main .cv:not([data-lps])').forEach(cv => {
+        if (!cv.querySelector('canvas')) return;
+        cv.dataset.lps = '1'; cv.before(button(() => saveChart(cv)));
+      });
+      document.querySelectorAll('main section.tab table').forEach(t => {
+        if (t.closest('.cv') || !t.querySelector('tbody tr')) return;
+        const box = t.closest('.an-tw') || t.closest('.card'); if (!box || box.dataset.lps) return;
+        box.dataset.lps = '1'; box.before(button(btn => saveTable(box, btn)));
+      });
+    };
     add();
     let q = false;
     new MutationObserver(() => { if (!q) { q = true; requestAnimationFrame(() => { q = false; add(); }); } }).observe(document.querySelector('main') || document.body, { childList: true, subtree: true });

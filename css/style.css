@@ -437,3 +437,7 @@ details.pd-how code{background:var(--surface-2);border-radius:4px;padding:0 4px}
 .lp-save-row{display:flex;justify-content:flex-end;margin:0 0 2px}
 .lp-save{font:inherit;font-size:12px;line-height:1;padding:5px 8px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--ink-dim);cursor:pointer}
 .lp-save:hover{color:var(--ink);border-color:var(--ink-dim)}
+/* 표 이미지 저장 중: 스크롤 상자를 펼치고 고정 머리글·열을 풀어 전체를 찍는다 */
+.lp-cap{width:max-content!important;max-width:none!important;overflow:visible!important}
+.lp-cap .scroll,.lp-cap.scroll{overflow:visible!important;max-height:none!important}
+.lp-cap th,.lp-cap td{position:static!important}
