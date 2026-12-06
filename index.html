@@ -55,17 +55,18 @@
       </div>
     </div>
 
-    <div class="bar">
-      <div class="seg" id="yearSeg"></div>
-    </div>
-    <div class="bar">
-      <div class="seg" id="groupSeg">
-        <button data-g="all" class="on">전체</button><button data-g="가군">가군</button><button data-g="나군">나군</button>
+    <!-- 선택 2단 구성: ① 학년도 → ② 옵션 상자(군 → 보기 → 검색) -->
+    <div class="ctl">
+      <div class="ctl-year"><span class="ctl-k">학년도</span><div class="seg" id="yearSeg"></div></div>
+      <div class="ctl-opt">
+        <div class="ctl-g"><span class="ctl-k">군</span><div class="seg sub" id="groupSeg">
+          <button data-g="all" class="on">전체</button><button data-g="가군">가군</button><button data-g="나군">나군</button>
+        </div></div>
+        <div class="ctl-g"><span class="ctl-k">보기</span><div class="seg sub" id="viewSeg">
+          <button data-v="table" class="on">표</button><button data-v="school">학교별 추이</button><button data-v="compare">학교 비교</button><button data-v="predict" id="pdBtn"><span class="full">예측</span><span class="shortl">예측</span></button>
+        </div></div>
+        <input id="q" class="search" placeholder="학교 검색">
       </div>
-      <div class="seg" id="viewSeg">
-        <button data-v="table" class="on">표</button><button data-v="school">학교별 추이</button><button data-v="compare">학교 비교</button><button data-v="predict" id="pdBtn"><span class="full">예측</span><span class="shortl">예측</span></button>
-      </div>
-      <input id="q" class="search" placeholder="학교 검색">
     </div>
 
     <div id="view-table" class="view on">

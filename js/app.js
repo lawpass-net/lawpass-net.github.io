@@ -197,9 +197,23 @@
   const cell = v => v && v.raw ? (v.verified ? `<span class="vf" title="정보공개청구로 확인한 값">${esc(v.raw)}</span>` : esc(v.raw)) : '<span class="empty">·</span>';
   const noteHtml = s => s.noteVerified ? `<span class="vf">${esc(s.note)}</span>` : esc(s.note);
 
+  // 옵션 상자 꼭지를 고른 학년도 버튼 아래로 옮긴다(예측 보기에서는 숨김)
+  function placeCaret() {
+    const box = $('.ctl-opt'), on = $('#yearSeg button.on');
+    if (!box) return;
+    if (!on || state.view === 'predict') { box.style.setProperty('--caret', 'none'); return; }
+    const x = on.getBoundingClientRect(), bx = box.getBoundingClientRect();
+    const c = x.left + x.width / 2 - bx.left - 6;
+    box.style.setProperty('--caret', c < 8 || c > bx.width - 20 ? 'none' : 'block');
+    box.style.setProperty('--caret-x', c + 'px');
+  }
+  window.addEventListener('resize', () => placeCaret());
+  if ($('#yearSeg')) $('#yearSeg').addEventListener('scroll', () => placeCaret(), { passive: true });
+
   function render() {
     document.querySelectorAll('#tab-chuhap .view').forEach(v => v.classList.toggle('on', v.id === 'view-' + state.view));
     $('#yearSeg').classList.toggle('dim', state.view === 'predict');   // 예측 보기는 여러 해 묶음이라 연도 선택이 의미 없다
+    placeCaret();
     renderTable();
     if (state.view === 'school') renderSchoolHist();
     if (state.view === 'predict') renderPredict(); else pdLastKey = '';
