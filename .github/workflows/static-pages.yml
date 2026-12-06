@@ -40,7 +40,7 @@ jobs:
         run: node scripts/build-feed.mjs
       - name: 바뀐 내용 저장
         run: |
-          git add -A 추합 입결 경쟁률 학교정보 data/static-pages.json sitemap.xml rss.xml
+          git add -A   # 정적 페이지 폴더, 짧은 주소 이동 페이지, data/static-pages.json·short-links.json, sitemap·rss
           if git diff --cached --quiet; then
             echo "변경 없음"
           else

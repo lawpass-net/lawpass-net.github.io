@@ -870,6 +870,14 @@
     new MutationObserver(() => { if (!q) { q = true; requestAnimationFrame(() => { q = false; add(); }); } }).observe(document.querySelector('main') || document.body, { childList: true, subtree: true });
   })();
 
+  // 정적 페이지 요약 카드의 '공유 링크 복사'(config.staticPages.shortLinks.shareButton일 때만 버튼이 있다)
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.ss-share'); if (!b) return;
+    const u = b.dataset.url, done = () => { const t = b.textContent; b.textContent = '✓ 복사했다'; setTimeout(() => { b.textContent = t; }, 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(done, () => prompt('주소를 복사해 주세요', u));
+    else prompt('주소를 복사해 주세요', u);
+  });
+
   // ---------------- 카운트다운 ----------------
   (function countdown() {
     const cfg = C.countdown, box = $('#countdown'); if (!cfg || !box) return;

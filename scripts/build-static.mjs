@@ -105,10 +105,14 @@ function page({ tab, school, title, desc, card }) {
   return { path, html: h };
 }
 // 요약 카드 아래 길: 같은 탭 다른 학교 25개, 같은 학교 다른 탭(만든 탭만)
+const SL = Object.assign({}, SP.shortLinks || {});
+if (process.env.LP_SHORT === '1') SL.enabled = SL.shareButton = true;   // 로컬 점검용(배포 전 미리 보기)
+const shortUrl = (tab, school) => { const c = (SL.codes || {})[school]; if (!c) return ''; const sub = (SL.sub || {})[tab]; return `https://lawpass.net/${c}${sub ? '/' + sub : ''}`; };
 function navLinks(tab, school) {
+  const share = school && SL.shareButton && shortUrl(tab, school) ? `<p class="ss-share-row"><button type="button" class="ss-share" data-url="${esc(shortUrl(tab, school))}">🔗 공유 링크 복사</button> <span class="ss-share-u">${esc(shortUrl(tab, school).replace('https://', ''))}</span></p>` : '';
   const others = SCHOOLS.map(s => s === school ? `<b>${esc(SHORT[s])}</b>` : `<a href="${esc(`/${tab}/${SHORT[s]}/`)}">${esc(SHORT[s])}</a>`).join('');
   const same = school ? SP.tabs.filter(t => t !== tab).map(t => `<a href="${esc(`/${t}/${SHORT[school]}/`)}">${esc(SHORT[school])} ${esc(TABS[t].label)}</a>`).join('') : '';
-  return `<div class="ss-nav"><b class="ss-k">다른 학교 ${esc(TABS[tab].label)}</b><div class="ss-links">${others}</div></div>`
+  return share + `<div class="ss-nav"><b class="ss-k">다른 학교 ${esc(TABS[tab].label)}</b><div class="ss-links">${others}</div></div>`
     + (same ? `<div class="ss-nav"><b class="ss-k">${esc(SHORT[school])} 다른 정보</b><div class="ss-links">${same}</div></div>` : '');
 }
 const crumbNav = (tab, school) => `<nav class="ss-crumb" aria-label="현재 위치"><a href="/">Lawpass.net</a> › ${school ? `<a href="${esc(`/${tab}/`)}">${esc(tab)}</a> › ${esc(SHORT[school])}` : esc(tab)}</nav>`;
@@ -384,5 +388,60 @@ for (const tab of SP.tabs) {
     out.push(path);
   }
 }
+// ---------- 공유용 영문 짧은 주소(이동 페이지, config.staticPages.shortLinks) ----------
+// 각 폴더의 index.html: meta refresh 0 + location.replace, canonical = 한글 대상 주소, noindex, og는 대상과 같게(카톡 미리보기). sitemap에는 넣지 않는다.
+const shortOut = [];
+if (SL.enabled) {
+  const used = new Set(['css', 'js', 'data', 'img', 'scripts', '_PM', '_mockup', '.github', ...Object.keys(TABS)]);
+  for (const school of SCHOOLS) {
+    const code = (SL.codes || {})[school];
+    if (!code || !/^[a-z0-9-]+$/.test(code) || used.has(code)) throw new Error('짧은 주소 코드 확인: ' + school + ' ' + code);
+    used.add(code);
+    rmSync(code, { recursive: true, force: true });
+    for (const tab of SP.tabs) {
+      const sub = (SL.sub || {})[tab]; if (sub == null) continue;
+      const target = `/${tab}/${SHORT[school]}/`, f = '.' + target + 'index.html';
+      const th = readFileSync(f, 'utf8'), pick = re => (th.match(re) || [])[1] || '';
+      const title = pick(/<title>([^<]*)<\/title>/), desc = pick(/<meta name="description" content="([^"]*)">/);
+      const go = encodeURI(target) + '?from=' + encodeURIComponent(SL.from || 'short');
+      const html = `<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${title}</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="${url(target)}">
+<meta name="description" content="${desc}">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${desc}">
+<meta property="og:url" content="${url(target)}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lawpass.net">
+<meta property="og:image" content="https://lawpass.net/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="refresh" content="0; url=${go}">
+<script>location.replace(${JSON.stringify(go)} + location.hash);</script>
+</head>
+<body><p><a href="${go}">${esc(SHORT[school])} 로스쿨 ${esc(TABS[tab].label)} 화면으로 이동한다 ›</a></p></body>
+</html>
+`;
+      const dir = `${code}${sub ? '/' + sub : ''}`;
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(dir + '/index.html', html);
+      shortOut.push('/' + dir);
+    }
+  }
+  writeFileSync('data/short-links.json', JSON.stringify(shortOut) + '\n');
+}
+else if (existsSync('data/short-links.json')) {   // 껐으면 지난번에 만든 이동 페이지를 지운다
+  const old = JSON.parse(readFileSync('data/short-links.json', 'utf8'));
+  new Set(old.map(p => p.split('/')[1])).forEach(c => { if (/^[a-z0-9-]+$/.test(c) && !TABS[c]) rmSync(c, { recursive: true, force: true }); });
+  rmSync('data/short-links.json', { force: true });
+}
+console.log('짧은 주소', SL.enabled ? shortOut.length + '개' : '꺼짐(config.staticPages.shortLinks.enabled)');
+
 writeFileSync('data/static-pages.json', JSON.stringify(out, null, 0) + '\n');   // build-feed.mjs가 sitemap에 넣는다
 console.log('정적 페이지', out.length, '개');
