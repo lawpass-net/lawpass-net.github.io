@@ -55,10 +55,12 @@ a{color:inherit}
 @media(max-width:560px){.rbtn{font-size:16px;padding:15px}.report-btns{flex-basis:100%}}
 .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
 .bar + .bar{margin-bottom:22px}
-.seg{display:flex;gap:3px;background:var(--surface-2);padding:3px;border-radius:999px;flex-wrap:wrap}
-.seg button{border:0;background:transparent;color:var(--ink-dim);font:inherit;font-weight:600;font-size:15px;padding:7px 15px;border-radius:999px;cursor:pointer}
-.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
-#yearSeg button.on{background:var(--accent);color:var(--accent-ink)}
+/* 선택 막대: 흰 바탕 + 갈색 테두리로 본문과 구분, 고른 칸은 갈색 강조(2026-12-06 사용자 지시 '내비게이션이 눈에 안 띈다') */
+.seg{display:flex;gap:3px;background:var(--surface);padding:3px;border-radius:999px;flex-wrap:wrap;border:1.5px solid color-mix(in srgb,var(--accent) 45%,var(--surface));box-shadow:0 2px 6px color-mix(in srgb,var(--accent) 14%,transparent)}
+.seg button{border:0;background:transparent;color:var(--ink);font:inherit;font-weight:700;font-size:15px;padding:7px 15px;border-radius:999px;cursor:pointer;transition:background .12s}
+.seg button:hover:not(.on){background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
+.seg button.on{background:color-mix(in srgb,var(--accent) 18%,var(--surface));color:color-mix(in srgb,var(--accent) 80%,var(--ink));font-weight:800;box-shadow:inset 0 0 0 1.5px var(--accent)}
+#yearSeg button.on{background:var(--accent);color:var(--accent-ink);box-shadow:none}
 #yearSeg{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}
 #yearSeg button{white-space:nowrap}
 @media(max-width:560px){#yearSeg button{padding:6px 10px}#yearSeg button small{display:none}}
@@ -209,7 +211,7 @@ a.bn-link:hover img{filter:brightness(1.04)}
 }
 
 /* 입결분석 */
-.yseg button.on{background:var(--accent);color:var(--accent-ink)}
+.yseg button.on{background:var(--accent);color:var(--accent-ink);box-shadow:none}
 .yseg{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}
 .yseg button{white-space:nowrap}
 @media(max-width:560px){.yseg button{padding:6px 10px}.yseg button small{display:none}}
