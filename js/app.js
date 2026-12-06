@@ -7,7 +7,7 @@
   const track = (name, params) => { if (window.track) window.track(name, params); };  // GA4 이벤트(js/analytics.js)
 
   // ---------------- 정적 페이지(/추합/경희대/ 등) ↔ 해시 주소 ----------------
-  // 정적 페이지는 <html data-static-path="/추합/경희대/" data-static-hash="#chuhap/school/경희대학교">로 연다(scripts/build-static.mjs).
+  // 정적 페이지는 <html data-static-path="/khu/chuhap/"(영문, 한글이면 /추합/경희대/) data-static-hash="#chuhap/school/경희대학교">로 연다(scripts/build-static.mjs).
   // 해시가 없으면 그 해시로 화면을 그리고, 학교·탭을 바꾸면 경로도 그 화면의 정적 주소로 바꾼다(없으면 '/'). 루트(index.html)에서는 경로를 건드리지 않는다.
   const SPC = C.staticPages || {}, SP_SHORT = SPC.short || {}, BUILT = SPC.tabs || [];
   const TABDIR = { chuhap: '추합', analysis: '입결', compet: '경쟁률', schoolinfo: '학교정보' };
@@ -16,6 +16,7 @@
     const dir = TABDIR[p[0] || 'chuhap']; if (!dir || !BUILT.includes(dir)) return '/';
     const sch = p.find(x => SP_SHORT[x]);
     const one = p[0] === 'chuhap' ? /^(school|predict)$/.test(p[1] || '') : p[0] === 'analysis' ? p[1] !== 'compare' : p[0] === 'compet' ? p[1] === 'school' : p[0] === 'schoolinfo' ? p[2] === 'school' : false;
+    if (SPC.english) { const d = (SPC.dir || {})[dir], c = (SPC.codes || {})[sch]; return one && sch && c ? `/${c}/${d}/` : `/${d}/`; }
     return one && sch ? `/${dir}/${SP_SHORT[sch]}/` : `/${dir}/`;
   }
   const STD = document.documentElement.dataset;

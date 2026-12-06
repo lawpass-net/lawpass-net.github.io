@@ -1,4 +1,5 @@
-// 검색 노출용 정적 페이지를 만든다: /추합/·/입결/·/경쟁률/·/학교정보/ 각각 모음 1 + 학교 25 = 104개.
+// 검색 노출용 정적 페이지를 만든다: 4개 탭 × (모음 1 + 학교 25) = 104개.
+// 주소: config.staticPages.english가 true면 /chuhap/·/khu/chuhap/(영문, 학교 안내 /khu/ 25개 추가), false면 /추합/·/추합/경희대/(한글).
 // 실행(저장소 루트): node scripts/build-static.mjs
 // - 틀은 index.html을 그대로 쓰고, 페이지마다 head(제목·설명·canonical·og·BreadcrumbList)와 맨 위 요약 카드만 바꾼다.
 // - 숫자는 data 파일에서만 읽는다(손으로 적지 않는다). 약칭 표와 만든 탭 목록은 js/config.js의 staticPages 한 곳에 둔다.
@@ -18,6 +19,10 @@ const TPL = readFileSync('index.html', 'utf8');
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const SCHOOLS = Object.keys(SHORT).sort((a, b) => a.localeCompare(b, 'ko'));
 const url = p => SITE + encodeURI(p);
+const EN = SP.english === true || process.env.LP_EN === '1';   // LP_EN=1 = 로컬 미리 보기
+const SHARE = SP.shareButton === true || process.env.LP_SHARE === '1';
+// 페이지 주소 한 곳: pth(탭, 학교) — 모든 링크·canonical·sitemap이 이것을 쓴다
+const pth = (tab, school) => EN ? (school ? `/${SP.codes[school]}/${SP.dir[tab]}/` : `/${SP.dir[tab]}/`) : (school ? `/${tab}/${SHORT[school]}/` : `/${tab}/`);
 
 // ---------- 추합 자료: app.js applyVerified·applyGroups와 같은 규칙(scripts/check-predict.js에도 같은 코드가 있다. 고치면 함께 고친다) ----------
 function applyVerified(d) {
@@ -83,8 +88,8 @@ const TABS = {
   '학교정보': { hash: s => s ? `#schoolinfo/bar/school/${s}` : '#schoolinfo', section: 'tab-schoolinfo', label: '변시 합격률·등록금' }
 };
 function page({ tab, school, title, desc, card }) {
-  const path = school ? `/${tab}/${SHORT[school]}/` : `/${tab}/`;
-  const crumbs = [['Lawpass.net', '/'], [tab, `/${tab}/`]].concat(school ? [[SHORT[school], path]] : []);
+  const path = pth(tab, school);
+  const crumbs = [['Lawpass.net', '/'], [tab, pth(tab)]].concat(school ? [[SHORT[school], path]] : []);
   const ld = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map(([n, p], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: url(p) })) };
   let h = TPL;
   const rep = (re, to) => { if (!re.test(h)) throw new Error('틀에서 못 찾음: ' + re); h = h.replace(re, to); };
@@ -105,17 +110,15 @@ function page({ tab, school, title, desc, card }) {
   return { path, html: h };
 }
 // 요약 카드 아래 길: 같은 탭 다른 학교 25개, 같은 학교 다른 탭(만든 탭만)
-const SL = Object.assign({}, SP.shortLinks || {});
-if (process.env.LP_SHORT === '1') SL.enabled = SL.shareButton = true;   // 로컬 점검용(배포 전 미리 보기)
-const shortUrl = (tab, school) => { const c = (SL.codes || {})[school]; if (!c) return ''; const sub = (SL.sub || {})[tab]; return `https://lawpass.net/${c}${sub ? '/' + sub : ''}`; };
 function navLinks(tab, school) {
-  const share = school && SL.shareButton && shortUrl(tab, school) ? `<p class="ss-share-row"><button type="button" class="ss-share" data-url="${esc(shortUrl(tab, school))}">🔗 공유 링크 복사</button> <span class="ss-share-u">${esc(shortUrl(tab, school).replace('https://', ''))}</span></p>` : '';
-  const others = SCHOOLS.map(s => s === school ? `<b>${esc(SHORT[s])}</b>` : `<a href="${esc(`/${tab}/${SHORT[s]}/`)}">${esc(SHORT[s])}</a>`).join('');
-  const same = school ? SP.tabs.filter(t => t !== tab).map(t => `<a href="${esc(`/${t}/${SHORT[school]}/`)}">${esc(SHORT[school])} ${esc(TABS[t].label)}</a>`).join('') : '';
+  const su = url(pth(tab, school));
+  const share = school && EN && SHARE ? `<p class="ss-share-row"><button type="button" class="ss-share" data-url="${esc(su)}">🔗 공유 링크 복사</button> <span class="ss-share-u">${esc(su.replace('https://', ''))}</span></p>` : '';
+  const others = SCHOOLS.map(s => s === school ? `<b>${esc(SHORT[s])}</b>` : `<a href="${esc(pth(tab, s))}">${esc(SHORT[s])}</a>`).join('');
+  const same = school ? SP.tabs.filter(t => t !== tab).map(t => `<a href="${esc(pth(t, school))}">${esc(SHORT[school])} ${esc(TABS[t].label)}</a>`).join('') : '';
   return share + `<div class="ss-nav"><b class="ss-k">다른 학교 ${esc(TABS[tab].label)}</b><div class="ss-links">${others}</div></div>`
     + (same ? `<div class="ss-nav"><b class="ss-k">${esc(SHORT[school])} 다른 정보</b><div class="ss-links">${same}</div></div>` : '');
 }
-const crumbNav = (tab, school) => `<nav class="ss-crumb" aria-label="현재 위치"><a href="/">Lawpass.net</a> › ${school ? `<a href="${esc(`/${tab}/`)}">${esc(tab)}</a> › ${esc(SHORT[school])}` : esc(tab)}</nav>`;
+const crumbNav = (tab, school) => `<nav class="ss-crumb" aria-label="현재 위치"><a href="/">Lawpass.net</a> › ${school ? `<a href="${esc(pth(tab))}">${esc(tab)}</a> › ${esc(SHORT[school])}` : esc(tab)}</nav>`;
 
 // ---------- 추합 ----------
 function chuhapSchool(name) {
@@ -143,7 +146,7 @@ function chuhapIndex() {
   const body = SCHOOLS.map(name => {
     const s = d.schools.find(x => x.school === name);
     const cells = s ? (s.groups || []).map(g => ({ g, raw: (s.total[g] || {}).raw || '', vf: !!(s.total[g] || {}).verified })).filter(c => c.raw) : [];
-    const link = `<a href="${esc(`/추합/${SHORT[name]}/`)}">${esc(SHORT[name])}</a>`;
+    const link = `<a href="${esc(pth('추합', name))}">${esc(SHORT[name])}</a>`;
     return cells.length
       ? cells.map((c, i) => `<tr>${i === 0 ? `<td rowspan="${cells.length}">${link}</td>` : ''}<td>${esc(GL(c.g))}</td><td${c.vf ? ' class="vf"' : ''}>${esc(c.raw)}</td></tr>`).join('')
       : `<tr><td>${link}</td><td colspan="2" class="ss-none">제보 없음</td></tr>`;
@@ -254,7 +257,7 @@ ${navLinks('입결', name)}</article>`
 }
 function analysisIndex() {
   const y = AY1;
-  const body = SCHOOLS.map(name => { const r = anRow(y, name); const link = `<a href="${esc(`/입결/${SHORT[name]}/`)}">${esc(SHORT[name])}</a>`;
+  const body = SCHOOLS.map(name => { const r = anRow(y, name); const link = `<a href="${esc(pth('입결', name))}">${esc(SHORT[name])}</a>`;
     return r ? `<tr><td>${link}</td><td>${esc(r.track)}</td><td>${esc(r.leet)}</td><td>${esc(r.gpa)}</td><td>${esc(r.eng)}</td></tr>` : `<tr><td>${link}</td><td colspan="4" class="ss-none">자료 없음</td></tr>`; }).join('');
   const s1 = `25개 로스쿨(법학전문대학원) 신입생의 ${AY0}~${AY1}학년도 입시 결과(입결)를 LEET·학점·영어 평균으로 정리했다.`;
   const s2 = '학교 이름을 누르면 그 학교의 학년도별 입결로 간다.';
@@ -301,7 +304,7 @@ ${navLinks('경쟁률', name)}</article>`
 }
 function competIndex() {
   const Y = CP.years.find(y => y.year === CY1);
-  const body = SCHOOLS.map(name => { const r = cpRows(name).find(x => x.year === CY1); const link = `<a href="${esc(`/경쟁률/${SHORT[name]}/`)}">${esc(SHORT[name])}</a>`;
+  const body = SCHOOLS.map(name => { const r = cpRows(name).find(x => x.year === CY1); const link = `<a href="${esc(pth('경쟁률', name))}">${esc(SHORT[name])}</a>`;
     return r ? r.gs.map((g, i) => `<tr>${i === 0 ? `<td rowspan="${r.gs.length}">${link}</td>` : ''}<td>${g.g}</td><td>${fmtN(g.qs)}</td><td>${fmtN(g.as)}</td><td><b>${rate(g.as, g.qs)}</b></td></tr>`).join('') : `<tr><td>${link}</td><td colspan="4" class="ss-none">자료 없음</td></tr>`; }).join('');
   const s1 = `25개 로스쿨(법학전문대학원)의 ${CY0}~${CY1}학년도 원서접수 경쟁률을 정리했다.`;
   const s2 = `${CY1}학년도 전체 경쟁률은 ${Y.total.rate.toFixed(2)} 대 1(${fmtN(Y.total.a)}명 지원 / ${fmtN(Y.total.q)}명 모집)이다.`;
@@ -354,7 +357,7 @@ ${navLinks('학교정보', name)}</article>`
 }
 function schoolinfoIndex() {
   const e = EXAMS[0];
-  const body = SCHOOLS.map(name => { const d = siData(name), r = d.bar[0]; const link = `<a href="${esc(`/학교정보/${SHORT[name]}/`)}">${esc(SHORT[name])}</a>`;
+  const body = SCHOOLS.map(name => { const d = siData(name), r = d.bar[0]; const link = `<a href="${esc(pth('학교정보', name))}">${esc(SHORT[name])}</a>`;
     return `<tr><td>${link}</td><td>${r ? r.rate.toFixed(2) + '%' : '–'}</td><td>${d.fee ? manW(d.fee.annual) : '–'}</td><td>${d.burden ? d.burden.rate.toFixed(1) + '%' : '–'}</td></tr>`; }).join('');
   const s1 = '25개 로스쿨(법학전문대학원)의 변호사시험 합격률, 정원·등록금, 1인당 장학금, 실질 부담률을 정리했다.';
   const s2 = `제${e.round}회(${e.year}년) 변호사시험 전체 합격률은 ${(e.total.passed / e.total.applicants * 100).toFixed(2)}%(계산값)다.`;
@@ -378,9 +381,16 @@ const BUILD = {
   '경쟁률': [competIndex, ...SCHOOLS.map(s => () => competSchool(s))],
   '학교정보': [schoolinfoIndex, ...SCHOOLS.map(s => () => schoolinfoSchool(s))]
 };
+// 생성 전용 폴더(한글 탭 폴더, 영문 탭 폴더, 학교 코드 폴더)를 모두 지우고 지금 방식으로 다시 만든다.
+const RESERVED = new Set(['css', 'js', 'data', 'img', 'scripts', '_PM', '_mockup', '.github', 'node_modules']);
+const CODES = SCHOOLS.map(s => (SP.codes || {})[s]);
+const DIRS = Object.values(SP.dir || {});
+[...CODES, ...DIRS].forEach(c => { if (!c || !/^[a-z0-9-]+$/.test(c) || RESERVED.has(c)) throw new Error('영문 주소 코드 확인: ' + c); });
+if (new Set([...CODES, ...DIRS]).size !== CODES.length + DIRS.length) throw new Error('영문 주소 코드가 겹친다');
+for (const d of [...Object.keys(BUILD), ...DIRS, ...CODES]) rmSync(d, { recursive: true, force: true });
+rmSync('data/short-links.json', { force: true });   // 예전 이동 페이지 목록(쓰지 않음)
 for (const tab of SP.tabs) {
   if (!BUILD[tab]) throw new Error('만드는 함수가 없는 탭: ' + tab);
-  rmSync(tab, { recursive: true, force: true });   // 지난 생성물을 지우고 새로 만든다(이 폴더는 생성 전용)
   for (const f of BUILD[tab]) {
     const { path, html } = f();
     mkdirSync('.' + path, { recursive: true });
@@ -388,76 +398,22 @@ for (const tab of SP.tabs) {
     out.push(path);
   }
 }
-// ---------- 공유용 영문 짧은 주소(이동 페이지, config.staticPages.shortLinks) ----------
-// /{코드}/{chuhap|result|rate|info}/index.html: meta refresh 0 + location.replace, canonical = 한글 대상 주소, noindex, og는 대상과 같게(카톡 미리보기). sitemap에는 넣지 않는다.
-// /{코드}/index.html: 이동하지 않는 학교 안내 페이지(noindex, 탭 4개 링크).
-const shortOut = [];
-if (SL.enabled) {
-  const used = new Set(['css', 'js', 'data', 'img', 'scripts', '_PM', '_mockup', '.github', ...Object.keys(TABS)]);
-  for (const school of SCHOOLS) {
-    const code = (SL.codes || {})[school];
-    if (!code || !/^[a-z0-9-]+$/.test(code) || used.has(code)) throw new Error('짧은 주소 코드 확인: ' + school + ' ' + code);
-    used.add(code);
-    rmSync(code, { recursive: true, force: true });
-    for (const tab of SP.tabs) {
-      const sub = (SL.sub || {})[tab]; if (sub == null) continue;
-      const target = `/${tab}/${SHORT[school]}/`, f = '.' + target + 'index.html';
-      const th = readFileSync(f, 'utf8'), pick = re => (th.match(re) || [])[1] || '';
-      const title = pick(/<title>([^<]*)<\/title>/), desc = pick(/<meta name="description" content="([^"]*)">/);
-      const go = encodeURI(target) + '?from=' + encodeURIComponent(SL.from || 'short');
-      const html = `<!doctype html>
+const page0 = (title, desc, canon, body, robots) => `<!doctype html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${title}</title>
-<meta name="robots" content="noindex">
-<link rel="canonical" href="${url(target)}">
-<meta name="description" content="${desc}">
-<meta property="og:title" content="${title}">
-<meta property="og:description" content="${desc}">
-<meta property="og:url" content="${url(target)}">
+<title>${esc(title)}</title>
+${robots ? `<meta name="robots" content="${robots}">\n` : ''}<meta name="description" content="${esc(desc)}">
+${canon ? `<meta property="og:title" content="${esc(title)} · Lawpass.net">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${url(canon)}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Lawpass.net">
 <meta property="og:image" content="https://lawpass.net/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta http-equiv="refresh" content="0; url=${go}">
-<script>location.replace(${JSON.stringify(go)} + location.hash);</script>
-</head>
-<body><p><a href="${go}">${esc(SHORT[school])} 로스쿨 ${esc(TABS[tab].label)} 화면으로 이동한다 ›</a></p></body>
-</html>
-`;
-      const dir = `${code}${sub ? '/' + sub : ''}`;
-      mkdirSync(dir, { recursive: true });
-      writeFileSync(dir + '/index.html', html);
-      shortOut.push('/' + dir);
-    }
-    // 학교 안내 페이지(꼬리말 없는 /{코드})
-    const LAND = { '추합': '연도별 추가합격 인원', '입결': '합격자 정량·출신 분석', '경쟁률': '모집·지원 인원', '학교정보': '변시 합격률·등록금·장학금·실질 부담률' };
-    const nm = `${SHORT[school]} 로스쿨`;
-    const items = SP.tabs.filter(t => existsSync(`./${t}/${SHORT[school]}/index.html`))
-      .map(t => `<li><a href="${encodeURI(`/${t}/${SHORT[school]}/`)}"><b>${esc(TABS[t].label)}</b><span>${esc(LAND[t] || '')} ›</span></a></li>`).join('\n');
-    const ld = `${school} 법학전문대학원의 추가합격·입시 결과·경쟁률·변호사시험 합격률과 등록금을 한곳에서 본다. 박도현 변호사의 로스쿨 입시 종합 정보 Lawpass.net.`;
-    writeFileSync(code + '/index.html', `<!doctype html>
-<html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(nm)}</title>
-<meta name="robots" content="noindex">
-<meta name="description" content="${esc(ld)}">
-<meta property="og:title" content="${esc(nm)} 입시 정보 · Lawpass.net">
-<meta property="og:description" content="${esc(ld)}">
-<meta property="og:url" content="https://lawpass.net/${code}">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Lawpass.net">
-<meta property="og:image" content="https://lawpass.net/img/og.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<style>
+<meta name="twitter:card" content="summary_large_image">\n` : ''}<style>
 body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#f6f4ef;color:#24303a}
 .w{max-width:560px;margin:0 auto;padding:28px 18px 40px}
 .b{display:inline-block;color:#24303a;text-decoration:none;font-weight:800;font-size:18px}.b i{font-style:normal;color:#8a5a2b}
@@ -471,25 +427,29 @@ li a:hover{border-color:#24303a}li span{color:#8a5a2b;font-size:13px}
 </head>
 <body><div class="w">
 <a class="b" href="/">Lawpass<i>.net</i></a>
-<h1>${esc(nm)}</h1>
-<p>${esc(school)} 법학전문대학원 입시 정보다. 볼 항목을 골라 주세요.</p>
-<ul>
-${items}
-</ul>
+${body}
 <div class="f">박도현 변호사의 로스쿨 입시 종합 정보 · <a href="/">lawpass.net</a></div>
 </div></body>
 </html>
-`);
-    shortOut.push('/' + code);
-  }
-  writeFileSync('data/short-links.json', JSON.stringify(shortOut) + '\n');
+`;
+const LAND = { '추합': '연도별 추가합격 인원', '입결': '합격자 정량·출신 분석', '경쟁률': '모집·지원 인원', '학교정보': '변시 합격률·등록금·장학금·실질 부담률' };
+const li = (href, k, v) => `<li><a href="${esc(encodeURI(href))}"><b>${esc(k)}</b><span>${esc(v)} ›</span></a></li>`;
+// 학교 안내 페이지 /{코드}/ (영문 주소일 때만, noindex, sitemap 제외)
+let land = 0;
+if (EN) for (const school of SCHOOLS) {
+  const code = SP.codes[school], nm = `${SHORT[school]} 로스쿨`;
+  const ld = `${school} 법학전문대학원의 추가합격·입시 결과·경쟁률·변호사시험 합격률과 등록금을 한곳에서 본다. 박도현 변호사의 로스쿨 입시 종합 정보 Lawpass.net.`;
+  const items = SP.tabs.map(t => li(pth(t, school), TABS[t].label, LAND[t] || '')).join('\n');
+  writeFileSync(code + '/index.html', page0(nm, ld, `/${code}/`, `<h1>${esc(nm)}</h1>\n<p>${esc(school)} 법학전문대학원 입시 정보다. 볼 항목을 골라 주세요.</p>\n<ul>\n${items}\n</ul>`, 'noindex'));
+  land++;
 }
-else if (existsSync('data/short-links.json')) {   // 껐으면 지난번에 만든 이동 페이지를 지운다
-  const old = JSON.parse(readFileSync('data/short-links.json', 'utf8'));
-  new Set(old.map(p => p.split('/')[1])).forEach(c => { if (/^[a-z0-9-]+$/.test(c) && !TABS[c]) rmSync(c, { recursive: true, force: true }); });
-  rmSync('data/short-links.json', { force: true });
-}
-console.log('짧은 주소', SL.enabled ? shortOut.length + '개(이동 + 학교 안내)' : '꺼짐(config.staticPages.shortLinks.enabled)');
+// 404.html: 없는 주소(옛 한글 주소 등)로 들어온 사람에게 첫 화면과 모음 페이지를 보여 준다(GitHub Pages가 쓴다)
+writeFileSync('404.html', page0('페이지를 찾을 수 없다 | Lawpass.net', '주소가 바뀌었거나 없는 페이지다.', '', `<h1>페이지를 찾을 수 없다</h1>
+<p>주소가 바뀌었거나 없는 페이지다. 아래에서 다시 찾아 주세요.</p>
+<ul>
+${li('/', '첫 화면', 'Lawpass.net')}
+${SP.tabs.map(t => li(pth(t), TABS[t].label, '25개교 모음')).join('\n')}
+</ul>`, 'noindex'));
 
-writeFileSync('data/static-pages.json', JSON.stringify(out, null, 0) + '\n');   // build-feed.mjs가 sitemap에 넣는다
-console.log('정적 페이지', out.length, '개');
+writeFileSync('data/static-pages.json', JSON.stringify(out, null, 0) + '\n');   // build-feed.mjs가 sitemap·rss에 넣는다(학교 안내 페이지는 넣지 않는다)
+console.log('정적 페이지', out.length, '개 ·', EN ? `영문 주소, 학교 안내 ${land}개` : '한글 주소(config.staticPages.english=false)');
