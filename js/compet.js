@@ -107,7 +107,7 @@
         <div class="ctl-year"><span class="ctl-k">학년도</span><div class="seg yseg" id="cpYear">${ys.map(y => `<button data-y="${y}">${y}<small>학년도</small></button>`).join('')}</div></div>
         <div class="ctl-opt">
           <div class="ctl-g" id="cpGroupG"><span class="ctl-k">군</span><div class="seg sub" id="cpGroup"><button data-g="all">전체</button><button data-g="가군">가군</button><button data-g="나군">나군</button></div></div>
-          <div class="ctl-g"><span class="ctl-k">보기</span><div class="seg sub" id="cpView"><button data-v="table">표</button><button data-v="compare">25개교 비교</button></div></div>
+          <div class="ctl-g"><span class="ctl-k">보기</span><div class="seg sub" id="cpView"><button data-v="table">표로 보기</button><button data-v="compare">그래프로 보기</button></div></div>
           <div class="ctl-g" id="cpSortG"><span class="ctl-k">정렬</span><div class="seg sub" id="cpSort"><button data-s="name">학교명순</button><button data-s="rate">경쟁률순</button></div></div>
           <input id="cpQ" class="search" placeholder="학교 검색">
         </div>
