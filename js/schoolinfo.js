@@ -240,7 +240,7 @@
         <div><small>누적 합격률(제${last.round}회까지)</small><b>${p2(last.cumRate)}<em>%</em></b></div>
       </div>
       <div class="card pad"><h3>${esc(s)} 회차별 합격률 <span class="h3s">전체 25개교와 비교</span></h3><div class="cv"><canvas id="siSchoolChart"></canvas></div></div>
-      <div class="card" style="margin-top:12px"><div class="scroll"><table class="grid"><thead><tr><th>회차</th><th>응시자</th><th>합격자</th><th>합격률(%)<small>계산값</small></th><th>합격률 순위</th><th>전체 합격률(%)</th><th class="mh">누적 합격자<small>1기~</small></th><th class="mh">누적 합격률(%)<small>석사학위 취득자 대비</small></th></tr></thead><tbody>${body}</tbody></table></div></div>
+      <div class="card si-hist" style="margin-top:12px"><div class="scroll"><table class="grid"><thead><tr><th>회차</th><th>응시자</th><th>합격자</th><th>합격률(%)<small>계산값</small></th><th>합격률 순위</th><th>전체 합격률(%)</th><th class="mh">누적 합격자<small>1기~</small></th><th class="mh">누적 합격률(%)<small>석사학위 취득자 대비</small></th></tr></thead><tbody>${body}</tbody></table></div></div>
       <p class="hint">평균은 회차별 합격률을 단순 평균한 값이다. 누적 합격률은 1기부터 그 회차까지의 누적 합격자를 누적 석사학위 취득자로 나눈 값이다.</p>`;
     drawSchoolChart(list);
   }

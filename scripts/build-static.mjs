@@ -73,8 +73,9 @@ const cnt = raw => String(raw).replace(/^(\d+)(\+?)/, (m, n, p) => `${n}명${p ?
 function chuhapRows(name) {
   return YEARS.filter(y => DATA[y]).map(y => {
     const s = DATA[y].schools.find(x => x.school === name);
-    const cells = s ? (s.groups || []).map(g => ({ g, raw: (s.total[g] || {}).raw || '', vf: !!(s.total[g] || {}).verified })).filter(c => c.raw) : [];
-    return { year: y, cells };
+    const cells = s ? (s.groups || []).map(g => ({ g, raw: (s.total[g] || {}).raw || '', vf: !!(s.total[g] || {}).verified,
+      weeks: DATA[y].weeks.map(w => { const v = s.weeks[w.key] && s.weeks[w.key][g]; return v && v.raw ? { k: w.after ? '이후' : w.week + '주', raw: v.raw, vf: !!v.verified } : null; }).filter(Boolean) })).filter(c => c.raw) : [];
+    return { year: y, cells, note: s ? s.note || '' : '', noteVf: !!(s && s.noteVerified) };
   });
 }
 const phrase = cells => cells.map(c => `${GL(c.g)} ${cnt(c.raw)}`).join(', ');
@@ -106,7 +107,12 @@ function page({ tab, school, title, desc, card }) {
   // 정적 페이지의 h1은 요약 카드 제목이다(로고는 h1이 아니다). 로고는 첫 화면(/)으로 간다.
   rep(/<h1 class="brand-h"><a class="brand" href="#chuhap">/, '<div class="brand-h"><a class="brand" href="/">');
   rep(/<\/a><\/h1>/, '</a></div>');
-  rep(new RegExp(`<section id="${TABS[tab].section}" class="tab">`), m => `${m}\n${card(path)}`);
+  // 요약 카드 자리: 위쪽 조작 칸·그래프는 첫 화면과 같게 두고, 카드는 아래쪽 같은 성격 표 자리에 둔다.
+  //  - 추합 학교 페이지: '연도별 원문' 상자 바로 뒤
+  //  - 그 밖: 그 탭 섹션 맨 끝(하단 출처 문구 바로 위). 경쟁률·학교정보는 #competRoot·#schoolinfoRoot 바로 뒤가 된다.
+  //  겹치는 화면 표(#schoolHist·#cpHist·.si-hist)는 카드가 보일 때만 숨긴다(app.js syncStatic이 <html class="lp-sum">을 붙이고 css가 숨긴다).
+  if (tab === '추합' && school) rep(/<div class="card pad"><h3>연도별 원문<\/h3>.*?<\/table><\/div><\/div>/, m => `${m}\n${card(path)}`);
+  else rep(new RegExp(`(<section id="${TABS[tab].section}" class="tab">[\\s\\S]*?)(\\n  </section>)`), (m, a, b) => `${a}\n${card(path)}${b}`);
   return { path, html: h };
 }
 // 요약 카드 아래 길: 같은 탭 다른 학교 25개, 같은 학교 다른 탭(만든 탭만)
@@ -126,8 +132,10 @@ function chuhapSchool(name) {
   const s1 = `${name} 법학전문대학원(${sh} 로스쿨)의 ${Y0}~${Y1}학년도 추가합격(추합) 인원을 학년도별로 정리했다.`;
   const s2 = last ? `${last.year}학년도 추합은 ${phrase(last.cells)}이고, ${vfText(last.cells)}.` : '아직 제보된 추합 인원이 없다.';
   const body = rows.map(r => r.cells.length
-    ? r.cells.map((c, i) => `<tr>${i === 0 ? `<td rowspan="${r.cells.length}">${r.year}학년도</td>` : ''}<td>${esc(GL(c.g))}</td><td${c.vf ? ' class="vf"' : ''}>${esc(c.raw)}</td><td>${c.vf ? '정보공개청구 확인' : '수험생 제보'}</td></tr>`).join('')
-    : `<tr><td>${r.year}학년도</td><td colspan="3" class="ss-none">제보 없음</td></tr>`).join('');
+    ? r.cells.map((c, i) => `<tr>${i === 0 ? `<td rowspan="${r.cells.length}">${r.year}학년도</td>` : ''}<td>${esc(GL(c.g))}</td><td${c.vf ? ' class="vf"' : ''}>${esc(c.raw)}</td><td>${c.vf ? '정보공개청구 확인' : '수험생 제보'}</td>`
+      + `<td class="ss-wk">${c.weeks.length ? c.weeks.map(w => `${esc(w.k)} <span${w.vf ? ' class="vf"' : ''}>${esc(w.raw)}</span>`).join(' · ') : '·'}</td>`
+      + `${i === 0 ? `<td rowspan="${r.cells.length}" class="ss-nt${r.noteVf ? ' vf' : ''}">${esc(r.note)}</td>` : ''}</tr>`).join('')
+    : `<tr><td>${r.year}학년도</td><td colspan="4" class="ss-none">제보 없음</td><td class="ss-nt${r.noteVf ? ' vf' : ''}">${esc(r.note)}</td></tr>`).join('');
   return page({
     tab: '추합', school: name,
     title: `${sh} 로스쿨 추합 현황(${Y0}~${Y1}학년도) · 추가합격 인원 | Lawpass.net`,
@@ -135,8 +143,8 @@ function chuhapSchool(name) {
     card: () => `<article class="card pad static-sum" id="staticSum">${crumbNav('추합', name)}
 <h1>${esc(sh)} 로스쿨 추합 현황(${Y0}~${Y1}학년도)</h1>
 <p class="ss-lead">${esc(s1)} ${esc(s2)}</p>
-<div class="scroll"><table class="grid ss-t"><thead><tr><th>학년도</th><th>군</th><th>총계</th><th>구분</th></tr></thead><tbody>${body}</tbody></table></div>
-<p class="ss-note">총계 칸 원문 그대로다(일반전형 인원, 괄호 안은 특별전형·지역인재). <span class="vf">빨간 글자</span>는 박도현 변호사가 정보공개청구로 확인한 값, 검은 글자는 수험생 제보 값이다. 아래 화면에서 주차별 추합과 그래프를 볼 수 있다.</p>
+<div class="scroll"><table class="grid ss-t"><thead><tr><th>학년도</th><th>군</th><th>총계</th><th>구분</th><th>주차별(제보)</th><th>비고</th></tr></thead><tbody>${body}</tbody></table></div>
+<p class="ss-note">총계 칸 원문 그대로다(일반전형 인원, 괄호 안은 특별전형·지역인재). <span class="vf">빨간 글자</span>는 박도현 변호사가 정보공개청구로 확인한 값, 검은 글자는 수험생 제보 값이다. 주차별 칸은 그 주에 제보된 추합 인원이다.</p>
 <p class="ss-go"><a href="#chuhap/predict/${esc(name)}/">${esc(sh)} 2027학년도 추합 참고 기록 보기 ›</a></p>
 ${navLinks('추합', name)}</article>`
   });
@@ -324,7 +332,9 @@ const SI = JSON.parse(readFileSync('data/schoolinfo.json', 'utf8'));
 const manW = v => (Math.round(v / 1000) / 10).toLocaleString('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const EXAMS = SI.bar.exams.slice().sort((a, b) => b.round - a.round);
 function siData(name) {
-  const bar = EXAMS.map(e => { const r = e.rows.find(x => x.school === name); return r && { round: e.round, year: e.year, ap: r.applicants, ps: r.passed, rate: r.applicants ? r.passed / r.applicants * 100 : null, all: e.total.passed / e.total.applicants * 100 }; }).filter(Boolean);
+  const pct = (a, b) => b ? Math.round(a / b * 10000) / 100 : null;   // js/schoolinfo.js와 같다(소수 둘째 자리)
+  const bar = EXAMS.map(e => { const r = e.rows.find(x => x.school === name); return r && { round: e.round, year: e.year, ap: r.applicants, ps: r.passed, rate: r.applicants ? r.passed / r.applicants * 100 : null, all: e.total.passed / e.total.applicants * 100,
+    rank: e.rows.map(y => pct(y.passed, y.applicants)).filter(v => v > pct(r.passed, r.applicants)).length + 1, cum: r.passedCum, cumRate: pct(r.passedCum, r.graduatesCum) }; }).filter(Boolean);
   const T = SI.tuition, fee = T.fees.slice().sort((a, b) => b.year - a.year)[0], f = fee.rows.find(x => x.school === name);
   const by = T.scholarships.map(x => x.year).filter(y => T.fees.some(z => z.year === y)).sort((a, b) => b - a)[0];
   let burden = null;
@@ -339,7 +349,7 @@ function schoolinfoSchool(name) {
   const s1 = `${name} 법학전문대학원(${sh} 로스쿨)의 변호사시험 합격률과 등록금·장학금을 정리했다.`;
   const s2 = [b0 && `제${b0.round}회(${b0.year}년) 변호사시험 합격률은 ${b0.rate.toFixed(2)}%(응시 ${fmtN(b0.ap)}명 중 ${fmtN(b0.ps)}명 합격, 계산값)`,
     d.fee && `${d.fee.year}학년도 연간 수업료는 ${manW(d.fee.annual)}만 원(학기당 × 2, 계산값)`].filter(Boolean).join('이고, ') + '이다.';
-  const barBody = d.bar.map(r => `<tr><td>제${r.round}회(${r.year})</td><td>${fmtN(r.ap)}</td><td>${fmtN(r.ps)}</td><td><b>${r.rate.toFixed(2)}%</b></td><td>${r.all.toFixed(2)}%</td></tr>`).join('');
+  const barBody = d.bar.map(r => `<tr><td>제${r.round}회(${r.year})</td><td>${fmtN(r.ap)}</td><td>${fmtN(r.ps)}</td><td><b>${r.rate.toFixed(2)}%</b></td><td>${r.rank} / 25</td><td>${r.all.toFixed(2)}%</td><td>${r.cum == null ? '—' : fmtN(r.cum)}</td><td>${r.cumRate == null ? '—' : r.cumRate.toFixed(2) + '%'}</td></tr>`).join('');
   const feeRows = [d.fee && `<tr><th>${d.fee.year}학년도 수업료</th><td>학기당 ${manW(d.fee.sem)}만 원 · 연간 ${manW(d.fee.annual)}만 원(계산값) · 입학금 ${manW(d.fee.adm)}만 원 · ${esc(d.fee.type)}</td></tr>`,
     d.burden && `<tr><th>${d.burden.year}년 1인당 장학금</th><td>연간 ${manW(d.burden.annual)}만 원(1·2학기 1인당 값의 합)</td></tr>`,
     d.burden && `<tr><th>${d.burden.year}년 실질 부담</th><td>연간 ${manW(d.burden.net)}만 원, 실질 부담률 ${d.burden.rate.toFixed(1)}%(수업료 − 장학금, 계산값)</td></tr>`].filter(Boolean).join('');
@@ -349,9 +359,9 @@ function schoolinfoSchool(name) {
     card: () => `<article class="card pad static-sum" id="staticSum">${crumbNav('학교정보', name)}
 <h1>${esc(sh)} 로스쿨 변호사시험 합격률·등록금·장학금</h1>
 <p class="ss-lead">${esc(s1)} ${esc(s2)}</p>
-<div class="scroll"><table class="grid ss-t"><thead><tr><th>회차</th><th>응시자</th><th>합격자</th><th>합격률(계산값)</th><th>전체 합격률</th></tr></thead><tbody>${barBody}</tbody></table></div>
+<div class="scroll"><table class="grid ss-t"><thead><tr><th>회차</th><th>응시자</th><th>합격자</th><th>합격률(계산값)</th><th>합격률 순위</th><th>전체 합격률</th><th>누적 합격자</th><th>누적 합격률</th></tr></thead><tbody>${barBody}</tbody></table></div>
 ${feeRows ? `<div class="scroll"><table class="grid ss-t ss-kv"><tbody>${feeRows}</tbody></table></div>` : ''}
-<p class="ss-note">합격률은 법무부 「변호사시험 합격자 통계」의 응시자·합격자로 계산했다. 등록금·장학금은 대학알리미 공시(법학전문석사 과정) 기준이다.</p>
+<p class="ss-note">합격률은 법무부 「변호사시험 합격자 통계」의 응시자·합격자로 계산했다. 누적 합격률은 1기부터 그 회차까지의 누적 합격자를 누적 석사학위 취득자로 나눈 값이다. 등록금·장학금은 대학알리미 공시(법학전문석사 과정) 기준이다.</p>
 ${navLinks('학교정보', name)}</article>`
   });
 }

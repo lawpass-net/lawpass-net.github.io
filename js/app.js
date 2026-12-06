@@ -24,7 +24,7 @@
     return one && sch ? `/${dir}/${SP_SHORT[sch]}/` : `/${dir}/`;
   }
   const STD = document.documentElement.dataset;
-  const syncStatic = () => { const c = $('#staticSum'); if (c) c.hidden = decodeURI(location.pathname) !== STD.staticPath; };
+  const syncStatic = () => { const c = $('#staticSum'); const on = !!STD.staticPath && decodeURI(location.pathname) === STD.staticPath; if (c) c.hidden = !on; document.documentElement.classList.toggle('lp-sum', !!c && on); };   // lp-sum: 요약 카드가 보이는 동안 겹치는 화면 표를 숨긴다(css)
   const rs = history.replaceState.bind(history), ps = history.pushState.bind(history);
   let vh = location.hash || (STD.staticPath && decodeURI(location.pathname) === STD.staticPath ? STD.staticHash || '' : '');
   const urlFor = h => { const p = staticPath(h); return p !== '/' ? encodeURI(p) + location.search : '/' + location.search + h; };
