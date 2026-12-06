@@ -49,7 +49,7 @@
 
   // ---------- 주소 ----------
   function fromHash() {
-    const h = (location.hash || '').slice(1).split('/').map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
+    const h = ((window.LPH ? LPH.hash() : location.hash) || '').slice(1).split('/').map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
     if (h[0] !== 'compet') return;
     const v = h[1];
     if (v === 'school') {
@@ -64,7 +64,7 @@
   function syncHash() {
     const g = st.group === 'all' ? '' : '/' + encodeURIComponent(st.group);
     const want = st.view === 'school' ? `#compet/school/${encodeURIComponent(st.school)}` : `#compet/${st.view}/${st.year}${g}`;
-    if (location.hash !== want) history.replaceState(null, '', want);
+    if ((window.LPH ? LPH.hash() : location.hash) !== want) history.replaceState(null, '', want);
   }
 
   // ---------- 화면 뼈대 ----------

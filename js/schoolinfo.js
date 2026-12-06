@@ -71,7 +71,7 @@
 
   // ---------- 주소 ----------
   function fromHash() {
-    const p = (location.hash || '').slice(1).split('/').map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
+    const p = ((window.LPH ? LPH.hash() : location.hash) || '').slice(1).split('/').map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
     st.sec = p[1] === 'tuition' ? 'tuition' : 'bar';
     if (st.sec === 'tuition') {
       if (!D.tuition) return;
@@ -87,7 +87,7 @@
     const h = st.sec === 'tuition' ? (!D.tuition ? '#schoolinfo/tuition' : st.tv === 'sch' ? '#schoolinfo/tuition/scholarship/' + st.sy : st.tv === 'burden' ? '#schoolinfo/tuition/burden/' + st.by : '#schoolinfo/tuition/fee/' + st.fy)
       : st.view === 'school' ? '#schoolinfo/bar/school/' + encodeURIComponent(st.school)
       : '#schoolinfo/bar/' + st.round;
-    if (location.hash !== h) history.replaceState(null, '', h);
+    if ((window.LPH ? LPH.hash() : location.hash) !== h) history.replaceState(null, '', h);
   }
 
   // ---------- 뼈대 ----------

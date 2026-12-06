@@ -6,9 +6,13 @@
   const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   const track = (name, params) => { if (window.track) window.track(name, params); };  // GA4 이벤트(js/analytics.js)
 
-  // ---------------- 정적 페이지(/추합/경희대/ 등) ↔ 해시 주소 ----------------
-  // 정적 페이지는 <html data-static-path="/khu/chuhap/"(영문, 한글이면 /추합/경희대/) data-static-hash="#chuhap/school/경희대학교">로 연다(scripts/build-static.mjs).
-  // 해시가 없으면 그 해시로 화면을 그리고, 학교·탭을 바꾸면 경로도 그 화면의 정적 주소로 바꾼다(없으면 '/'). 루트(index.html)에서는 경로를 건드리지 않는다.
+  // ---------------- 주소 ↔ 화면 상태(가상 해시) ----------------
+  // 화면 상태는 예전처럼 '#chuhap/school/경희대학교' 같은 해시 문자열로 다룬다(LPH.hash()). 주소창에는 해시를 붙이지 않는다:
+  //  - 그 상태에 정적 페이지가 있으면 그 경로만 쓴다(/khu/chuhap/, /rate/ …, scripts/build-static.mjs가 만든 페이지)
+  //  - 없으면(전형일정·바로가기 등) 첫 화면 + 해시(/#schedule)
+  //  - 첫 화면(/)을 해시 없이 열면 주소를 건드리지 않는다. 옛 해시 링크(/#chuhap/school/…)는 정적 경로로 바꿔 보여 준다.
+  // 정적 페이지는 <html data-static-path="/khu/chuhap/" data-static-hash="#chuhap/school/경희대학교">로 열린다.
+  // 화면 코드: 해시 읽기는 LPH.hash(), 상태 반영은 history.replaceState(null, '', '#…')(아래에서 경로로 바꾼다), 이동은 <a href="#…"> 또는 LPH.go('#…').
   const SPC = C.staticPages || {}, SP_SHORT = SPC.short || {}, BUILT = SPC.tabs || [];
   const TABDIR = { chuhap: '추합', analysis: '입결', compet: '경쟁률', schoolinfo: '학교정보' };
   function staticPath(hash) {
@@ -21,28 +25,41 @@
   }
   const STD = document.documentElement.dataset;
   const syncStatic = () => { const c = $('#staticSum'); if (c) c.hidden = decodeURI(location.pathname) !== STD.staticPath; };
-  if (STD.staticPath) {
-    const rs = history.replaceState.bind(history), ps = history.pushState.bind(history);
-    const fix = u => (typeof u === 'string' && u[0] === '#') ? encodeURI(staticPath(u)) + location.search + u : u;
-    if (!location.hash && STD.staticHash) rs(null, '', location.pathname + location.search + STD.staticHash);
-    else if (decodeURI(location.pathname) !== staticPath(location.hash)) rs(null, '', encodeURI(staticPath(location.hash)) + location.search + location.hash);   // 다른 화면 해시를 붙여 열면 경로를 맞춘다
-    history.replaceState = (st, t, u) => { rs(st, t, fix(u)); lastHash = location.hash; syncStatic(); };
-    history.pushState = (st, t, u) => { ps(st, t, fix(u)); lastHash = location.hash; syncStatic(); };
-    // 경로를 바꾼 기록으로 '뒤로'를 누르면 hashchange가 안 올 때가 있다 → popstate에서 해시가 바뀌었으면 대신 보낸다
-    let lastHash = location.hash;
-    window.addEventListener('popstate', () => setTimeout(() => { if (location.hash !== lastHash) window.dispatchEvent(new HashChangeEvent('hashchange')); }, 0));
-    window.addEventListener('hashchange', () => {
-      lastHash = location.hash;
-      const want = staticPath(location.hash);
-      if (decodeURI(location.pathname) !== want) rs(null, '', encodeURI(want) + location.search + location.hash);
-      syncStatic();
-    });
+  const rs = history.replaceState.bind(history), ps = history.pushState.bind(history);
+  let vh = location.hash || (STD.staticPath && decodeURI(location.pathname) === STD.staticPath ? STD.staticHash || '' : '');
+  const urlFor = h => { const p = staticPath(h); return p !== '/' ? encodeURI(p) + location.search : '/' + location.search + h; };
+  function setUrl(h, push) {
+    vh = h;
+    (push ? ps : rs)({ lph: h }, '', h ? urlFor(h) : location.pathname + location.search);
     syncStatic();
   }
+  window.LPH = {
+    hash: () => vh,
+    go(h, push) { if (h === vh) return; setUrl(h, push !== false); window.dispatchEvent(new HashChangeEvent('hashchange')); }
+  };
+  history.replaceState = (st, t, u) => (typeof u === 'string' && u[0] === '#') ? setUrl(u, false) : rs(st, t, u);
+  history.pushState = (st, t, u) => (typeof u === 'string' && u[0] === '#') ? setUrl(u, true) : ps(st, t, u);
+  setUrl(vh, false);
+  // 주소창에 해시를 직접 넣었을 때(옛 링크·손으로 입력): 상태로 받아들이고 주소는 경로로 바꾼다. 다른 hashchange 처리보다 먼저 돈다.
+  window.addEventListener('hashchange', () => { if (location.hash) { const h = location.hash; vh = h; rs({ lph: h }, '', urlFor(h)); syncStatic(); } }, true);
+  // 뒤로·앞으로: 기록에 담아 둔 상태로 화면을 다시 그린다
+  window.addEventListener('popstate', e => {
+    if (!(e.state && 'lph' in e.state)) return;   // 해시만 바뀐 기록은 hashchange가 처리한다
+    if (e.state.lph === vh) { syncStatic(); return; }
+    vh = e.state.lph; syncStatic();
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+  });
+  // <a href="#…"> 클릭: 주소창에 해시를 붙이지 않고 가상 해시로 이동한다(새 탭 열기 등 보조 클릭은 그대로)
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const h = a.getAttribute('href'); if (h.length < 2) return;
+    e.preventDefault(); LPH.go(h);
+  });
 
   // ---------------- 탭 이동 ----------------
   function showTab() {
-    const t = (location.hash || '#chuhap').slice(1).split('/')[0];
+    const t = (LPH.hash() || '#chuhap').slice(1).split('/')[0];
     const id = ['chuhap', 'schedule', 'analysis', 'compet', 'schoolinfo', 'links'].includes(t) ? t : 'chuhap';
     document.querySelectorAll('.tab').forEach(el => el.classList.toggle('on', el.id === 'tab-' + id));
     document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.tab === id));
@@ -57,7 +74,7 @@
   // 경쟁률·학교정보 탭: 탭을 처음 열 때 그 탭의 스크립트를 불러오고, 탭을 열 때마다 open()을 부른다. 연결 규칙(각 파일이 지킨다):
   //   js/compet.js     → window.Compet     = { open() }   그릴 자리 #competRoot(패널 #tab-compet), 주소 #compet/{보기}/{학년도|학교}
   //   js/schoolinfo.js → window.SchoolInfo = { open() }   그릴 자리 #schoolinfoRoot(패널 #tab-schoolinfo), 주소 #schoolinfo/…
-  //   open()은 탭 전환·하위 주소 변경(hashchange) 때마다 불린다. 처음 열릴 때 json을 불러오고, 하위 주소는 각 파일이 location.hash로 해석한다.
+  //   open()은 탭 전환·하위 주소 변경(hashchange) 때마다 불린다. 처음 열릴 때 json을 불러오고, 하위 주소는 각 파일이 LPH.hash()(가상 해시)로 해석한다.
   //   app.js는 주소가 'compet'·'schoolinfo'로 시작하면 탭만 연다. 파일이 없거나 오류가 나면 '준비 중'을 띄운다.
   const LAZY = {
     compet: { src: '/js/compet.js', api: 'Compet', root: '#competRoot' },
@@ -88,7 +105,7 @@
   const SCHOOL_VIEWS = ['school', 'predict'];
   const isSchoolMode = () => SCHOOL_VIEWS.includes(state.view);
   function chuhapRoute() {
-    const parts = (location.hash || '').slice(1).split('/').map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
+    const parts = (LPH.hash() || '').slice(1).split('/').map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } });
     if (parts[1] === 'predict' && PD) {
       if (state.view !== 'predict') pdFrom = 'direct';
       state.view = 'predict';
@@ -106,8 +123,8 @@
     if (document.body.dataset.tab !== 'chuhap') return;
     const want = state.view === 'predict' ? `#chuhap/predict/${encodeURIComponent(state.school)}/${encodeURIComponent(state.pgroup || '')}`
       : state.view === 'school' ? `#chuhap/school/${encodeURIComponent(state.school)}`
-      : (/^#chuhap\/(predict|school)/.test(location.hash) ? '#chuhap' : null);
-    if (want && want !== location.hash) history.replaceState(null, '', want);
+      : (/^#chuhap\/(predict|school)/.test(LPH.hash()) ? '#chuhap' : null);
+    if (want && want !== LPH.hash()) history.replaceState(null, '', want);
   }
 
   function segment(el, attr, onPick) {
@@ -784,7 +801,7 @@
   (function imageSave() {
     const ymd = (d = new Date()) => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')];
     function where() {
-      const parts = decodeURIComponent(location.hash.slice(1)).split('/').filter(Boolean);
+      const parts = decodeURIComponent(LPH.hash().slice(1)).split('/').filter(Boolean);
       const tab = parts[0] || (document.querySelector('.tab.on') || {}).id?.replace(/^tab-/, '') || 'chuhap';
       const year = parts.find(p => /^\d{4}$/.test(p)) || '', school = parts.find(p => /[가-힣]/.test(p) && !/^[가나]군$|^합계$/.test(p)) || '';
       const view = parts.slice(1).find(p => /^[a-z_]+$/.test(p)) || '';

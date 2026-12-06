@@ -42,7 +42,7 @@
   // 주소 #analysis/2024/서울대학교 · #analysis/compare/2024 를 읽는다(없는 값은 지금 상태 유지)
   function fromHash() {
     const ys = years(), list = schools();
-    const h = (location.hash || '').split('/');
+    const h = ((window.LPH ? LPH.hash() : location.hash) || '').split('/');
     if (h[1] === 'compare') { st.view = 'compare'; if (ys.includes(+h[2])) st.year = +h[2]; return; }
     if (ys.includes(+h[1])) { st.year = +h[1]; st.view = 'school'; }
     const hs = h[2] ? decodeURIComponent(h[2]) : '';
@@ -72,7 +72,7 @@
     $('#an-school').classList.toggle('on', st.view === 'school');
     $('#an-compare').classList.toggle('on', st.view === 'compare');
     const hash = st.view === 'compare' ? `#analysis/compare/${st.year}` : `#analysis/${st.year}/${encodeURIComponent(st.school)}`;
-    if (location.hash !== hash) history.replaceState(null, '', hash);
+    if ((window.LPH ? LPH.hash() : location.hash) !== hash) history.replaceState(null, '', hash);
     if (st.view === 'school') renderSchool(); else renderCompare();
   }
 
