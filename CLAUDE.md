@@ -95,15 +95,27 @@ js/schoolinfo.js        학교정보 탭(data/schoolinfo.json) — 학교정보 
 data/YYYY.csv           시트 저장본(실시간 읽기 실패·미설정 시 사용)
 data/verified.json      빨간 글자(확인값) 위치
 data/cafe-notice.json   카페 공지 목록(자동 생성, 직접 고치지 말 것)
-img/                    배너 이미지
+img/                    배너 이미지, og.png(1200×630 공유 미리보기 그림)
 scripts/fetch-cafe.mjs  카페 공지 수집(Actions가 실행)
 scripts/sync-from-sheet.mjs  시트 → 저장본 CSV·verified.json 재생성
 scripts/check-predict.js  예측 계산 점검(node scripts/check-predict.js [--json])
 scripts/build-compet.py  협의회 원서접수 마감현황 엑셀 → data/compet.json(원본 폴더 1_Post_LEET\{연도}\경쟁률, MIN_YEAR=2023)
-.github/workflows/cafe-notice.yml  1시간마다(매시 17분 UTC) 카페 공지 갱신, 수동 실행 가능
+scripts/build-static.mjs  검색 노출용 정적 페이지 104개(추합/·입결/·경쟁률/·학교정보/ 폴더, 생성 전용이라 직접 고치지 말 것) + data/static-pages.json(주소 목록)
+scripts/build-feed.mjs  rss.xml(카페 공지) + sitemap.xml(첫 화면 + 정적 페이지, lastmod = 사이트 파일 마지막 커밋 날짜)
+.github/workflows/cafe-notice.yml  1시간마다(매시 17분 UTC) 카페 공지 갱신 → build-feed.mjs, 수동 실행 가능
+.github/workflows/static-pages.yml  data·index.html·config·생성 스크립트 변경 푸시 때와 매일 04:37(KST) build-static.mjs → build-feed.mjs, 봇이 커밋
+추합/ 입결/ 경쟁률/ 학교정보/  정적 페이지(자동 생성) · rss.xml · sitemap.xml(자동 생성)
 CNAME                   lawpass.net
-robots.txt · sitemap.xml · naver63769d3457c7065919149d3a4f55ba64.html — 네이버 서치어드바이저 소유 확인용, 지우지 말 것
+robots.txt · naver63769d3457c7065919149d3a4f55ba64.html — 네이버 서치어드바이저 소유 확인용, 지우지 말 것
 ```
+
+- **검색 노출(2026.12.06, SEO 1·2단계)**:
+  - 첫 화면 head에 canonical, og(url·type·site_name·locale·image), twitter 카드, JSON-LD(WebSite), RSS alternate를 둔다. 페이지 h1은 머리글 로고(`.brand-h`, display:contents) 하나이고, 탭 제목은 h2다(겉모습은 h1과 같다). 모든 탭 아래에 사이트 소개 상자(`.about`, 탭 내용·25개교 정식 이름)와 noscript 안내를 둔다.
+  - **정적 페이지**는 `/추합/{약칭}/`·`/입결/`·`/경쟁률/`·`/학교정보/` × 25개교 + 모음 4개, 모두 104개다. 주소는 한글로 정했다(사용자 결정). 학교별 종합 페이지와 학년도별 페이지는 만들지 않는다(보류). 약칭 표와 만든 탭 목록은 `config.staticPages`(short·tabs) 한 곳에 둔다.
+  - 틀은 index.html 그대로 쓰고, 페이지마다 title·description·canonical·og·BreadcrumbList와 맨 위 요약 카드(`#staticSum`, 숨기지 않음)만 바꾼다. 카드에는 연도별 표, 두 문장 요약(=description), 다른 학교 25개 링크, 같은 학교 다른 탭 링크를 넣는다. 숫자는 data 파일에서만 읽는다. 추합·입결 규칙은 app.js·analysis.js와 같은 식을 복사해 쓰므로, 고치면 함께 고친다.
+  - 정적 페이지는 `<html data-static-path data-static-hash>`로 연다. app.js가 해시가 없으면 그 해시로 화면을 그리고, 학교·탭을 바꾸면 경로를 그 화면의 정적 주소(없으면 `/`)로 바꾼다. 주소 끝에는 내부 해시가 붙는다. 요약 카드는 경로가 자기 주소일 때만 보인다. 첫 화면(`/`)에서는 경로를 바꾸지 않는다. 기존 해시 주소는 그대로 동작한다.
+  - 그래서 **자원 주소는 모두 루트 기준**(`/css`·`/js`·`/data`·`/img`)으로 쓴다. 상대 주소를 쓰면 정적 페이지에서 깨진다.
+  - 화면 틀(index.html)을 고치면 정적 페이지도 다시 만들어야 한다. 푸시하면 워크플로가 만든다. 로컬에서 바로 만들려면 `node scripts/build-static.mjs && node scripts/build-feed.mjs`를 돌린다.
 
 - **경쟁률·학교정보 탭 연결 규칙(커밋 0dd6332)**: 각 파일이 `window.Compet = { open() }`·`window.SchoolInfo = { open() }`를 정의하고 `#competRoot`·`#schoolinfoRoot`에만 그린다. app.js는 탭을 처음 열 때 `js/compet.js?v={bannerVersion}`을 불러온다(index.html에 스크립트 태그 없음). 탭 전환·하위 주소 변경 때마다 `open()`을 부르고, 하위 주소는 각 파일이 `location.hash`로 해석한다. 파일이 없거나 오류가 나면 '준비 중'을 띄운다. 새 파일이 캐시로 안 보이면 bannerVersion을 올린다.
 
@@ -152,7 +164,7 @@ robots.txt · sitemap.xml · naver63769d3457c7065919149d3a4f55ba64.html — 네�
 - **실시간 연결**: 시트에서 파일 → 공유 → 웹에 게시 → 전체 문서·쉼표로 구분된 값(.csv) 게시 후, 주소의 `/d/e/` 뒤 값(2PACX-...)을 `config.js`의 `publishedId`에 넣는다. ⚠️ 현재 **비어 있다 → 사이트는 저장본(2026.11.27 기준)을 보여주는 중**. `gviz/tq` 주소는 글자 섞인 칸(4+ 등)을 빈칸으로 바꾸므로 쓰지 않는다.
 - **배너 추가·교체**: 원본은 `E:\OneDrive_SH\1_Post_LEET\2026\홍보\이미지\배너_정사각_1080_*.png`·`배너_가로_2000x400_*.png`(생성 스크립트 `_배너제작\make4.py`, 파일 이름 고정) → `img/banners/sq-{key}.png`·`wide-{key}.png`로 복사하고 `config.banners`에 key를 추가.
 - **바로가기 링크**: `config.links` 수정.
-- **카페 공지 수동 갱신**: 저장소의 작업(Actions) 탭 → "카페 공지 목록 갱신" → 워크플로 실행. 봇이 data/cafe-notice.json을 커밋하므로 **푸시 전에 항상 `git pull --rebase`**.
+- **카페 공지 수동 갱신**: 저장소의 작업(Actions) 탭 → "카페 공지 목록 갱신" → 워크플로 실행. 봇이 data/cafe-notice.json·rss.xml·sitemap.xml(정적 페이지 워크플로는 정적 페이지 폴더까지)을 커밋하므로 **푸시 전에 항상 `git pull --rebase`**.
 - 빨간 막대 색 `#d1302a`, 가군 `--ga`, 나군 `--na`, 통합 회색 `#8f8a80`.
 
 ## 7. 방문 통계(2026.11.28)
@@ -162,7 +174,7 @@ robots.txt · sitemap.xml · naver63769d3457c7065919149d3a4f55ba64.html — 네�
 - GA4 이벤트(`window.track`, app.js에서 호출): `tab_change`(tab), `year_select`(year), `group_select`(group), `view_select`(view), `report_click`(button: sheet/cafe), `banner_click`(position: top/bottom, banner_key, linked), `banner_nav`(position, method: prev/next/dot, banner_key), `predict_view`(school, group, from: direct/select/table/school/compare), `predict_method_open`(school), `compet_view`(view, year, school, compet.js), `schoolinfo_select`(view: bar·tuition·bar_round·bar_school·tuition_fee·tuition_sch, year, school, from, schoolinfo.js), `image_save`(tab, view, year, school, kind: chart/table), `content_copy`(tab). GA4에서 맞춤 측정기준으로 보려면 관리 → 맞춤 정의에 position·banner_key·button·tab·view 등을 이벤트 범위로 등록한다.
 - 계정: Cloudflare(dash.cloudflare.com, Web Analytics), GA4(계정 Lawpass / 속성 lawpass.net / 웹 스트림 Lawpass.net), 네이버 애널리틱스(사이트 Lawpass.net, 스크립트 주소 wcs.pstatic.net). 2026.11.28 세 도구 모두 실사이트 수집과 GA4 이벤트를 사용자가 각 화면에서 확인했다.
 - 로컬에서 가짜 토큰으로 띄우면 Cloudflare 수집 요청이 CORS 오류를 내는데, 실제 사이트에서는 나지 않는다.
-- GA4 맞춤 측정기준 12개 등록됨(2026.11.29, 속성 p566019932: tab·year·group·view·button·position·method·banner_key·linked·school·from, kind — kind는 2026.12.06). 새 이벤트 매개변수를 추가하면 맞춤 정의에도 등록한다. 네이버 서치어드바이저 소유 확인·사이트맵 제출 완료(2026.11.29).
+- GA4 맞춤 측정기준 12개 등록됨(2026.11.29, 속성 p566019932: tab·year·group·view·button·position·method·banner_key·linked·school·from, kind — kind는 2026.12.06). 새 이벤트 매개변수를 추가하면 맞춤 정의에도 등록한다. 네이버 서치어드바이저 소유 확인·사이트맵 제출 완료(2026.11.29). 정적 페이지 104개 추가(2026.12.06) 뒤 사이트맵 재제출·수집 요청·RSS 제출은 통계 세션이 맡는다. 정적 페이지 방문은 GA4 page_location(착지 페이지)으로 본다.
 
 ## 6. 남은 일·아이디어
 - 시트 웹 게시 후 `publishedId` 설정(실시간 반영) — 사용자 작업 필요.
