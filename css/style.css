@@ -460,12 +460,9 @@ details.pd-how code{background:var(--surface-2);border-radius:4px;padding:0 4px}
 .ss-none{color:var(--ink-dim)}
 .ss-note{font-size:13px;color:var(--ink-dim);margin:8px 0 0}
 .ss-note .vf{color:#d1302a;font-weight:800}
-.ss-go{margin:10px 0 0;font-weight:700}
+.ss-go{margin:12px 0 0;font-weight:700}
 .ss-more{margin:6px 0 0}.ss-more summary{cursor:pointer;font-weight:700;margin-bottom:8px}
-.ss-nav{margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:13.5px}
-.ss-k{display:block;margin-bottom:6px;font-size:13px;color:var(--ink-dim)}
 .ss-links{display:flex;flex-wrap:wrap;gap:6px}
-.ss-links a,.ss-links b{padding:4px 9px;border:1px solid var(--border);border-radius:6px;text-decoration:none;color:var(--ink)}
 .ss-links b{background:var(--nv);color:var(--nv-ink);border-color:var(--nv)}
 .ss-links a:hover{border-color:var(--ink-dim)}
 .ss-share-row{margin:12px 0 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -482,3 +479,19 @@ html.lp-sum .lp-save-row:has(+ .card #schoolHist), html.lp-sum .lp-save-row:has(
 .ss-t td.ss-nt.vf { color: #d1302a; }
 /* 모음 페이지(/chuhap/ 등) 카드의 25개교 표(.ss-more)는 위 대화형 표와 같은 정보라, 화면에서는 숨기고 HTML에만 남긴다(대화형 표는 군·검색·주차까지 있어 그쪽을 살린다) */
 html.lp-sum #staticSum .ss-more { display: none !important; }
+
+/* 정적 페이지 카드 아래 길 안내(2026.12.07): 같은 학교 다른 정보(카드형 버튼) → 다른 학교 25개, 묶음마다 연한 바탕 상자 */
+.ss-nav{margin-top:16px;padding:16px 18px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;font-size:14px}
+.ss-nav .ss-k{display:block;margin:0 0 10px;font-size:18px;font-weight:800;color:var(--ink);letter-spacing:-.2px;line-height:1.35}
+.ss-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.ss-tc{display:flex;flex-direction:column;gap:3px;padding:13px 15px;border:2px solid var(--nv);border-radius:10px;background:var(--surface);color:var(--ink);text-decoration:none;transition:background .12s,color .12s}
+.ss-tc b{font-size:16px;font-weight:800}
+.ss-tc small{font-size:13px;color:var(--ink-dim)}
+.ss-tc:hover,.ss-tc:focus-visible{background:var(--nv);color:var(--nv-ink)}
+.ss-tc:hover small,.ss-tc:focus-visible small{color:var(--nv-ink);opacity:.85}
+.ss-links a,.ss-links b{padding:5px 10px;border:1.5px solid color-mix(in srgb,var(--nv) 45%,var(--surface));border-radius:7px;text-decoration:none;color:var(--ink);background:var(--surface);font-weight:600}
+.ss-links a:hover{border-color:var(--nv);background:color-mix(in srgb,var(--nv) 8%,var(--surface))}
+.ss-links b{background:var(--nv);color:var(--nv-ink);border-color:var(--nv)}
+.ss-go .ss-cta{display:inline-block;padding:11px 18px;border-radius:10px;background:var(--accent);color:var(--accent-ink);border:2px solid var(--accent);text-decoration:none;font-weight:800;font-size:15.5px;transition:.15s}
+.ss-go .ss-cta:hover{transform:translateY(-1px);box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 30%,transparent)}
+@media(max-width:560px){.ss-nav{padding:14px}.ss-nav .ss-k{font-size:16.5px}.ss-cards{grid-template-columns:1fr 1fr;gap:8px}.ss-tc{padding:11px 12px}.ss-tc b{font-size:15px}.ss-tc small{font-size:12px}}

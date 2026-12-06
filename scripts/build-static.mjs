@@ -120,10 +120,13 @@ function navLinks(tab, school) {
   const su = url(pth(tab, school));
   const share = school && EN && SHARE ? `<p class="ss-share-row"><button type="button" class="ss-share" data-url="${esc(su)}">🔗 공유 링크 복사</button> <span class="ss-share-u">${esc(su.replace('https://', ''))}</span></p>` : '';
   const others = SCHOOLS.map(s => s === school ? `<b>${esc(SHORT[s])}</b>` : `<a href="${esc(pth(tab, s))}">${esc(SHORT[s])}</a>`).join('');
-  const same = school ? SP.tabs.filter(t => t !== tab).map(t => `<a href="${esc(pth(t, school))}">${esc(SHORT[school])} ${esc(TABS[t].label)}</a>`).join('') : '';
-  return share + `<div class="ss-nav"><b class="ss-k">다른 학교 ${esc(TABS[tab].label)}</b><div class="ss-links">${others}</div></div>`
-    + (same ? `<div class="ss-nav"><b class="ss-k">${esc(SHORT[school])} 다른 정보</b><div class="ss-links">${same}</div></div>` : '');
+  // 같은 학교 다른 정보: 큰 카드형 버튼(탭 이름 + 한 줄 설명). 같은 학교 묶음을 먼저, 다른 학교 25개를 다음에 둔다.
+  const same = school ? SP.tabs.filter(t => t !== tab).map(t => `<a class="ss-tc" href="${esc(pth(t, school))}"><b>${esc(SHORT[school])} ${esc(TABS[t].label)}</b><small>${esc(TAB_DESC[t] || '')}</small></a>`).join('') : '';
+  return share
+    + (same ? `<nav class="ss-nav ss-same" aria-label="${esc(SHORT[school])} 다른 정보"><h2 class="ss-k">${esc(SHORT[school])} 다른 정보 보기</h2><div class="ss-cards">${same}</div></nav>` : '')
+    + `<nav class="ss-nav" aria-label="다른 학교 ${esc(TABS[tab].label)}"><h2 class="ss-k">다른 학교 ${esc(TABS[tab].label)} 보기</h2><div class="ss-links">${others}</div></nav>`;
 }
+const TAB_DESC = { '추합': '학년도별 추가합격 인원', '입결': '신입생 LEET·학점·영어', '경쟁률': '원서접수 지원·경쟁률', '학교정보': '회차별 합격률·실질 부담액' };
 const crumbNav = (tab, school) => `<nav class="ss-crumb" aria-label="현재 위치"><a href="/">Lawpass.net</a> › ${school ? `<a href="${esc(pth(tab))}">${esc(tab)}</a> › ${esc(SHORT[school])}` : esc(tab)}</nav>`;
 
 // ---------- 추합 ----------
@@ -145,7 +148,7 @@ function chuhapSchool(name) {
 <p class="ss-lead">${esc(s1)} ${esc(s2)}</p>
 <div class="scroll"><table class="grid ss-t"><thead><tr><th>학년도</th><th>군</th><th>총계</th><th>구분</th><th>주차별(제보)</th><th>비고</th></tr></thead><tbody>${body}</tbody></table></div>
 <p class="ss-note">총계 칸 원문 그대로다(일반전형 인원, 괄호 안은 특별전형·지역인재). <span class="vf">빨간 글자</span>는 박도현 변호사가 정보공개청구로 확인한 값, 검은 글자는 수험생 제보 값이다. 주차별 칸은 그 주에 제보된 추합 인원이다.</p>
-<p class="ss-go"><a href="#chuhap/predict/${esc(name)}/">${esc(sh)} 2027학년도 추합 참고 기록 보기 ›</a></p>
+<p class="ss-go"><a class="ss-cta" href="#chuhap/predict/${esc(name)}/">${esc(sh)} 2027학년도 추합 참고 기록 보기 ›</a></p>
 ${navLinks('추합', name)}</article>`
   });
 }
