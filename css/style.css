@@ -480,3 +480,5 @@ html.lp-sum .lp-save-row:has(+ .card #schoolHist), html.lp-sum .lp-save-row:has(
 .ss-t td.ss-wk { font-size: 12.5px; text-align: left; white-space: normal; min-width: 140px; }
 .ss-t td.ss-nt { font-size: 12.5px; text-align: left; white-space: normal; min-width: 120px; color: var(--ink-dim); }
 .ss-t td.ss-nt.vf { color: #d1302a; }
+/* 모음 페이지(/chuhap/ 등) 카드의 25개교 표(.ss-more)는 위 대화형 표와 같은 정보라, 화면에서는 숨기고 HTML에만 남긴다(대화형 표는 군·검색·주차까지 있어 그쪽을 살린다) */
+html.lp-sum #staticSum .ss-more { display: none !important; }
