@@ -1,4 +1,4 @@
-// 검색 노출용 정적 페이지를 만든다: /추합/{약칭}/ × 25 + /추합/ (입결·경쟁률·학교정보는 차례로 추가).
+// 검색 노출용 정적 페이지를 만든다: /추합/·/입결/·/경쟁률/·/학교정보/ 각각 모음 1 + 학교 25 = 104개.
 // 실행(저장소 루트): node scripts/build-static.mjs
 // - 틀은 index.html을 그대로 쓰고, 페이지마다 head(제목·설명·canonical·og·BreadcrumbList)와 맨 위 요약 카드만 바꾼다.
 // - 숫자는 data 파일에서만 읽는다(손으로 적지 않는다). 약칭 표와 만든 탭 목록은 js/config.js의 staticPages 한 곳에 둔다.
@@ -78,7 +78,7 @@ const vfText = cells => cells.every(c => c.vf) ? '정보공개청구로 확인�
 // ---------- 페이지 틀 ----------
 const TABS = {
   '추합': { hash: s => s ? `#chuhap/school/${s}` : '#chuhap', section: 'tab-chuhap', label: '추합 현황' },
-  '입결': { hash: s => s ? `#analysis//${s}` : '#analysis/compare', section: 'tab-analysis', label: '입결' },
+  '입결': { hash: s => s ? `#analysis/${anLastYear(s)}/${s}` : `#analysis/compare/${anLastYear()}`, section: 'tab-analysis', label: '입결' },
   '경쟁률': { hash: s => s ? `#compet/school/${s}` : '#compet', section: 'tab-compet', label: '경쟁률' },
   '학교정보': { hash: s => s ? `#schoolinfo/bar/school/${s}` : '#schoolinfo', section: 'tab-schoolinfo', label: '변시 합격률·등록금' }
 };
@@ -159,9 +159,221 @@ ${navLinks('추합', null)}</article>`
   });
 }
 
+
+// ---------- 입결(data/analysis.json): js/analysis.js의 series·rep·학점 단위 규칙과 같다(고치면 함께 고친다) ----------
+const AN = JSON.parse(readFileSync('data/analysis.json', 'utf8'));
+const anNum = v => { const m = String(v == null ? '' : v).replace(/,/g, '').match(/^-?\d+(\.\d+)?$/); return m ? +m[0] : null; };
+const anItem = (y, s) => AN.items.find(x => x.year === y && x.school === s);
+function anLastYear(s) { const ys = AN.items.filter(x => !s || x.school === s).map(x => x.year); return Math.max(...ys); }
+function anSeries(it) {
+  const out = [];
+  (it.sections || []).filter(x => x.key === 'quant').forEach(x => (x.series || []).forEach(r => out.push(Object.assign({}, r, { _head: JSON.stringify(x.head || []) }))));
+  return out;
+}
+function anRep(it) {
+  const ss = anSeries(it).filter(x => x.stats && x.stats['평균'] && anNum(x.stats['평균'].leet) != null);
+  return ss.find(x => /통합|전체|합계|일반\s*\+\s*특별/.test(x.track)) || ss.find(x => /일반/.test(x.track) && !/특별|특전/.test(x.track))
+    || ss.find(x => /일반/.test(x.track)) || ss[0] || null;
+}
+// 학점 표기: 100점 환산이면 '(100점 환산)', 평점이면 '/4.5' 같은 만점 표시
+function gpaText(raw, head) {
+  const s = String(raw == null ? '' : raw).trim(); if (!s) return '';
+  const hint = (s.match(/\/\s*(4\.[35])\s*$/) || [])[1], body = s.replace(/\/\s*4\.[35]\s*$/, '').trim();
+  const v = parseFloat(body.replace(/,/g, '')); if (isNaN(v)) return s;
+  return v > 5 ? `${body}(100점 환산)` : `${body} / ${hint || (/4\.3/.test(head) ? '4.3' : '4.5')}`;
+}
+// 표 머리글(병합 {cN}{rN})을 칸 격자로 펼쳐 맨 아래 줄 이름을 얻는다
+function leafLabels(head) {
+  const grid = [];
+  head.forEach((row, ri) => {
+    grid[ri] = grid[ri] || []; let c = 0;
+    row.forEach(cell => {
+      while (grid[ri][c] !== undefined) c++;
+      const cs = +((String(cell).match(/\{c(\d+)\}/) || [])[1] || 1), rsn = +((String(cell).match(/\{r(\d+)\}/) || [])[1] || 1);
+      const t = String(cell).replace(/\{[cr]\d+\}/g, '').trim();
+      for (let r = 0; r < rsn; r++) for (let k = 0; k < cs; k++) { (grid[ri + r] = grid[ri + r] || [])[c + k] = t; }
+      c += cs;
+    });
+  });
+  return grid[grid.length - 1] || [];
+}
+// 출신대학·연령·계열 중 구성비율이 가장 큰 칸
+function topShare(sec) {
+  try {
+    const row = (sec.rows || []).find(r => /구성\s*비율/.test(String(r[0]))); if (!row) return null;
+    const labels = leafLabels(sec.head || []); let best = null;
+    row.forEach((v, i) => {
+      const pct = parseFloat(String(v).replace('%', '')); const lab = labels[i];
+      if (i < 2 || isNaN(pct) || !lab || /정원|합계|계$/.test(lab) || !/%/.test(String(v))) return;
+      if (!best || pct > best.pct) best = { labs: [lab], pct, raw: String(v).trim() };
+      else if (pct === best.pct) best.labs.push(lab);   // 같은 비율이면 함께 적는다
+    });
+    return best && best.pct > 0 ? best : null;
+  } catch (e) { return null; }
+}
+const AN_YEARS = [...new Set(AN.items.map(x => x.year))].sort((a, b) => b - a);
+const AY0 = Math.min(...AN_YEARS), AY1 = Math.max(...AN_YEARS);
+function anRow(y, name) {
+  const it = anItem(y, name), r = it && anRep(it); if (!r) return null;
+  const a = r.stats['평균'] || {};
+  return { year: y, track: r.track || '', leet: a.leet || '', gpa: gpaText(a.gpa, r._head), eng: a.eng || '', url: it.url, gongsi: it.gongsi };
+}
+const cafe = u => u ? (u.includes('?') ? u : u + '?svc=cafeapi') : '';
+function analysisSchool(name) {
+  const sh = SHORT[name], rows = AN_YEARS.map(y => anRow(y, name)).filter(Boolean), last = rows[0];
+  const s1 = `${name} 법학전문대학원(${sh} 로스쿨) 신입생의 ${AY0}~${AY1}학년도 입시 결과(입결)를 LEET·학점·영어 평균으로 정리했다.`;
+  const s2 = last ? `${last.year}학년도 신입생(${last.track}) 평균은 LEET ${last.leet}, 학점 ${last.gpa}${last.eng ? `, 영어 ${last.eng}` : ''}이다.` : '';
+  // 출신대학·연령·계열: 세 표가 모두 있는 가장 최근 학년도
+  let mix = '';
+  for (const y of AN_YEARS) {
+    const it = anItem(y, name); if (!it) continue;
+    const t = ['origin', 'age', 'major'].map(k => { const sec = it.sections.find(x => x.key === k); return sec && topShare(sec); });
+    if (t.every(Boolean)) { const pr = x => (x.labs.length > 1 ? '각 ' : '') + x.raw; mix = `${y}학년도 신입생은 출신대학 ${t[0].labs.join('·')} ${pr(t[0])}, 연령 ${t[1].labs.map(l => l + '세').join('·')} ${pr(t[1])}, 계열 ${t[2].labs.join('·')} ${pr(t[2])}의 비중이 가장 컸다.`; break; }
+  }
+  const body = rows.map(r => `<tr><td>${r.year}학년도</td><td>${esc(r.track)}</td><td>${esc(r.leet)}</td><td>${esc(r.gpa)}</td><td>${esc(r.eng)}</td></tr>`).join('');
+  const lec = (AN.lec || {})[name] || {}, ly = Object.keys(lec).sort().pop();
+  const links = [last && last.url && `<a href="${esc(cafe(last.url))}" target="_blank" rel="noopener">${last.year}학년도 카페 분석 글 ›</a>`,
+    last && last.gongsi && `<a href="${esc(last.gongsi)}" target="_blank" rel="noopener">학교 공시자료 ›</a>`,
+    ly && `<a href="${esc(lec[ly].url)}" target="_blank" rel="noopener">법률저널 ${ly}학년도 기사 ›</a>`].filter(Boolean).join(' · ');
+  return page({
+    tab: '입결', school: name,
+    title: `${sh} 로스쿨 입결 · 신입생 LEET·학점·영어(${AY0}~${AY1}) | Lawpass.net`,
+    desc: `${s1} ${s2}`,
+    card: () => `<article class="card pad static-sum" id="staticSum">${crumbNav('입결', name)}
+<h1>${esc(sh)} 로스쿨 입결(${AY0}~${AY1}학년도)</h1>
+<p class="ss-lead">${esc(s1)} ${esc(s2)}${mix ? ' ' + esc(mix) : ''}</p>
+<div class="scroll"><table class="grid ss-t"><thead><tr><th>학년도</th><th>전형</th><th>LEET 평균</th><th>학점 평균</th><th>영어 평균</th></tr></thead><tbody>${body}</tbody></table></div>
+<p class="ss-note">대표 전형(통합·일반+특별 → 일반 → 첫 전형) 신입생 평균이다. LEET는 언어이해+추리논증 표준점수다. 2022학년도는 카페 분석 글이 없다. 아래 화면에서 상위 25%·75%, 출신대학·연령·계열 표와 그래프를 볼 수 있다.</p>
+${links ? `<p class="ss-go">${links}</p>` : ''}
+${navLinks('입결', name)}</article>`
+  });
+}
+function analysisIndex() {
+  const y = AY1;
+  const body = SCHOOLS.map(name => { const r = anRow(y, name); const link = `<a href="${esc(`/입결/${SHORT[name]}/`)}">${esc(SHORT[name])}</a>`;
+    return r ? `<tr><td>${link}</td><td>${esc(r.track)}</td><td>${esc(r.leet)}</td><td>${esc(r.gpa)}</td><td>${esc(r.eng)}</td></tr>` : `<tr><td>${link}</td><td colspan="4" class="ss-none">자료 없음</td></tr>`; }).join('');
+  const s1 = `25개 로스쿨(법학전문대학원) 신입생의 ${AY0}~${AY1}학년도 입시 결과(입결)를 LEET·학점·영어 평균으로 정리했다.`;
+  const s2 = '학교 이름을 누르면 그 학교의 학년도별 입결로 간다.';
+  return page({
+    tab: '입결', school: null,
+    title: `로스쿨 입결 25개교 · 신입생 LEET·학점·영어(${AY0}~${AY1}) | Lawpass.net`, desc: `${s1} ${s2}`,
+    card: () => `<article class="card pad static-sum" id="staticSum">${crumbNav('입결', null)}
+<h1>로스쿨 입결 25개교(${AY0}~${AY1}학년도)</h1>
+<p class="ss-lead">${esc(s1)} ${esc(s2)}</p>
+<details class="ss-more"><summary>${y}학년도 25개교 신입생 평균 표 펼치기</summary><div class="scroll"><table class="grid ss-t"><thead><tr><th>학교</th><th>전형</th><th>LEET 평균</th><th>학점 평균</th><th>영어 평균</th></tr></thead><tbody>${body}</tbody></table></div>
+<p class="ss-note">학점은 학교마다 척도가 달라(100점 환산·4.5·4.3 만점) 서로 바로 비교하지 않는다.</p></details>
+${navLinks('입결', null)}</article>`
+  });
+}
+
+// ---------- 경쟁률(data/compet.json): 경쟁률 = 지원 ÷ 모집(계산값) ----------
+const CP = JSON.parse(readFileSync('data/compet.json', 'utf8'));
+const CP_YEARS = CP.years.map(y => y.year).sort((a, b) => b - a), CY0 = Math.min(...CP_YEARS), CY1 = Math.max(...CP_YEARS);
+const rate = (a, q) => q ? (a / q).toFixed(2) : '–';
+const fmtN = n => Number(n).toLocaleString('ko-KR');
+function cpRows(name) {
+  return CP.years.slice().sort((a, b) => b.year - a.year).map(Y => {
+    const s = Y.schools.find(x => x.name === name); if (!s) return null;
+    const gs = [['가군', s.ga], ['나군', s.na]].filter(([, v]) => v);
+    return { year: Y.year, gs: gs.map(([g, v]) => ({ g, q: v.q, a: v.a, qs: (v.q[0] || 0) + (v.q[1] || 0), as: (v.a[0] || 0) + (v.a[1] || 0) })) };
+  }).filter(Boolean);
+}
+const cell = (q, a) => q == null ? '–' : `${fmtN(a)} / ${fmtN(q)} = ${rate(a, q)}`;
+function competSchool(name) {
+  const sh = SHORT[name], rows = cpRows(name), last = rows[0];
+  const s1 = `${name} 법학전문대학원(${sh} 로스쿨)의 ${CY0}~${CY1}학년도 원서접수 결과를 군·전형별 모집 인원, 지원자, 경쟁률로 정리했다.`;
+  const s2 = last ? `${last.year}학년도 경쟁률은 ${last.gs.map(g => `${g.g} ${rate(g.as, g.qs)} 대 1(${fmtN(g.as)}명 지원 / ${fmtN(g.qs)}명 모집)`).join(', ')}이다.` : '';
+  const body = rows.map(r => r.gs.map((g, i) => `<tr>${i === 0 ? `<td rowspan="${r.gs.length}">${r.year}학년도</td>` : ''}<td>${g.g}</td><td>${cell(g.q[0], g.a[0])}</td><td>${g.q[1] == null ? '–' : cell(g.q[1], g.a[1])}</td><td><b>${rate(g.as, g.qs)}</b></td></tr>`).join('')).join('');
+  return page({
+    tab: '경쟁률', school: name,
+    title: `${sh} 로스쿨 경쟁률 · 원서접수 결과(${CY0}~${CY1}학년도) | Lawpass.net`, desc: `${s1} ${s2}`,
+    card: () => `<article class="card pad static-sum" id="staticSum">${crumbNav('경쟁률', name)}
+<h1>${esc(sh)} 로스쿨 경쟁률(${CY0}~${CY1}학년도)</h1>
+<p class="ss-lead">${esc(s1)} ${esc(s2)}</p>
+<div class="scroll"><table class="grid ss-t"><thead><tr><th>학년도</th><th>군</th><th>일반(지원 / 모집 = 경쟁률)</th><th>특별(지원 / 모집 = 경쟁률)</th><th>계 경쟁률</th></tr></thead><tbody>${body}</tbody></table></div>
+<p class="ss-note">법학전문대학원협의회 「원서접수 마감현황」 기준(정원 내)이다. 경쟁률은 지원자 ÷ 모집 인원으로 계산한 값이다.</p>
+${navLinks('경쟁률', name)}</article>`
+  });
+}
+function competIndex() {
+  const Y = CP.years.find(y => y.year === CY1);
+  const body = SCHOOLS.map(name => { const r = cpRows(name).find(x => x.year === CY1); const link = `<a href="${esc(`/경쟁률/${SHORT[name]}/`)}">${esc(SHORT[name])}</a>`;
+    return r ? r.gs.map((g, i) => `<tr>${i === 0 ? `<td rowspan="${r.gs.length}">${link}</td>` : ''}<td>${g.g}</td><td>${fmtN(g.qs)}</td><td>${fmtN(g.as)}</td><td><b>${rate(g.as, g.qs)}</b></td></tr>`).join('') : `<tr><td>${link}</td><td colspan="4" class="ss-none">자료 없음</td></tr>`; }).join('');
+  const s1 = `25개 로스쿨(법학전문대학원)의 ${CY0}~${CY1}학년도 원서접수 경쟁률을 정리했다.`;
+  const s2 = `${CY1}학년도 전체 경쟁률은 ${Y.total.rate.toFixed(2)} 대 1(${fmtN(Y.total.a)}명 지원 / ${fmtN(Y.total.q)}명 모집)이다.`;
+  return page({
+    tab: '경쟁률', school: null,
+    title: `로스쿨 경쟁률 25개교 · 원서접수 결과(${CY0}~${CY1}학년도) | Lawpass.net`, desc: `${s1} ${s2}`,
+    card: () => `<article class="card pad static-sum" id="staticSum">${crumbNav('경쟁률', null)}
+<h1>로스쿨 경쟁률 25개교(${CY0}~${CY1}학년도)</h1>
+<p class="ss-lead">${esc(s1)} ${esc(s2)}</p>
+<details class="ss-more"><summary>${CY1}학년도 25개교 경쟁률 표 펼치기</summary><div class="scroll"><table class="grid ss-t"><thead><tr><th>학교</th><th>군</th><th>모집</th><th>지원</th><th>경쟁률</th></tr></thead><tbody>${body}</tbody></table></div></details>
+${navLinks('경쟁률', null)}</article>`
+  });
+}
+
+// ---------- 학교정보(data/schoolinfo.json): 합격률·연간 수업료·실질 부담은 계산값(js/schoolinfo.js와 같은 식) ----------
+const SI = JSON.parse(readFileSync('data/schoolinfo.json', 'utf8'));
+const manW = v => (Math.round(v / 1000) / 10).toLocaleString('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const EXAMS = SI.bar.exams.slice().sort((a, b) => b.round - a.round);
+function siData(name) {
+  const bar = EXAMS.map(e => { const r = e.rows.find(x => x.school === name); return r && { round: e.round, year: e.year, ap: r.applicants, ps: r.passed, rate: r.applicants ? r.passed / r.applicants * 100 : null, all: e.total.passed / e.total.applicants * 100 }; }).filter(Boolean);
+  const T = SI.tuition, fee = T.fees.slice().sort((a, b) => b.year - a.year)[0], f = fee.rows.find(x => x.school === name);
+  const by = T.scholarships.map(x => x.year).filter(y => T.fees.some(z => z.year === y)).sort((a, b) => b - a)[0];
+  let burden = null;
+  if (by) {
+    const sr = T.scholarships.find(x => x.year === by).rows.find(x => x.school === name), ff = T.fees.find(x => x.year === by).rows.find(x => x.school === name);
+    if (sr && ff) { const annual = Math.round(sr.s1.perStudent + sr.s2.perStudent), fee2 = ff.tuition * 2, net = fee2 - annual; burden = { year: by, annual, fee2, net, rate: Math.round(net / fee2 * 1000) / 10 }; }
+  }
+  return { bar, fee: f && { year: fee.year, type: f.type, sem: f.tuition, annual: f.tuition * 2, adm: f.admission }, burden };
+}
+function schoolinfoSchool(name) {
+  const sh = SHORT[name], d = siData(name), b0 = d.bar[0];
+  const s1 = `${name} 법학전문대학원(${sh} 로스쿨)의 변호사시험 합격률과 등록금·장학금을 정리했다.`;
+  const s2 = [b0 && `제${b0.round}회(${b0.year}년) 변호사시험 합격률은 ${b0.rate.toFixed(2)}%(응시 ${fmtN(b0.ap)}명 중 ${fmtN(b0.ps)}명 합격, 계산값)`,
+    d.fee && `${d.fee.year}학년도 연간 수업료는 ${manW(d.fee.annual)}만 원(학기당 × 2, 계산값)`].filter(Boolean).join('이고, ') + '이다.';
+  const barBody = d.bar.map(r => `<tr><td>제${r.round}회(${r.year})</td><td>${fmtN(r.ap)}</td><td>${fmtN(r.ps)}</td><td><b>${r.rate.toFixed(2)}%</b></td><td>${r.all.toFixed(2)}%</td></tr>`).join('');
+  const feeRows = [d.fee && `<tr><th>${d.fee.year}학년도 수업료</th><td>학기당 ${manW(d.fee.sem)}만 원 · 연간 ${manW(d.fee.annual)}만 원(계산값) · 입학금 ${manW(d.fee.adm)}만 원 · ${esc(d.fee.type)}</td></tr>`,
+    d.burden && `<tr><th>${d.burden.year}년 1인당 장학금</th><td>연간 ${manW(d.burden.annual)}만 원(1·2학기 1인당 값의 합)</td></tr>`,
+    d.burden && `<tr><th>${d.burden.year}년 실질 부담</th><td>연간 ${manW(d.burden.net)}만 원, 실질 부담률 ${d.burden.rate.toFixed(1)}%(수업료 − 장학금, 계산값)</td></tr>`].filter(Boolean).join('');
+  return page({
+    tab: '학교정보', school: name,
+    title: `${sh} 로스쿨 변호사시험 합격률·등록금·장학금 | Lawpass.net`, desc: `${s1} ${s2}`,
+    card: () => `<article class="card pad static-sum" id="staticSum">${crumbNav('학교정보', name)}
+<h1>${esc(sh)} 로스쿨 변호사시험 합격률·등록금·장학금</h1>
+<p class="ss-lead">${esc(s1)} ${esc(s2)}</p>
+<div class="scroll"><table class="grid ss-t"><thead><tr><th>회차</th><th>응시자</th><th>합격자</th><th>합격률(계산값)</th><th>전체 합격률</th></tr></thead><tbody>${barBody}</tbody></table></div>
+${feeRows ? `<div class="scroll"><table class="grid ss-t ss-kv"><tbody>${feeRows}</tbody></table></div>` : ''}
+<p class="ss-note">합격률은 법무부 「변호사시험 합격자 통계」의 응시자·합격자로 계산했다. 등록금·장학금은 대학알리미 공시(법학전문석사 과정) 기준이다.</p>
+${navLinks('학교정보', name)}</article>`
+  });
+}
+function schoolinfoIndex() {
+  const e = EXAMS[0];
+  const body = SCHOOLS.map(name => { const d = siData(name), r = d.bar[0]; const link = `<a href="${esc(`/학교정보/${SHORT[name]}/`)}">${esc(SHORT[name])}</a>`;
+    return `<tr><td>${link}</td><td>${r ? r.rate.toFixed(2) + '%' : '–'}</td><td>${d.fee ? manW(d.fee.annual) : '–'}</td><td>${d.burden ? d.burden.rate.toFixed(1) + '%' : '–'}</td></tr>`; }).join('');
+  const s1 = '25개 로스쿨(법학전문대학원)의 변호사시험 합격률, 정원·등록금, 1인당 장학금, 실질 부담률을 정리했다.';
+  const s2 = `제${e.round}회(${e.year}년) 변호사시험 전체 합격률은 ${(e.total.passed / e.total.applicants * 100).toFixed(2)}%(계산값)다.`;
+  return page({
+    tab: '학교정보', school: null,
+    title: '로스쿨 변호사시험 합격률·등록금·장학금 25개교 | Lawpass.net', desc: `${s1} ${s2}`,
+    card: () => `<article class="card pad static-sum" id="staticSum">${crumbNav('학교정보', null)}
+<h1>로스쿨 변호사시험 합격률·등록금·장학금 25개교</h1>
+<p class="ss-lead">${esc(s1)} ${esc(s2)}</p>
+<details class="ss-more"><summary>25개교 요약 표 펼치기</summary><div class="scroll"><table class="grid ss-t"><thead><tr><th>학교</th><th>제${e.round}회 합격률</th><th>연간 수업료(만 원)</th><th>실질 부담률</th></tr></thead><tbody>${body}</tbody></table></div>
+<p class="ss-note">합격률·연간 수업료·실질 부담률은 원자료로 계산한 값이다.</p></details>
+${navLinks('학교정보', null)}</article>`
+  });
+}
+
 // ---------- 쓰기 ----------
 const out = [];
-const BUILD = { '추합': [chuhapIndex, ...SCHOOLS.map(s => () => chuhapSchool(s))] };
+const BUILD = {
+  '추합': [chuhapIndex, ...SCHOOLS.map(s => () => chuhapSchool(s))],
+  '입결': [analysisIndex, ...SCHOOLS.map(s => () => analysisSchool(s))],
+  '경쟁률': [competIndex, ...SCHOOLS.map(s => () => competSchool(s))],
+  '학교정보': [schoolinfoIndex, ...SCHOOLS.map(s => () => schoolinfoSchool(s))]
+};
 for (const tab of SP.tabs) {
   if (!BUILD[tab]) throw new Error('만드는 함수가 없는 탭: ' + tab);
   rmSync(tab, { recursive: true, force: true });   // 지난 생성물을 지우고 새로 만든다(이 폴더는 생성 전용)

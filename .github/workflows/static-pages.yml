@@ -1,0 +1,52 @@
+name: 정적 페이지 갱신
+
+# 검색 노출용 정적 페이지(/추합/·/입결/·/경쟁률/·/학교정보/ 104개)와 sitemap·RSS를 다시 만든다.
+# 자료(data/)·틀(index.html)·설정(js/config.js)·생성 스크립트가 바뀌어 푸시될 때와 하루 한 번(한국시간 04:37) 돈다.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'data/**'
+      - '!data/cafe-notice.json'
+      - '!data/static-pages.json'
+      - 'index.html'
+      - 'js/config.js'
+      - 'scripts/build-static.mjs'
+      - 'scripts/build-feed.mjs'
+  schedule:
+    - cron: '37 19 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: static-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # sitemap lastmod(사이트 파일을 마지막으로 고친 날짜)를 읽는다
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 정적 페이지 만들기
+        run: node scripts/build-static.mjs
+      - name: RSS·사이트맵 갱신
+        run: node scripts/build-feed.mjs
+      - name: 바뀐 내용 저장
+        run: |
+          git add -A 추합 입결 경쟁률 학교정보 data/static-pages.json sitemap.xml rss.xml
+          if git diff --cached --quiet; then
+            echo "변경 없음"
+          else
+            git config user.name "lawpass-bot"
+            git config user.email "lawpass-net@users.noreply.github.com"
+            git commit -m "정적 페이지·사이트맵 갱신"
+            git pull --rebase
+            git push
+          fi
