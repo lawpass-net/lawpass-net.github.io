@@ -101,13 +101,15 @@
     root.innerHTML = `
       <span class="eyebrow cp-eye">${ys[ys.length - 1]}~${ys[0]}학년도 · 25개 로스쿨 · 원서접수 마감 기준</span>
       <p class="sub">법학전문대학원협의회가 원서접수 마감 뒤 공개하는 「법학전문대학원별 원서접수 마감현황」을 학교·군(가·나)·전형(일반·특별)별로 옮겼다. 정원 내 모집 기준이며, 경쟁률은 지원자 ÷ 모집정원이다.</p>
-      <div class="bar"><div class="seg yseg" id="cpYear">${ys.map(y => `<button data-y="${y}">${y}<small>학년도</small></button>`).join('')}</div></div>
-      <div class="bar">
-        <div class="seg" id="cpView"><button data-v="table">표</button><button data-v="school">학교별 추이</button><button data-v="compare">학교 비교</button></div>
-        <div class="seg" id="cpGroup"><button data-g="all">전체</button><button data-g="가군">가군</button><button data-g="나군">나군</button></div>
-        <select id="cpSchool" class="select" aria-label="학교 선택"><option value="${ALL}">전체(25개교 합계)</option>${list.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select>
-        <div class="seg" id="cpSort"><button data-s="name">학교명순</button><button data-s="rate">경쟁률순</button></div>
-        <input id="cpQ" class="search" placeholder="학교 검색">
+      <div class="ctl">
+        <div class="ctl-year"><span class="ctl-k">학년도</span><div class="seg yseg" id="cpYear">${ys.map(y => `<button data-y="${y}">${y}<small>학년도</small></button>`).join('')}</div></div>
+        <div class="ctl-opt">
+          <div class="ctl-g" id="cpGroupG"><span class="ctl-k">군</span><div class="seg sub" id="cpGroup"><button data-g="all">전체</button><button data-g="가군">가군</button><button data-g="나군">나군</button></div></div>
+          <div class="ctl-g"><span class="ctl-k">보기</span><div class="seg sub" id="cpView"><button data-v="table">표</button><button data-v="school">학교별 추이</button><button data-v="compare">학교 비교</button></div></div>
+          <select id="cpSchool" class="select" aria-label="학교 선택"><option value="${ALL}">전체(25개교 합계)</option>${list.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select>
+          <div class="ctl-g" id="cpSortG"><span class="ctl-k">정렬</span><div class="seg sub" id="cpSort"><button data-s="name">학교명순</button><button data-s="rate">경쟁률순</button></div></div>
+          <input id="cpQ" class="search" placeholder="학교 검색">
+        </div>
       </div>
       <div class="card pad" id="cpSum"></div>
       <div id="cpTable" class="view"></div>
@@ -146,9 +148,9 @@
     on('#cpSort', 's', st.sort);
     $('#cpYear', root).classList.toggle('dim', st.view === 'school');
     const vis = (sel, on) => { $(sel, root).style.display = on ? '' : 'none'; };   // .seg의 display:flex가 hidden을 덮으므로 직접 숨긴다
-    vis('#cpGroup', st.view !== 'school');
+    vis('#cpGroupG', st.view !== 'school');
     vis('#cpSchool', st.view === 'school');
-    vis('#cpSort', st.view === 'table');
+    vis('#cpSortG', st.view === 'table');
     vis('#cpQ', st.view === 'table');
     $('#cpSchool', root).value = st.school;
     $('#cpTable', root).classList.toggle('on', st.view === 'table');

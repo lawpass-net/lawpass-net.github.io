@@ -112,8 +112,8 @@
       <h1 id="schTitle"></h1>
       <p class="sub" id="schSub"></p>
     </div>
-    <div class="bar">
-      <div class="seg" id="schSeg"><button data-v="cal" class="on">달력</button><button data-v="table">표</button></div>
+    <div class="bar ctl-opt solo">
+      <div class="ctl-g"><span class="ctl-k">보기</span><div class="seg sub" id="schSeg"><button data-v="cal" class="on">달력</button><button data-v="table">표</button></div></div>
       <input id="schQ" class="search" placeholder="학교 검색">
       <div class="legend">
         <span style="--c:var(--doc)">1차 발표</span><span style="--c:var(--intA)">가군 면접</span><span style="--c:var(--intB)">나군 면접</span>
@@ -136,10 +136,12 @@
       <h1>입시 결과 분석</h1>
       <p class="sub">각 학교 공시자료와 박도현 변호사의 정보공개청구 자료로 신입생의 정량(LEET·학점·영어), 출신대학, 연령, 전공을 정리한 분석이다. 다음 카페 「입시 결과 분석」 게시판의 글을 옮겼으며, 학년도마다 공개 항목이 다르다.</p>
     </div>
-    <div class="bar"><div class="seg yseg" id="anYear"></div></div>
-    <div class="bar">
-      <div class="seg" id="anView"><button data-v="school" class="on">학교별 분석</button><button data-v="compare">학교 비교</button></div>
-      <select id="anSchool" class="select"></select>
+    <div class="ctl">
+      <div class="ctl-year"><span class="ctl-k">학년도</span><div class="seg yseg" id="anYear"></div></div>
+      <div class="ctl-opt">
+        <div class="ctl-g"><span class="ctl-k">보기</span><div class="seg sub" id="anView"><button data-v="school" class="on">학교별 분석</button><button data-v="compare">학교 비교</button></div></div>
+        <select id="anSchool" class="select" aria-label="학교 선택"></select>
+      </div>
     </div>
     <div id="an-school" class="view on">
       <div class="an-trends">

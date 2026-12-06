@@ -94,15 +94,17 @@
   function frame() {
     if (!$('#si-style')) { const s = document.createElement('style'); s.id = 'si-style'; s.textContent = STYLE; document.head.appendChild(s); }
     root.innerHTML = `
-      <div class="si-bar"><div class="seg" id="siSec">
+      <div class="si-bar"><div class="seg tabs" id="siSec">
         <button data-s="bar">변호사시험 합격률</button><button data-s="fee">정원·등록금</button><button data-s="sch">장학금</button><button data-s="burden">실질 부담률</button>
       </div></div>
       <div id="siBarSec">
         <p class="si-lead">법무부가 해마다 공개하는 법학전문대학원별 변호사시험 응시자·합격자 수다. 합격률은 합격자를 응시자로 나눈 값이고, 법무부 원자료로 사이트가 계산했다.</p>
-        <div class="si-bar">
-          <div class="seg yseg" id="siRound">${exams().map(e => `<button data-r="${e.round}">제${e.round}회<small>(${e.year})</small></button>`).join('')}</div>
-          <div class="seg" id="siView"><button data-v="round">회차별 비교</button><button data-v="school">학교별 추이</button></div>
-          <select class="select" id="siSchool" aria-label="학교 선택">${schools().map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select>
+        <div class="ctl">
+          <div class="ctl-year"><span class="ctl-k">회차</span><div class="seg yseg" id="siRound">${exams().map(e => `<button data-r="${e.round}">제${e.round}회<small>(${e.year})</small></button>`).join('')}</div></div>
+          <div class="ctl-opt">
+            <div class="ctl-g"><span class="ctl-k">보기</span><div class="seg sub" id="siView"><button data-v="round">회차별 비교</button><button data-v="school">학교별 추이</button></div></div>
+            <select class="select" id="siSchool" aria-label="학교 선택">${schools().map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select>
+          </div>
         </div>
         <div id="siRoundView"></div>
         <div id="siSchoolView"></div>
@@ -312,8 +314,8 @@
     const sel = st.tv === 'fee' ? st.fy : st.tv === 'burden' ? st.by : st.sy;
     box.innerHTML = `
       <p class="si-lead">대학알리미에 공시된 법학전문대학원 ${st.tv === 'fee' ? '입학정원과 등록금' : st.tv === 'burden' ? '등록금과 장학금으로 계산한 실질 부담' : '장학금'}이다. ${st.tv === 'burden' ? '같은 해의 연간 수업료에서 재학생 1인당 장학금을 빼서 학생이 평균적으로 실제 내는 몫을 계산했다.' : '법학전문석사 과정 값만 원자료 그대로 싣고, 연간 금액·비율은 사이트가 계산했다.'}</p>
-      <div class="si-bar">
-        <div class="seg yseg" id="siTYear">${years.map(([y, l]) => `<button data-y="${y}" class="${y === sel ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="ctl">
+        <div class="ctl-year"><span class="ctl-k">${st.tv === 'fee' ? '학년도' : '연도'}</span><div class="seg yseg" id="siTYear">${years.map(([y, l]) => `<button data-y="${y}" class="${y === sel ? 'on' : ''}">${l}</button>`).join('')}</div></div>
       </div>
       <div id="siTBody"></div>
       <p class="si-src">자료: <a href="${esc(T.source)}" target="_blank" rel="noopener">${esc(T.sourceName)}</a>. ${esc(T.note)} 입학정원은 법무부 변호사시험 통계의 학교별 입학정원이다. 정리: 박도현 변호사, 최종 확인 ${esc(D.updated)}.</p>`;

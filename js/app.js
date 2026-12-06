@@ -197,18 +197,26 @@
   const cell = v => v && v.raw ? (v.verified ? `<span class="vf" title="정보공개청구로 확인한 값">${esc(v.raw)}</span>` : esc(v.raw)) : '<span class="empty">·</span>';
   const noteHtml = s => s.noteVerified ? `<span class="vf">${esc(s.note)}</span>` : esc(s.note);
 
-  // 옵션 상자 꼭지를 고른 학년도 버튼 아래로 옮긴다(예측 보기에서는 숨김)
+  // 2단 선택(.ctl): 옵션 상자 꼭지를 고른 학년도 버튼 아래로 옮긴다. 학년도 줄이 흐리거나(.dim) 고른 버튼이 없으면 숨긴다.
+  // 모든 탭 공용: 버튼 class가 바뀌거나 탭이 바뀌면 다시 잰다.
   function placeCaret() {
-    const box = $('.ctl-opt'), on = $('#yearSeg button.on');
-    if (!box) return;
-    if (!on || state.view === 'predict') { box.style.setProperty('--caret', 'none'); return; }
-    const x = on.getBoundingClientRect(), bx = box.getBoundingClientRect();
-    const c = x.left + x.width / 2 - bx.left - 6;
-    box.style.setProperty('--caret', c < 8 || c > bx.width - 20 ? 'none' : 'block');
-    box.style.setProperty('--caret-x', c + 'px');
+    document.querySelectorAll('.ctl').forEach(c => {
+      const box = c.querySelector('.ctl-opt'), seg = c.querySelector('.ctl-year .seg');
+      if (!box || !seg || !box.offsetParent) return;
+      const on = seg.querySelector('button.on');
+      if (!on || seg.classList.contains('dim')) { box.style.setProperty('--caret', 'none'); return; }
+      const x = on.getBoundingClientRect(), bx = box.getBoundingClientRect();
+      const p = x.left + x.width / 2 - bx.left - 6;
+      box.style.setProperty('--caret', p < 8 || p > bx.width - 20 ? 'none' : 'block');
+      box.style.setProperty('--caret-x', p + 'px');
+    });
   }
-  window.addEventListener('resize', () => placeCaret());
-  if ($('#yearSeg')) $('#yearSeg').addEventListener('scroll', () => placeCaret(), { passive: true });
+  let caretRaf = 0;
+  const caretSoon = () => { cancelAnimationFrame(caretRaf); caretRaf = requestAnimationFrame(placeCaret); };
+  window.addEventListener('resize', caretSoon);
+  document.addEventListener('scroll', e => { if (e.target.closest && e.target.closest('.ctl-year')) caretSoon(); }, true);
+  new MutationObserver(ms => { if (ms.some(m => m.target.closest && (m.target.closest('.ctl') || m.target.classList.contains('tab')))) caretSoon(); })
+    .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
 
   function render() {
     document.querySelectorAll('#tab-chuhap .view').forEach(v => v.classList.toggle('on', v.id === 'view-' + state.view));

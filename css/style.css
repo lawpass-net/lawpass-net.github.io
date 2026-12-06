@@ -415,3 +415,13 @@ details.pd-how code{background:var(--surface-2);border-radius:4px;padding:0 4px}
   .ctl-g{width:100%}
   .ctl-opt .search{flex:1 1 100%}
 }
+.ctl-opt.solo{margin:0 0 18px}
+.ctl-opt.solo::before{display:none}
+.ctl-opt .legend{margin-left:auto}
+.ctl-opt .select{padding:5px 10px;font-size:14px}
+/* 학교정보 맨 위 영역 탭(합격률·등록금·장학금·부담률): 학년도보다 한 단계 위라 밑줄 탭으로 구분 */
+.seg.tabs{gap:2px;padding:0;border-bottom:2px solid color-mix(in srgb,var(--nv) 25%,var(--surface));width:100%;flex-wrap:wrap}
+.seg.tabs button{border:0;border-radius:0;background:transparent;font-size:16px;padding:9px 16px;margin-bottom:-2px;border-bottom:3px solid transparent;color:var(--ink-dim)}
+.seg.tabs button:hover:not(.on){background:transparent;color:var(--ink);border-bottom-color:color-mix(in srgb,var(--nv) 35%,var(--surface))}
+.seg.tabs button.on{background:transparent;color:var(--ink);border-bottom-color:var(--nv);font-weight:800}
+@media(max-width:560px){.seg.tabs button{font-size:14.5px;padding:8px 10px}}
