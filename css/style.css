@@ -1,6 +1,7 @@
 :root{
   --bg:#faf9f6; --surface:#fff; --surface-2:#f1efe8; --border:#e2ddd1;
   --ink:#1f1d18; --ink-dim:#6b6558; --accent:#8a5a3b; --accent-ink:#fff;
+  --nv:#2b3340; --nv-ink:#fff;   /* 선택 버튼(먹색) */
   --ga:#2f6fb0; --na:#c2572b;
   --doc:#6b7fd7; --intA:#2f9e6f; --intB:#c97a2b; --final:#b0453f; --add1:#8a5a3b; --add2:#9c8f6b;
   --r:10px;
@@ -8,6 +9,7 @@
 @media (prefers-color-scheme:dark){:root{
   --bg:#17150f; --surface:#211e17; --surface-2:#2a261c; --border:#3a3527;
   --ink:#f1ede1; --ink-dim:#b8b09b; --accent:#d7a56f; --accent-ink:#1b1710;
+  --nv:#c9d3e2; --nv-ink:#17150f;
   --ga:#7fb0e6; --na:#f09a6e;
   --doc:#8fa3ff; --intA:#5fd3a0; --intB:#f0a85a; --final:#ef8077; --add1:#d7a56f; --add2:#c3b68c;
   color-scheme:dark;
@@ -55,12 +57,11 @@ a{color:inherit}
 @media(max-width:560px){.rbtn{font-size:16px;padding:15px}.report-btns{flex-basis:100%}}
 .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
 .bar + .bar{margin-bottom:22px}
-/* 선택 막대: 흰 바탕 + 갈색 테두리로 본문과 구분, 고른 칸은 갈색 강조(2026-12-06 사용자 지시 '내비게이션이 눈에 안 띈다') */
-.seg{display:flex;gap:3px;background:var(--surface);padding:3px;border-radius:999px;flex-wrap:wrap;border:1.5px solid color-mix(in srgb,var(--accent) 45%,var(--surface));box-shadow:0 2px 6px color-mix(in srgb,var(--accent) 14%,transparent)}
-.seg button{border:0;background:transparent;color:var(--ink);font:inherit;font-weight:700;font-size:15px;padding:7px 15px;border-radius:999px;cursor:pointer;transition:background .12s}
-.seg button:hover:not(.on){background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
-.seg button.on{background:color-mix(in srgb,var(--accent) 18%,var(--surface));color:color-mix(in srgb,var(--accent) 80%,var(--ink));font-weight:800;box-shadow:inset 0 0 0 1.5px var(--accent)}
-#yearSeg button.on{background:var(--accent);color:var(--accent-ink);box-shadow:none}
+/* 선택 버튼: 먹색 네모 버튼을 하나씩 떼어 놓아 본문(갈색)과 구분하고, 고른 버튼은 먹색으로 칠한다(2026-12-06 사용자 지시) */
+.seg{display:flex;gap:6px;flex-wrap:wrap;padding:1px}
+.seg button{border:1.5px solid color-mix(in srgb,var(--nv) 55%,var(--surface));background:var(--surface);color:var(--ink);font:inherit;font-weight:700;font-size:15px;padding:6px 14px;border-radius:7px;cursor:pointer;transition:background .12s,border-color .12s}
+.seg button:hover:not(.on){border-color:var(--nv);background:color-mix(in srgb,var(--nv) 8%,var(--surface))}
+.seg button.on{background:var(--nv);border-color:var(--nv);color:var(--nv-ink);font-weight:800}
 #yearSeg{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}
 #yearSeg button{white-space:nowrap}
 @media(max-width:560px){#yearSeg button{padding:6px 10px}#yearSeg button small{display:none}}
@@ -211,7 +212,6 @@ a.bn-link:hover img{filter:brightness(1.04)}
 }
 
 /* 입결분석 */
-.yseg button.on{background:var(--accent);color:var(--accent-ink);box-shadow:none}
 .yseg{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}
 .yseg button{white-space:nowrap}
 @media(max-width:560px){.yseg button{padding:6px 10px}.yseg button small{display:none}}
