@@ -107,6 +107,7 @@ scripts/build-feed.mjs  rss.xml + sitemap.xml(둘 다 첫 화면 + 정적 페이
 chuhap/ result/ rate/ info/ {학교 코드}/  정적 페이지·학교 안내(자동 생성) · 404.html · rss.xml · sitemap.xml(자동 생성)
 CNAME                   lawpass.net
 robots.txt · naver63769d3457c7065919149d3a4f55ba64.html — 네이버 서치어드바이저 소유 확인용, 지우지 말 것
+googlef1cb54abcc3f57bf.html  구글 Search Console 소유 확인, 지우지 말 것
 ```
 
 - **검색 노출(2026.12.06, SEO 1·2단계)**:
@@ -179,6 +180,7 @@ robots.txt · naver63769d3457c7065919149d3a4f55ba64.html — 네이버 서치어
 - 계정: Cloudflare(dash.cloudflare.com, Web Analytics), GA4(계정 Lawpass / 속성 lawpass.net / 웹 스트림 Lawpass.net), 네이버 애널리틱스(사이트 Lawpass.net, 스크립트 주소 wcs.pstatic.net). 2026.11.28 세 도구 모두 실사이트 수집과 GA4 이벤트를 사용자가 각 화면에서 확인했다.
 - 로컬에서 가짜 토큰으로 띄우면 Cloudflare 수집 요청이 CORS 오류를 내는데, 실제 사이트에서는 나지 않는다.
 - GA4 맞춤 측정기준 12개 등록됨(2026.11.29, 속성 p566019932: tab·year·group·view·button·position·method·banner_key·linked·school·from, kind — kind는 2026.12.06). 새 이벤트 매개변수를 추가하면 맞춤 정의에도 등록한다. 네이버 서치어드바이저 소유 확인·사이트맵 제출 완료(2026.11.29). 정적 페이지 104개 추가(2026.12.06)와 영문 주소 전환(같은 날) 뒤 사이트맵 재제출·수집 요청·RSS 제출은 통계 세션이 맡는다. 정적 페이지 방문은 GA4 page_location(착지 페이지)으로 본다.
+- 구글 Search Console(URL 접두어 속성, HTML 파일 확인)·Bing 웹마스터 도구(GSC 가져오기) 등록, 사이트맵 105개 제출 완료(2026.12.06).
 
 ## 6. 남은 일·아이디어
 - 시트 웹 게시 후 `publishedId` 설정(실시간 반영) — 사용자 작업 필요.
