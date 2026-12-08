@@ -70,7 +70,7 @@ window.SITE_CONFIG = {
   // 이미지 원본: E:\OneDrive_SH_Post_LEET6\홍보\이미지\배너_정사각_1080_*.png / 배너_가로_2000x400_*.png → img/banners/sq-*.png / wide-*.png
   // url이 비어 있으면 눌러도 이동하지 않는다(멘토링·서포터스는 주소 미정). 빼려면 목록에서 지운다.
   // 배너 그림을 같은 이름으로 덮어쓰면 이 값을 바꾼다(브라우저가 예전 그림을 다시 쓰지 않게).
-  bannerVersion: '20261208a',
+  bannerVersion: '20261208b',
   banners: [
     { key: 'interview',  alt: '면접 문제 제보 — 가·나군 면접 응시생 리워드 증정', url: 'https://forms.cloud.microsoft/r/9hYfptwVrL' },
     { key: 'result',     alt: '로스쿨 입시 결과 제보 EVENT', url: 'https://forms.cloud.microsoft/r/Mvu61Wy4Ns' },
@@ -97,8 +97,6 @@ window.SITE_CONFIG = {
     supplement: { until: 2026, before: 0.10, after: 0.07, smallBonus: { maxQuota: 50, add: 1 } },
     // 범위 안 제보값·빈칸 각주
     notes: {
-      2023: { '한국외국어대학교': '2023학년도 한국외대는 정보공개 비공개. 제보값이다.' },
-      2026: { '성균관대학교': '2026학년도 성균관대는 정보공개 비공개 결정으로 행정심판 중이다. 제보값이다.' }
     }
   },
 
