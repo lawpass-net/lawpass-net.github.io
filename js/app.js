@@ -901,18 +901,18 @@
     const cfg = C.countdown, box = $('#countdown'); if (!cfg || !box) return;
     const events = (cfg.events || []).map(e => ({ ...e, t: new Date(e.at).getTime(), until: new Date(e.at.slice(0, 10) + 'T23:59:59+09:00').getTime() }));
     if (cfg.finals && window.SCHEDULE) {
-      // 학교별 최종 발표를 날짜로 묶고, 그날 가장 이른 발표 시각까지 센다
+      // 학교별 최종 발표를 날짜·시각으로 묶어 센다. 시각이 적히지 않은 학교는 09:00으로 본다.
+      // 같은 날 시각이 다른 학교가 섞이면(예: 시립대 시각 없음 + 강원대 17:00) 시각마다 따로 세어 이른 쪽부터 보여 준다.
       const byDay = {};
       SCHEDULE.schools.forEach(s => {
         const day = s.dates && s.dates.final; if (!day) return;
         const tm = String(s.final).match(/(\d{1,2}):(\d{2})/);
-        const hm = tm ? tm[1].padStart(2, '0') + ':' + tm[2] : '';
-        const g = byDay[day] || (byDay[day] = { day, label: String(s.final).match(/^[\d.]+\([^)]+\)/)?.[0] || day, hm: '', names: [] });
-        if (hm && (!g.hm || hm < g.hm)) g.hm = hm;
+        const hm = tm ? tm[1].padStart(2, '0') + ':' + tm[2] : '09:00';
+        const key = day + ' ' + hm;
+        const g = byDay[key] || (byDay[key] = { day, label: String(s.final).match(/^[\d.]+\([^)]+\)/)?.[0] || day, hm, names: [] });
         g.names.push(s.name);
       });
       Object.values(byDay).forEach(g => {
-        g.hm = g.hm || '09:00';
         const who = g.names.length <= 3 ? g.names.join('·') : `${g.names.length}개교`;
         events.push({ label: `${who} 합격자 발표까지`, note: `${g.label} ${g.hm} 기준`, title: g.names.join(', '), t: new Date(`${g.day}T${g.hm}:00+09:00`).getTime() });
       });
