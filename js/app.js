@@ -913,8 +913,9 @@
         g.names.push(s.name);
       });
       Object.values(byDay).forEach(g => {
-        const who = g.names.length <= 3 ? g.names.join('·') : `${g.names.length}개교`;
-        events.push({ label: `${who} 합격자 발표까지`, note: `${g.label} ${g.hm} 기준`, title: g.names.join(', '), t: new Date(`${g.day}T${g.hm}:00+09:00`).getTime() });
+        // 학교 이름을 모두 보여 준다. 4개교 이상이면 이름 줄을 따로 두고 작게 쓴다
+        const many = g.names.length > 3;
+        events.push({ label: many ? '합격자 발표까지' : `${g.names.join('·')} 합격자 발표까지`, who: many ? g.names.join(' · ') : '', note: `${g.label} ${g.hm} 기준`, title: g.names.join(', '), t: new Date(`${g.day}T${g.hm}:00+09:00`).getTime() });
       });
     }
     events.sort((a, b) => a.t - b.t);
@@ -931,7 +932,7 @@
       if (!ev) { box.hidden = true; clearInterval(t); return; }
       const s = Math.floor((ev.t - now) / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
       box.title = ev.title || '';
-      box.innerHTML = `<div class="cd-txt"><b>${esc(ev.label)}</b><small>${esc(ev.note || '')}</small></div><div class="cd-units">${unit(d, '일')}${unit(h, '시간')}${unit(m, '분')}</div>`;
+      box.innerHTML = `<div class="cd-txt">${ev.who ? `<i class="cd-who">${esc(ev.who)}</i>` : ''}<b>${esc(ev.label)}</b><small>${esc(ev.note || '')}</small></div><div class="cd-units">${unit(d, '일')}${unit(h, '시간')}${unit(m, '분')}</div>`;
       box.hidden = false;
     }
     t = setInterval(tick, 1000); tick();

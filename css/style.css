@@ -171,6 +171,8 @@ table.grid{border-collapse:collapse;width:100%;font-size:15px}
 .toprow .notice-box{padding:10px 16px 4px}
 .tr-left .cd{flex:1;flex-direction:column;align-items:stretch;justify-content:center;gap:14px;padding:20px 24px}
 .tr-left .cd-txt{flex-direction:row;align-items:baseline;justify-content:space-between;gap:10px}
+.tr-left .cd-txt{flex-wrap:wrap}
+.tr-left .cd-who{flex-basis:100%;font-size:16px}
 .tr-left .cd-txt b{font-size:24px}
 .tr-left .cd-txt small{font-size:14px}
 .tr-left .cd-units{width:100%;gap:12px}
@@ -184,6 +186,7 @@ table.grid{border-collapse:collapse;width:100%;font-size:15px}
 .cd-txt{display:flex;flex-direction:column;gap:2px}
 .cd-txt b{font-size:20px;font-weight:900;color:var(--ink);letter-spacing:-.01em}
 .cd-txt small{font-size:13px;color:var(--ink-dim)}
+.cd-who{font-style:normal;font-size:14px;font-weight:800;color:var(--accent);line-height:1.35;word-break:keep-all}
 .cd-units{display:flex;gap:9px;width:300px}
 .cd-u{flex:1;padding:9px 0 7px;border-radius:11px;background:var(--accent);color:var(--accent-ink);display:flex;flex-direction:column;align-items:center;line-height:1}
 .cd-u b{font-size:34px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
