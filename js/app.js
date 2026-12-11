@@ -900,23 +900,32 @@
   (function countdown() {
     const cfg = C.countdown, box = $('#countdown'); if (!cfg || !box) return;
     const events = (cfg.events || []).map(e => ({ ...e, t: new Date(e.at).getTime(), until: new Date(e.at.slice(0, 10) + 'T23:59:59+09:00').getTime() }));
-    if (cfg.finals && window.SCHEDULE) {
-      // 학교별 최종 발표를 날짜·시각으로 묶어 센다. 시각이 적히지 않은 학교는 09:00으로 본다.
-      // 같은 날 시각이 다른 학교가 섞이면(예: 시립대 시각 없음 + 강원대 17:00) 시각마다 따로 세어 이른 쪽부터 보여 준다.
+    // 학교별 발표(최종 합격자·1차 추가합격)를 날짜·시각으로 묶어 센다. 시각이 적히지 않은 학교는 09:00으로 본다.
+    // 같은 날 시각이 다른 학교가 섞이면(예: 시립대 15:00 + 강원대 17:00) 시각마다 따로 세어 이른 쪽부터 보여 준다.
+    // 기간으로 적힌 학교(고려대·인하대 1.6(수)~1.8(금), dates.add1b)는 첫날로 세고 기간 글자를 그대로 보인다.
+    function addSchoolEvents(key, what) {
       const byDay = {};
       SCHEDULE.schools.forEach(s => {
-        const day = s.dates && s.dates.final; if (!day) return;
-        const tm = String(s.final).match(/(\d{1,2}):(\d{2})/);
+        const day = s.dates && s.dates[key]; if (!day) return;
+        const txt = String(s[key] || '');
+        const tm = txt.match(/(\d{1,2}):(\d{2})/);
         const hm = tm ? tm[1].padStart(2, '0') + ':' + tm[2] : '09:00';
-        const key = day + ' ' + hm;
-        const g = byDay[key] || (byDay[key] = { day, label: String(s.final).match(/^[\d.]+\([^)]+\)/)?.[0] || day, hm, names: [] });
+        const range = !!(s.dates[key + 'b']);
+        const label = (range ? txt.match(/^[\d.]+\([^)]+\)\s*~\s*[\d.]+\([^)]+\)/) : txt.match(/^[\d.]+\([^)]+\)/))?.[0] || day;
+        const k = day + ' ' + hm + ' ' + label;
+        const g = byDay[k] || (byDay[k] = { day, label, range, hm, timed: !!tm, names: [] });
         g.names.push(s.name);
       });
       Object.values(byDay).forEach(g => {
         // 학교 이름을 모두 보여 준다. 4개교 이상이면 이름 줄을 따로 두고 작게 쓴다
         const many = g.names.length > 3;
-        events.push({ label: many ? '합격자 발표까지' : `${g.names.join('·')} 합격자 발표까지`, who: many ? g.names.join(' · ') : '', note: `${g.label} ${g.hm} 기준`, title: g.names.join(', '), t: new Date(`${g.day}T${g.hm}:00+09:00`).getTime() });
+        const note = g.range && !g.timed ? `${g.label} (첫날 ${g.hm} 기준)` : `${g.label} ${g.hm} 기준`;
+        events.push({ label: many ? `${what}까지` : `${g.names.join('·')} ${what}까지`, who: many ? g.names.join(' · ') : '', note, title: g.names.join(', '), t: new Date(`${g.day}T${g.hm}:00+09:00`).getTime() });
       });
+    }
+    if (window.SCHEDULE) {
+      if (cfg.finals) addSchoolEvents('final', '합격자 발표');
+      if (cfg.add1) addSchoolEvents('add1', '1차 추합 발표');
     }
     events.sort((a, b) => a.t - b.t);
     const nowOverride = new URLSearchParams(location.search).get('cdnow');   // 점검용: ?cdnow=2026-12-10T12:00:00%2B09:00
