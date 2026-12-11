@@ -52,7 +52,7 @@
     // 가·나 통합으로 뽑은 해: 가군·나군 표에서는 회색 줄로만 두고 통계에서 뺀다
     if (g !== '합계' && s.combined) {
       const v = s.total['통합'];
-      return Object.assign(base, { combined: true, raw: v.raw, count: count(v), verified: !!v.verified });
+      return Object.assign(base, { combined: true, raw: v.raw, spans: v.spans, count: count(v), verified: !!v.verified });
     }
     if (g === '합계' && !s.combined) {
       const a = s.total['가군'], b = s.total['나군'];
@@ -72,7 +72,7 @@
     const v = s.total[key];
     if (!v || !v.raw) return Object.assign(base, { empty: true });
     return finish(Object.assign(base, {
-      raw: v.raw, count: count(v), n: v.n, special: v.special || 0,
+      raw: v.raw, spans: v.spans, count: count(v), n: v.n, special: v.special || 0,
       verified: !!v.verified, plus: v.plus, guess: isGuess(v), tip: explain(v), combinedYear: !!s.combined
     }), weekVals(d, s, key));
   }

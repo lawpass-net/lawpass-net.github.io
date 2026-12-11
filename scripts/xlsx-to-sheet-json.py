@@ -44,10 +44,13 @@ def cell_json(c, cached):
     if base:
         out['effectiveFormat'] = {'textFormat': {'foregroundColorStyle': base}}
     if isinstance(c.value, CellRichText):
-        runs = []
-        for x in c.value:
+        runs, pos = [], 0
+        for x in c.value:   # Sheets API처럼 run마다 시작 글자 위치(startIndex)를 단다
             f = rgb(x.font.color if isinstance(x, TextBlock) and x.font else None)
-            runs.append({'format': {'foregroundColorStyle': f}} if f else {'format': {}})
+            run = {'startIndex': pos} if pos else {}
+            run['format'] = {'foregroundColorStyle': f} if f else {}
+            runs.append(run)
+            pos += len(x.text if isinstance(x, TextBlock) else str(x))
         if any(r['format'] for r in runs):
             out['textFormatRuns'] = runs
     return out

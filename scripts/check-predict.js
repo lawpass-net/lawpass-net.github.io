@@ -12,12 +12,21 @@ const V = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/verified.json'), 'utf
 // ---- app.js applyVerified·applyGroups와 같은 규칙(고치면 함께 고친다) ----
 function applyVerified(d) {
   const v = V[d.year] || {};
-  d.schools.forEach(s => (v[s.school] || []).forEach(k => {
+  d.schools.forEach(s => {
+    const sp = (v._spans || {})[s.school] || {};   // 칸 일부만 빨간 경우: 빨간 글자 구간 [시작, 끝)
+    Object.entries(sp).forEach(([k, r]) => {
+      if (k === 'note') { s.noteSpans = r; return; }
+      const [key, g] = k.split('|');
+      const c = key === 'total' ? s.total[g] : (s.weeks[key] || {})[g];
+      if (c) c.spans = r;
+    });
+    (v[s.school] || []).forEach(k => {
     if (k === 'note') { s.noteVerified = true; return; }
     const [key, g] = k.split('|');
     const c = key === 'total' ? s.total[g] : (s.weeks[key] || {})[g];
     if (c) c.verified = true;
-  }));
+  });
+  });
   return d;
 }
 function applyGroups(d) {

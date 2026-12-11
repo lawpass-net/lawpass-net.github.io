@@ -27,12 +27,21 @@ const pth = (tab, school) => EN ? (school ? `/${SP.codes[school]}/${SP.dir[tab]}
 // ---------- 추합 자료: app.js applyVerified·applyGroups와 같은 규칙(scripts/check-predict.js에도 같은 코드가 있다. 고치면 함께 고친다) ----------
 function applyVerified(d) {
   const v = V[d.year] || {};
-  d.schools.forEach(s => (v[s.school] || []).forEach(k => {
+  d.schools.forEach(s => {
+    const sp = (v._spans || {})[s.school] || {};   // 칸 일부만 빨간 경우: 빨간 글자 구간 [시작, 끝)
+    Object.entries(sp).forEach(([k, r]) => {
+      if (k === 'note') { s.noteSpans = r; return; }
+      const [key, g] = k.split('|');
+      const c = key === 'total' ? s.total[g] : (s.weeks[key] || {})[g];
+      if (c) c.spans = r;
+    });
+    (v[s.school] || []).forEach(k => {
     if (k === 'note') { s.noteVerified = true; return; }
     const [key, g] = k.split('|');
     const c = key === 'total' ? s.total[g] : (s.weeks[key] || {})[g];
     if (c) c.verified = true;
-  }));
+  });
+  });
   return d;
 }
 function applyGroups(d) {
@@ -73,11 +82,16 @@ const cnt = raw => String(raw).replace(/^(\d+)(\+?)/, (m, n, p) => `${n}명${p ?
 function chuhapRows(name) {
   return YEARS.filter(y => DATA[y]).map(y => {
     const s = DATA[y].schools.find(x => x.school === name);
-    const cells = s ? (s.groups || []).map(g => ({ g, raw: (s.total[g] || {}).raw || '', vf: !!(s.total[g] || {}).verified,
-      weeks: DATA[y].weeks.map(w => { const v = s.weeks[w.key] && s.weeks[w.key][g]; return v && v.raw ? { k: w.after ? '이후' : w.week + '주', raw: v.raw, vf: !!v.verified } : null; }).filter(Boolean) })).filter(c => c.raw) : [];
-    return { year: y, cells, note: s ? s.note || '' : '', noteVf: !!(s && s.noteVerified) };
+    const cells = s ? (s.groups || []).map(g => ({ g, raw: (s.total[g] || {}).raw || '', vf: !!(s.total[g] || {}).verified, spans: (s.total[g] || {}).spans,
+      weeks: DATA[y].weeks.map(w => { const v = s.weeks[w.key] && s.weeks[w.key][g]; return v && v.raw ? { k: w.after ? '이후' : w.week + '주', raw: v.raw, vf: !!v.verified, spans: v.spans } : null; }).filter(Boolean) })).filter(c => c.raw) : [];
+    return { year: y, cells, note: s ? s.note || '' : '', noteVf: !!(s && s.noteVerified), noteSpans: s && s.noteSpans };
   });
 }
+// 빨간 글자: 칸 일부만 빨간색이면 그 구간만(app.js redRaw와 같은 규칙)
+const red = (t, spans, vf) => {
+  if (spans && spans.length) { let h = '', p = 0; spans.forEach(([a, b]) => { h += esc(t.slice(p, a)) + `<span class="vf">${esc(t.slice(a, b))}</span>`; p = b; }); return h + esc(t.slice(p)); }
+  return vf ? `<span class="vf">${esc(t)}</span>` : esc(t);
+};
 const phrase = cells => cells.map(c => `${GL(c.g)} ${cnt(c.raw)}`).join(', ');
 const vfText = cells => cells.every(c => c.vf) ? '정보공개청구로 확인한 값이다' : cells.some(c => c.vf) ? '일부는 정보공개청구로 확인한 값이다' : '수험생 제보 값이다';
 
@@ -135,10 +149,10 @@ function chuhapSchool(name) {
   const s1 = `${name} 법학전문대학원(${sh} 로스쿨)의 ${Y0}~${Y1}학년도 추가합격(추합) 인원을 학년도별로 정리했다.`;
   const s2 = last ? `${last.year}학년도 추합은 ${phrase(last.cells)}이고, ${vfText(last.cells)}.` : '아직 제보된 추합 인원이 없다.';
   const body = rows.map(r => r.cells.length
-    ? r.cells.map((c, i) => `<tr>${i === 0 ? `<td rowspan="${r.cells.length}">${r.year}학년도</td>` : ''}<td>${esc(GL(c.g))}</td><td${c.vf ? ' class="vf"' : ''}>${esc(c.raw)}</td><td>${c.vf ? '정보공개청구 확인' : '수험생 제보'}</td>`
-      + `<td class="ss-wk">${c.weeks.length ? c.weeks.map(w => `${esc(w.k)} <span${w.vf ? ' class="vf"' : ''}>${esc(w.raw)}</span>`).join(' · ') : '·'}</td>`
-      + `${i === 0 ? `<td rowspan="${r.cells.length}" class="ss-nt${r.noteVf ? ' vf' : ''}">${esc(r.note)}</td>` : ''}</tr>`).join('')
-    : `<tr><td>${r.year}학년도</td><td colspan="4" class="ss-none">제보 없음</td><td class="ss-nt${r.noteVf ? ' vf' : ''}">${esc(r.note)}</td></tr>`).join('');
+    ? r.cells.map((c, i) => `<tr>${i === 0 ? `<td rowspan="${r.cells.length}">${r.year}학년도</td>` : ''}<td>${esc(GL(c.g))}</td><td>${red(c.raw, c.spans, c.vf)}</td><td>${c.vf ? '정보공개청구 확인' : '수험생 제보'}</td>`
+      + `<td class="ss-wk">${c.weeks.length ? c.weeks.map(w => `${esc(w.k)} ${red(w.raw, w.spans, w.vf)}`).join(' · ') : '·'}</td>`
+      + `${i === 0 ? `<td rowspan="${r.cells.length}" class="ss-nt">${red(r.note, r.noteSpans, r.noteVf)}</td>` : ''}</tr>`).join('')
+    : `<tr><td>${r.year}학년도</td><td colspan="4" class="ss-none">제보 없음</td><td class="ss-nt">${red(r.note, r.noteSpans, r.noteVf)}</td></tr>`).join('');
   return page({
     tab: '추합', school: name,
     title: `${sh} 로스쿨 추합 현황(${Y0}~${Y1}학년도) · 추가합격 인원 | Lawpass.net`,
@@ -156,10 +170,10 @@ function chuhapIndex() {
   const y = Y1, d = DATA[y];
   const body = SCHOOLS.map(name => {
     const s = d.schools.find(x => x.school === name);
-    const cells = s ? (s.groups || []).map(g => ({ g, raw: (s.total[g] || {}).raw || '', vf: !!(s.total[g] || {}).verified })).filter(c => c.raw) : [];
+    const cells = s ? (s.groups || []).map(g => ({ g, raw: (s.total[g] || {}).raw || '', vf: !!(s.total[g] || {}).verified, spans: (s.total[g] || {}).spans })).filter(c => c.raw) : [];
     const link = `<a href="${esc(pth('추합', name))}">${esc(SHORT[name])}</a>`;
     return cells.length
-      ? cells.map((c, i) => `<tr>${i === 0 ? `<td rowspan="${cells.length}">${link}</td>` : ''}<td>${esc(GL(c.g))}</td><td${c.vf ? ' class="vf"' : ''}>${esc(c.raw)}</td></tr>`).join('')
+      ? cells.map((c, i) => `<tr>${i === 0 ? `<td rowspan="${cells.length}">${link}</td>` : ''}<td>${esc(GL(c.g))}</td><td>${red(c.raw, c.spans, c.vf)}</td></tr>`).join('')
       : `<tr><td>${link}</td><td colspan="2" class="ss-none">제보 없음</td></tr>`;
   }).join('');
   const s1 = `25개 로스쿨(법학전문대학원)의 ${Y0}~${Y1}학년도 추가합격(추합) 인원을 학교·학년도별로 정리했다.`;

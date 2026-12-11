@@ -459,7 +459,7 @@ details.pd-how code{background:var(--surface-2);border-radius:4px;padding:0 4px}
 .ss-crumb a{color:inherit}
 .ss-lead{margin:0 0 12px;line-height:1.7}
 .ss-t{width:auto;min-width:min(100%,520px)}
-.ss-t td.vf{color:#d1302a;font-weight:800}
+.ss-t td.vf,.ss-t span.vf{color:#d1302a;font-weight:800}
 .ss-none{color:var(--ink-dim)}
 .ss-note{font-size:13px;color:var(--ink-dim);margin:8px 0 0}
 .ss-note .vf{color:#d1302a;font-weight:800}

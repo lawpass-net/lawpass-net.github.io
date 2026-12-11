@@ -193,12 +193,21 @@
   // 정보공개청구로 확인한 값(시트의 빨간 글자) 표시
   function applyVerified(d) {
     const v = VERIFIED[d.year] || {};
-    d.schools.forEach(s => (v[s.school] || []).forEach(k => {
-      if (k === 'note') { s.noteVerified = true; return; }
-      const [key, g] = k.split('|');
-      const cellv = key === 'total' ? s.total[g] : (s.weeks[key] || {})[g];
-      if (cellv) cellv.verified = true;
-    }));
+    d.schools.forEach(s => {
+      const sp = (v._spans || {})[s.school] || {};   // 칸 일부만 빨간 경우: 빨간 글자 구간 [시작, 끝)
+      Object.entries(sp).forEach(([k, r]) => {
+        if (k === 'note') { s.noteSpans = r; return; }
+        const [key, g] = k.split('|');
+        const c = key === 'total' ? s.total[g] : (s.weeks[key] || {})[g];
+        if (c) c.spans = r;
+      });
+      (v[s.school] || []).forEach(k => {
+        if (k === 'note') { s.noteVerified = true; return; }
+        const [key, g] = k.split('|');
+        const cellv = key === 'total' ? s.total[g] : (s.weeks[key] || {})[g];
+        if (cellv) cellv.verified = true;
+      });
+    });
     return d;
   }
 
@@ -285,8 +294,13 @@
   // ---------------- 렌더 ----------------
   const pill = g => g === '통합' ? '<span class="pill tg" title="가·나군 통합 선발">가·나 통합</span>' : `<span class="pill ${g === '가군' ? 'ga' : 'na'}">${g === '가군' ? '가' : '나'}</span>`;
   const sGroups = s => s.combined ? ['통합'] : showGroups();
-  const cell = v => v && v.raw ? (v.verified ? `<span class="vf" title="정보공개청구로 확인한 값">${esc(v.raw)}</span>` : esc(v.raw)) : '<span class="empty">·</span>';
-  const noteHtml = s => s.noteVerified ? `<span class="vf">${esc(s.note)}</span>` : esc(s.note);
+  // 칸 일부만 빨간 글자면 그 구간만 칠한다(verified.json _spans). 아니면 칸 전체.
+  const redRaw = (t, spans, vf) => {
+    if (spans && spans.length) { let h = '', p = 0; spans.forEach(([a, b]) => { h += esc(t.slice(p, a)) + `<span class="vf" title="정보공개청구로 확인한 값">${esc(t.slice(a, b))}</span>`; p = b; }); return h + esc(t.slice(p)); }
+    return vf ? `<span class="vf" title="정보공개청구로 확인한 값">${esc(t)}</span>` : esc(t);
+  };
+  const cell = v => v && v.raw ? redRaw(v.raw, v.spans, v.verified) : '<span class="empty">·</span>';
+  const noteHtml = s => redRaw(s.note, s.noteSpans, s.noteVerified);
 
   // 2단 선택(.ctl): 옵션 상자 꼭지를 고른 학년도 버튼 아래로 옮긴다. 학년도 줄이 흐리거나(.dim) 고른 버튼이 없으면 숨긴다.
   // 모든 탭 공용: 버튼 class가 바뀌거나 탭이 바뀌면 다시 잰다.
@@ -437,7 +451,7 @@
       const mark = r.note ? (notes.push(r.note), ' <sup>*' + notes.length + '</sup>') : '';
       if (r.empty) { t += `<tr class="off"><td class="sch">${r.year}</td><td colspan="3" class="empty-t">기록 없음${mark}</td></tr>`; return; }
       if (r.combined) { t += `<tr class="off"><td class="sch">${r.year}</td><td>${esc(r.raw)}</td><td class="num">${pdNum(r.count)}</td><td><span class="tag c">가·나 통합</span> 통계 제외</td></tr>`; return; }
-      const raw = r.verified ? `<span class="vf">${esc(r.raw)}</span>` : esc(r.raw);
+      const raw = r.parts ? r.parts.map((v, i) => (i ? ' + ' : '') + `${i ? '나' : '가'} ` + redRaw(v.raw, v.spans, v.verified)).join('') : redRaw(r.raw, r.spans, r.verified);
       const how = r.count == null ? '<small>인원 미상</small>' : r.plus ? '<small>이상</small>' : '';
       t += `<tr><td class="sch">${r.year}</td><td class="${r.guess ? 'guess' : ''}"${r.tip ? ` title="${esc(r.tip)}"` : ''}>${raw}${r.combinedYear ? ' <span class="tag c">통합</span>' : ''}</td>`
         + `<td class="num tot">${pdNum(r.count, r.plus)}${r.guess ? '?' : ''}${how}</td>`
