@@ -85,9 +85,9 @@ window.SITE_CONFIG = {
 
   // 탭별 배너 묶음(2026.12.13 기획팀). 위 칸 = 묶음 1번, 아래 칸 = 2번, 좌우 버튼·점은 그 묶음 안에서만 넘긴다.
   // bannerByTab 값이 { top, bottom }이면 칸마다 그 묶음의 1번을 띄운다. 시기가 바뀌면 이 두 값만 바꾼다.
-  // interview·supporters는 묶음에서만 뺐다(목록·이미지는 그대로).
+  // interview·supporters·civil은 묶음에서만 뺐다(목록·이미지는 그대로).
   bannerSets: {
-    rookie: ['casewriting', 'mentoring', 'civil', 'result'],   // 합격자·로1 대비
+    rookie: ['casewriting', 'mentoring', 'result'],            // 합격자·로1 대비
     retry: ['barn', 'leet', 'result']                          // 재도전
   },
   bannerByTab: {
