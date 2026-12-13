@@ -67,7 +67,7 @@ window.SITE_CONFIG = {
     add1: true     // 1차 추가합격 발표(전형일정 dates.add1)까지 이어서 센다
   },
 
-  // 배너 6종. 매 방문마다 무작위로 둘을 골라 위(정사각)·아래(가로)에 하나씩 보여준다(같은 배너가 겹치지 않음).
+  // 배너 목록. 어느 탭에 무엇을 띄울지는 아래 bannerSets·bannerByTab이 정한다(목록에만 있고 묶음에 없는 배너는 뜨지 않는다).
   // 이미지 원본: E:\OneDrive_SH_Post_LEET6\홍보\이미지\배너_정사각_1080_*.png / 배너_가로_2000x400_*.png → img/banners/sq-*.png / wide-*.png
   // url이 비어 있으면 눌러도 이동하지 않는다(멘토링·서포터스는 주소 미정). 빼려면 목록에서 지운다.
   // 배너 그림을 같은 이름으로 덮어쓰면 이 값을 바꾼다(브라우저가 예전 그림을 다시 쓰지 않게).
@@ -82,6 +82,18 @@ window.SITE_CONFIG = {
     { key: 'barn',       alt: '외양간 고치기 프로젝트', url: 'https://cafe.daum.net/lsinfo/nafW/95?svc=cafeapi' },
     { key: 'casewriting', alt: '민·형·공 사례형 답안작성법 특강(2027 예비 로1 대상)', url: 'https://cafe.daum.net/lsinfo/nafW/93?svc=cafeapi' }
   ],
+
+  // 탭별 배너 묶음(2026.12.13 기획팀). 위 칸 = 묶음 1번, 아래 칸 = 2번, 좌우 버튼·점은 그 묶음 안에서만 넘긴다.
+  // bannerByTab 값이 { top, bottom }이면 칸마다 그 묶음의 1번을 띄운다. 시기가 바뀌면 이 두 값만 바꾼다.
+  // interview·supporters는 묶음에서만 뺐다(목록·이미지는 그대로).
+  bannerSets: {
+    rookie: ['casewriting', 'mentoring', 'civil', 'result'],   // 합격자·로1 대비
+    retry: ['barn', 'leet', 'result']                          // 재도전
+  },
+  bannerByTab: {
+    chuhap: 'rookie', analysis: 'retry', compet: 'retry', schoolinfo: 'rookie', schedule: 'rookie',
+    links: { top: 'rookie', bottom: 'retry' }
+  },
 
   // 추합현황 '2027학년도 예측' 보기(js/predict.js). 계산한 예상 인원은 내지 않고 과거 기록만 정리한다.
   // 새 학년도로 넘어가면 target과 years만 바꾼다(주소 #chuhap/predict는 그대로).

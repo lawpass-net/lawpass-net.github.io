@@ -58,12 +58,14 @@
   });
 
   // ---------------- 탭 이동 ----------------
+  let bannerSetTab = null;   // 배너 묶음 바꾸기(아래 banners()가 채운다)
   function showTab() {
     const t = (LPH.hash() || '#chuhap').slice(1).split('/')[0];
     const id = ['chuhap', 'schedule', 'analysis', 'compet', 'schoolinfo', 'links'].includes(t) ? t : 'chuhap';
     document.querySelectorAll('.tab').forEach(el => el.classList.toggle('on', el.id === 'tab-' + id));
     document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.tab === id));
     document.body.dataset.tab = id;
+    if (bannerSetTab) bannerSetTab(id);
     $('#chuhapFoot').hidden = id !== 'chuhap';
     if (id === 'chuhap') chuhapRoute();
     if (id === 'chuhap') drawCharts();
@@ -689,41 +691,87 @@
   $('#linkList').innerHTML = C.links.map(l => `<a class="${l.url ? '' : 'off'}" href="${esc(l.url || '#')}" target="_blank" rel="noopener">
     <span class="k">${esc(l.tag)}</span><div class="t">${esc(l.title)}</div><div class="d">${esc(l.desc)}${l.url ? '' : ' (준비 중)'}</div></a>`).join('');
 
-  // 배너: 서로 다른 두 개를 무작위로 골라 위(정사각)·아래(가로)에 하나씩. 좌우 버튼·점으로 넘기되 다른 칸의 배너를 고르면 두 칸을 맞바꿔 겹치지 않게 한다.
-  (function banners() {
-    const list = C.banners || [], n = list.length; if (!n) return;
+  // 배너: 탭마다 정한 묶음(config.bannerSets·bannerByTab)으로 위(정사각)·아래(가로)를 채운다. 위 = 묶음 1번, 아래 = 2번.
+  // 좌우 버튼·점은 그 칸의 묶음 안에서만 넘기고, 다른 칸에 떠 있는 배너를 고르면 두 칸을 맞바꿔 겹치지 않게 한다.
+  // 노출 측정: 배너 면적 50% 이상이 1초 이상 보이면 GA4 banner_view(position, banner_key, tab, set)를 탭·위치·배너마다 한 번 보낸다.
+  bannerSetTab = (function banners() {
+    const all = C.banners || []; if (!all.length) return null;
+    const byKey = Object.fromEntries(all.map(b => [b.key, b]));
+    const SETS = C.bannerSets || {}, BY = C.bannerByTab || {};
     const slots = [
-      { el: $('#bannerTop'), kind: 'sq', w: 1080, h: 1080, pos: 'top' },
-      { el: $('#bannerBottom'), kind: 'wide', w: 2000, h: 400, pos: 'bottom' }
+      { el: $('#bannerTop'), kind: 'sq', w: 1080, h: 1080, pos: 'top', k: 0 },
+      { el: $('#bannerBottom'), kind: 'wide', w: 2000, h: 400, pos: 'bottom', k: 1 }
     ].filter(x => x.el);
-    const first = Math.floor(Math.random() * n);
-    slots.forEach((x, k) => { x.i = n > 1 ? (first + k * (1 + Math.floor(Math.random() * (n - 1)))) % n : 0; });
+    let tab = null;
+    const cur = x => x.list[x.i];
+    const p = x => ({ position: x.pos, tab, set: x.set });
+    // 탭 → 칸마다 { set, list, 시작 번호 }. 묶음 이름 하나면 두 칸이 같은 묶음(1·2번), { top, bottom }이면 칸마다 그 묶음의 1번
+    function plan(id) {
+      const v = BY[id] || BY.chuhap;
+      return slots.map(x => {
+        const name = typeof v === 'string' ? v : v && v[x.pos];
+        const list = ((SETS[name] || []).map(k => byKey[k]).filter(Boolean));
+        if (!list.length) return { set: 'all', list: all, i: x.k % all.length };
+        return { set: name, list, i: typeof v === 'string' ? x.k % list.length : 0 };
+      });
+    }
+    // ---- 노출 측정 ----
+    const seen = new Set();
+    function view(x) {
+      clearTimeout(x.tm); x.tm = null;
+      if (!x.vis) return;
+      x.tm = setTimeout(() => {
+        const b = cur(x), id = tab + '|' + x.pos + '|' + b.key;
+        if (x.vis && !seen.has(id)) { seen.add(id); track('banner_view', Object.assign(p(x), { banner_key: b.key })); }
+      }, 1000);
+    }
+    const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => {
+      const x = slots.find(y => y.el === en.target); if (!x) return;
+      const v = en.isIntersecting && en.intersectionRatio >= 0.5;
+      if (v !== x.vis) { x.vis = v; view(x); }
+    }), { threshold: [0, 0.5, 1] }) : null;
+
     function render(x) {
-      const b = list[x.i];
+      const b = cur(x);
       const img = `<img src="/img/banners/${x.kind}-${esc(b.key)}.png?v=${esc(C.bannerVersion || "")}" alt="${esc(b.alt)}" width="${x.w}" height="${x.h}">`;
       x.el.querySelector('.bn-link').outerHTML = b.url
         ? `<a class="bn-link" href="${esc(b.url)}" target="_blank" rel="noopener">${img}</a>`
         : `<span class="bn-link nolink">${img}</span>`;
-      const other = slots.filter(y => y !== x).map(y => y.i);
-      x.el.querySelectorAll('.bn-dots button').forEach((d, k) => { d.classList.toggle('on', k === x.i); d.classList.toggle('other', other.includes(k)); });
+      const other = slots.filter(y => y !== x).map(y => cur(y).key);
+      x.el.querySelectorAll('.bn-dots button').forEach((d, k) => { d.classList.toggle('on', k === x.i); d.classList.toggle('other', other.includes(x.list[k].key)); });
+      if (x.shown !== b.key) { x.shown = b.key; view(x); }
     }
-    // 고른 배너가 다른 칸에 떠 있으면 두 칸을 맞바꾼다(7종 모두 어느 칸에서나 볼 수 있고, 위·아래는 겹치지 않는다)
+    // 고른 배너가 다른 칸에 떠 있으면 그 칸에 이 칸의 배너를 넘긴다(그 칸 묶음에 없으면 그 칸의 다음 배너)
     function go(x, i) {
-      slots.forEach(y => { if (y !== x && y.i === i) y.i = x.i; });
+      const key = x.list[i].key, mine = cur(x).key;
+      slots.forEach(y => {
+        if (y === x || cur(y).key !== key) return;
+        const j = y.list.findIndex(b => b.key === mine);
+        if (j >= 0) y.i = j;
+        else for (let d = 1; d < y.list.length; d++) { const n = (y.i + d) % y.list.length; if (y.list[n].key !== key) { y.i = n; break; } }
+      });
       x.i = i; slots.forEach(render);
     }
-    function move(x, d) {
-      const i = (x.i + d + n) % n;
-      go(x, i);
-      track('banner_nav', { position: x.pos, method: d < 0 ? 'prev' : 'next', banner_key: list[i].key });
+    function build(x) {
+      const n = x.list.length;
+      x.el.innerHTML = '<span class="bn-link"></span>' + (n > 1 ? `<div class="bn-ctl"><button class="bn-nav prev" aria-label="이전 배너">‹</button><div class="bn-dots">${x.list.map((b, k) => `<button aria-label="${k + 1}번 배너"></button>`).join('')}</div><button class="bn-nav next" aria-label="다음 배너">›</button></div>` : '');
+      x.el.querySelectorAll('.bn-dots button').forEach((d, k) => d.addEventListener('click', () => { go(x, k); track('banner_nav', Object.assign(p(x), { method: 'dot', banner_key: x.list[k].key })); }));
+      x.el.querySelectorAll('.bn-nav').forEach(btn => btn.addEventListener('click', () => {
+        const dd = btn.classList.contains('prev') ? -1 : 1, i = (x.i + dd + n) % n;
+        go(x, i); track('banner_nav', Object.assign(p(x), { method: dd < 0 ? 'prev' : 'next', banner_key: x.list[i].key }));
+      }));
     }
     slots.forEach(x => {
-      x.el.innerHTML = '<span class="bn-link"></span>' + (n > 2 ? `<div class="bn-ctl"><button class="bn-nav prev" aria-label="이전 배너">‹</button><div class="bn-dots">${list.map((b, k) => `<button aria-label="${k + 1}번 배너"></button>`).join('')}</div><button class="bn-nav next" aria-label="다음 배너">›</button></div>` : '');
-      x.el.querySelectorAll('.bn-dots button').forEach((d, k) => d.addEventListener('click', () => { go(x, k); track('banner_nav', { position: x.pos, method: 'dot', banner_key: list[k].key }); }));
-      x.el.addEventListener('click', e => { if (e.target.closest('.bn-link')) track('banner_click', { position: x.pos, banner_key: list[x.i].key, linked: !!list[x.i].url }); });
-      x.el.querySelectorAll('.bn-nav').forEach(btn => btn.addEventListener('click', () => move(x, btn.classList.contains('prev') ? -1 : 1)));
-      render(x); x.el.hidden = false;
+      x.el.addEventListener('click', e => { if (e.target.closest('.bn-link')) { const b = cur(x); track('banner_click', Object.assign(p(x), { banner_key: b.key, linked: !!b.url })); } });
+      if (io) io.observe(x.el);
     });
+    // 탭이 바뀌면 그 탭 묶음의 1·2번으로 다시 그린다
+    return function setTab(id) {
+      if (id === tab) return;
+      tab = id;
+      plan(id).forEach((v, k) => { const x = slots[k]; x.set = v.set; x.list = v.list; x.i = v.i; x.shown = null; build(x); });
+      slots.forEach(x => { render(x); x.el.hidden = false; });
+    };
   })();
 
   // 그래프 그림 안 오른쪽 위에 '박도현 변호사'를 찍는다(그래프만 잘라 복사해도 남게). 입결분석 그래프에도 적용된다.
