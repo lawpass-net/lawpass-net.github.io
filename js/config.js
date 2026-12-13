@@ -87,7 +87,7 @@ window.SITE_CONFIG = {
   // bannerByTab 값이 { top, bottom }이면 칸마다 그 묶음의 1번을 띄운다. 시기가 바뀌면 이 두 값만 바꾼다.
   // interview·supporters·civil은 묶음에서만 뺐다(목록·이미지는 그대로).
   bannerSets: {
-    rookie: ['casewriting', 'mentoring', 'result'],            // 합격자·로1 대비
+    rookie: ['mentoring', 'supporters', 'casewriting', 'result'],   // 합격자·로1 대비(2026.12.13 사용자 지시 순서)
     retry: ['barn', 'leet', 'result']                          // 재도전
   },
   // 넘겨도 나오지 않는 배너(사용자 지시 2026.12.13 '면접 제보와 사례형 클리닉은 배너 노출에서 빼자'). 다시 넣으려면 비운다.
