@@ -59,6 +59,7 @@
 
   // ---------------- 탭 이동 ----------------
   let bannerSetTab = null;   // 배너 묶음 바꾸기(아래 banners()가 채운다)
+  const tabHooks = [];       // 탭이 바뀔 때 부를 함수(카페 공지 노출 측정 등)
   function showTab() {
     const t = (LPH.hash() || '#chuhap').slice(1).split('/')[0];
     const id = ['chuhap', 'schedule', 'analysis', 'compet', 'schoolinfo', 'links'].includes(t) ? t : 'chuhap';
@@ -66,6 +67,7 @@
     document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.tab === id));
     document.body.dataset.tab = id;
     if (bannerSetTab) bannerSetTab(id);
+    tabHooks.forEach(fn => fn(id));
     $('#chuhapFoot').hidden = id !== 'chuhap';
     if (id === 'chuhap') chuhapRoute();
     if (id === 'chuhap') drawCharts();
@@ -1021,12 +1023,35 @@
     const pinned = b.items.filter(x => x.pinned);
     const yr = String(new Date().getFullYear());
     const md = s => !s ? '' : s.slice(0, 4) === yr ? s.slice(5).replace('-', '.') : s.slice(2).replace(/-/g, '.');
-    const row = x => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${x.pinned ? '<span class="pin">공지</span>' : ''}<span class="t">${esc(x.title)}</span><span class="d">${esc(md(x.date))}</span></a></li>`;
+    const row = (x, i) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener" data-rank="${i + 1}">${x.pinned ? '<span class="pin">공지</span>' : ''}<span class="t">${esc(x.title)}</span><span class="d">${esc(md(x.date))}</span></a></li>`;
     if (!pinned.length) return;
     $('#noticeTopList').innerHTML = pinned.map(row).join('');
     $('#noticeFullList').innerHTML = pinned.map(row).join('');
     $('#noticeMore').href = $('#noticeMore2').href = b.url;
     $('#noticeTop').hidden = $('#noticeFull').hidden = false;
+
+    // GA4: notice_view(상자 면적 50% 이상이 1초 이상 보이면 탭·위치마다 한 번), notice_click(글·전체 보기 링크)
+    const boxes = [{ el: $('#noticeTop'), pos: 'top' }, { el: $('#noticeFull'), pos: 'full' }];
+    const seen = new Set(), tab = () => document.body.dataset.tab;
+    const view = x => {
+      clearTimeout(x.tm); x.tm = null;
+      if (x.vis) x.tm = setTimeout(() => { const k = tab() + '|' + x.pos; if (x.vis && !seen.has(k)) { seen.add(k); track('notice_view', { position: x.pos, tab: tab() }); } }, 1000);
+    };
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => es.forEach(en => {
+        const x = boxes.find(y => y.el === en.target); if (!x) return;
+        const v = en.isIntersecting && en.intersectionRatio >= 0.5;
+        if (v !== x.vis) { x.vis = v; view(x); }
+      }), { threshold: [0, 0.5, 1] });
+      boxes.forEach(x => io.observe(x.el));
+      tabHooks.push(() => boxes.forEach(view));   // 탭이 바뀌면 그 탭으로 다시 센다
+    }
+    boxes.forEach(x => x.el.addEventListener('click', e => {
+      const a = e.target.closest('a'); if (!a) return;
+      const more = a.id === 'noticeMore' || a.id === 'noticeMore2', i = +a.dataset.rank || 0;
+      track('notice_click', more ? { position: x.pos, tab: tab(), kind: 'more' }
+        : { position: x.pos, tab: tab(), kind: 'post', pinned: !!(pinned[i - 1] || {}).pinned, notice_title: String((pinned[i - 1] || {}).title || '').slice(0, 100), rank: i });
+    }));
   }
 
   // ---------------- 시작 ----------------
