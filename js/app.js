@@ -695,9 +695,9 @@
 
   // 배너: 탭마다 정한 묶음(config.bannerSets·bannerByTab)으로 위(정사각, PC만)·본문 중간(가로, mid)을 채운다.
   // PC: 위 = 묶음 1번, mid = 2번(바로가기는 위 rookie 1번·mid retry 1번). 휴대폰(820px 이하): 위 칸 없이 mid에 묶음 1번을 정사각 그림으로(바로가기는 위 칸 묶음 1번).
-  // 좌우 버튼·점은 그 칸의 묶음 안에서만 넘기고, 다른 칸에 떠 있는 배너를 고르면 두 칸을 맞바꿔 겹치지 않게 한다.
+  // 처음 뜨는 배너는 묶음에서 고르고, 좌우 버튼·점·자동 넘김은 묶음 배너 다음에 나머지 배너(bannerHidden 제외)까지 돈다. 다른 칸에 떠 있는 배너를 고르면 두 칸을 맞바꿔 겹치지 않게 한다.
   // mid 자리: 그 화면의 첫 그래프·표 상자 바로 뒤(추합 학년도별은 표·그래프 상자 바로 위, 전형일정은 달력 뒤, 바로가기는 카드 뒤). 화면이 바뀌면 따라간다(placeMid).
-  // PC 위 칸 자동 넘김: 7초마다 다음 배너(mid 배너는 건너뜀). 마우스·포커스가 있으면 멈추고, 사용자가 한 번 넘기면 그 페이지에서 끈다.
+  // PC 위 칸 자동 넘김: 7초마다 넘김 목록의 다음 배너(mid 배너는 건너뜀). 마우스·포커스가 있으면 멈추고, 사용자가 한 번 넘기면 그 페이지에서 끈다.
   //   탭이 숨겨지면 멈추고, prefers-reduced-motion이면 하지 않는다. 자동 넘김은 banner_nav를 보내지 않는다.
   // 노출 측정: 배너 면적 50% 이상이 1초 이상 보이면 GA4 banner_view(position: top/mid, banner_key, tab, set)를 탭·위치·배너마다 한 번 보낸다.
   bannerSetTab = (function banners() {
@@ -712,16 +712,20 @@
     ].filter(x => x.el);
     let tab = null, act = [];   // act = 지금 쓰는 칸(휴대폰은 mid만)
     const cur = x => x.list[x.i];
-    const p = x => ({ position: x.pos, tab, set: x.set });
+    // set: 지금 뜬 배너가 그 칸 묶음 안이면 묶음 이름, 묶음 밖(좌우로 넘겨 본 나머지)이면 'extra'
+    const p = x => ({ position: x.pos, tab, set: x.setKeys && !x.setKeys.includes(cur(x).key) ? 'extra' : x.set });
+    const HIDE = C.bannerHidden || [], shownAll = all.filter(b => !HIDE.includes(b.key));
     // 탭 → 칸마다 { set, list, 시작 번호 }
     function plan(id) {
       const v = BY[id] || BY.chuhap, mobile = mq.matches;
       return slots.map(x => {
         const name = typeof v === 'string' ? v : v && (mobile ? v.top : v[x.pos === 'top' ? 'top' : 'bottom']);
-        const list = ((SETS[name] || []).map(k => byKey[k]).filter(Boolean));
-        const k = mobile ? 0 : x.k;
-        if (!list.length) return { set: 'all', list: all, i: k % all.length, on: !(mobile && x.pos === 'top') };
-        return { set: name, list, i: typeof v === 'string' ? k % list.length : 0, on: !(mobile && x.pos === 'top') };
+        const first = ((SETS[name] || []).map(k => byKey[k]).filter(b => b && !HIDE.includes(b.key)));
+        const k = mobile ? 0 : x.k, on = !(mobile && x.pos === 'top');
+        if (!first.length) return { set: 'all', setKeys: null, list: shownAll, i: k % shownAll.length, on };
+        // 좌우 넘김 목록 = 그 묶음 배너 먼저, 나머지 배너는 config.banners 순서(bannerHidden 제외)
+        const list = first.concat(shownAll.filter(b => !first.includes(b)));
+        return { set: name, setKeys: first.map(b => b.key), list, i: typeof v === 'string' ? k % first.length : 0, on };
       });
     }
     // ---- 노출 측정 ----
@@ -825,7 +829,7 @@
     function setTab(id, force) {
       if (id === tab && !force) return;
       tab = id;
-      plan(id).forEach((v, k) => { const x = slots[k]; x.set = v.set; x.list = v.list; x.i = v.i; x.on = v.on; x.shown = null; build(x); });
+      plan(id).forEach((v, k) => { const x = slots[k]; x.set = v.set; x.setKeys = v.setKeys; x.list = v.list; x.i = v.i; x.on = v.on; x.shown = null; build(x); });
       act = slots.filter(x => x.on);
       slots.forEach(x => { x.el.hidden = !x.on; if (x.on) render(x); });
       queue();

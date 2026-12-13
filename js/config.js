@@ -90,6 +90,9 @@ window.SITE_CONFIG = {
     rookie: ['casewriting', 'mentoring', 'result'],            // 합격자·로1 대비
     retry: ['barn', 'leet', 'result']                          // 재도전
   },
+  // 넘겨도 나오지 않는 배너(사용자 지시 2026.12.13 '면접 제보와 사례형 클리닉은 배너 노출에서 빼자'). 다시 넣으려면 비운다.
+  // 처음 뜨는 배너는 묶음 1·2번, 좌우로 넘기면 묶음 배너 뒤에 나머지 배너가 config.banners 순서로 이어진다.
+  bannerHidden: ['interview', 'civil'],
   bannerByTab: {
     chuhap: 'rookie', analysis: 'retry', compet: 'retry', schoolinfo: 'rookie', schedule: 'rookie',
     links: { top: 'rookie', bottom: 'retry' }
