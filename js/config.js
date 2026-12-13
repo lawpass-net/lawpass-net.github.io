@@ -74,10 +74,10 @@ window.SITE_CONFIG = {
   bannerVersion: '20261211e',
   banners: [
     { key: 'interview',  alt: '면접 문제 제보 — 가·나군 면접 응시생 리워드 증정', url: 'https://forms.cloud.microsoft/r/9hYfptwVrL' },
-    { key: 'result',     alt: '로스쿨 입시 결과 제보 EVENT', url: 'https://forms.cloud.microsoft/r/Mvu61Wy4Ns' },
+    { key: 'result',     alt: '로스쿨 입시 결과 제보 EVENT', url: 'https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=1ICfF-pTR0aMf6pp8AfTI3vaZcR83p9LkI8bSIhFbN9UQUZFSFAwR1FTTEg3M1BKNFZZNlRKM0JaTC4u&r3c93f1f67bb041afbadf4f5fe4904613=%22Lawpass.net%20%EC%82%AC%EC%9D%B4%ED%8A%B8%22' },   // 유입 경로 'Lawpass.net 사이트' 미리 채움(2026.12.13)
     { key: 'leet',       alt: '박도현 변호사의 LEET 추리논증·논술 과외', url: 'https://cafe.daum.net/lsinfo/nafW/90?svc=cafeapi' },
     { key: 'civil',      alt: '박도현 변호사의 민법 사례형 클리닉(온라인)', url: 'https://cafe.daum.net/lsinfo/nafW/81?svc=cafeapi' },
-    { key: 'mentoring',  alt: '로스쿨 생활 멘토링 특강', url: 'https://forms.cloud.microsoft/r/xD8AWVAPu1' },
+    { key: 'mentoring',  alt: '로스쿨 생활 멘토링 특강', url: 'https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=1ICfF-pTR0aMf6pp8AfTI3vaZcR83p9LkI8bSIhFbN9UQ1BTNlcxNTVHUkxYMFBDVUJMSTlGOEs2Ti4u&r27adf329ff534dbcbaa7bd0a52a0d180=%22Lawpass.net%20%EC%82%AC%EC%9D%B4%ED%8A%B8%22' },   // 유입 경로 미리 채움
     { key: 'supporters', alt: '재학생 서포터스 모집', url: 'https://cafe.daum.net/lsinfo/nafW/92?svc=cafeapi' },
     { key: 'barn',       alt: '외양간 고치기 프로젝트', url: 'https://cafe.daum.net/lsinfo/nafW/95?svc=cafeapi' },
     { key: 'casewriting', alt: '민·형·공 사례형 답안작성법 특강(2027 예비 로1 대상)', url: 'https://cafe.daum.net/lsinfo/nafW/93?svc=cafeapi' }
