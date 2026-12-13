@@ -213,6 +213,7 @@ a.bn-link:hover img{filter:brightness(1.04)}
   .tr-left{display:none}                    /* 모바일에서는 타이머·카페 공지를 뺀다 */
   #noticeFull:not([hidden]){display:block}  /* 대신 바로가기 탭 공지를 보인다 */
   .bn-sq{display:none !important}          /* 휴대폰은 위 정사각 배너 없이 본문 중간 가로 배너 하나만 */
+  .bn-mid .bn-wide{max-width:420px}         /* 휴대폰 mid는 정사각 그림, 최대 420px 가운데 */
   .toprow{display:none}                    /* 타이머·공지·정사각 배너가 모두 빠지므로 줄째 숨긴다 */
 }
 

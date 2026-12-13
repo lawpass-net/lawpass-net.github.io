@@ -694,7 +694,7 @@
     <span class="k">${esc(l.tag)}</span><div class="t">${esc(l.title)}</div><div class="d">${esc(l.desc)}${l.url ? '' : ' (준비 중)'}</div></a>`).join('');
 
   // 배너: 탭마다 정한 묶음(config.bannerSets·bannerByTab)으로 위(정사각, PC만)·본문 중간(가로, mid)을 채운다.
-  // PC: 위 = 묶음 1번, mid = 2번(바로가기는 위 rookie 1번·mid retry 1번). 휴대폰(820px 이하): 위 칸 없이 mid에 묶음 1번(바로가기는 위 칸 묶음 1번).
+  // PC: 위 = 묶음 1번, mid = 2번(바로가기는 위 rookie 1번·mid retry 1번). 휴대폰(820px 이하): 위 칸 없이 mid에 묶음 1번을 정사각 그림으로(바로가기는 위 칸 묶음 1번).
   // 좌우 버튼·점은 그 칸의 묶음 안에서만 넘기고, 다른 칸에 떠 있는 배너를 고르면 두 칸을 맞바꿔 겹치지 않게 한다.
   // mid 자리: 그 화면의 첫 그래프·표 상자 바로 뒤(추합 학년도별은 표·그래프 상자 바로 위, 전형일정은 달력 뒤, 바로가기는 카드 뒤). 화면이 바뀌면 따라간다(placeMid).
   // PC 위 칸 자동 넘김: 7초마다 다음 배너(mid 배너는 건너뜀). 마우스·포커스가 있으면 멈추고, 사용자가 한 번 넘기면 그 페이지에서 끈다.
@@ -742,7 +742,8 @@
 
     function render(x) {
       const b = cur(x);
-      const img = `<img src="/img/banners/${x.kind}-${esc(b.key)}.png?v=${esc(C.bannerVersion || "")}" alt="${esc(b.alt)}" width="${x.w}" height="${x.h}">`;
+      const sq = x.kind === 'sq' || mq.matches;   // 휴대폰 mid는 정사각 그림(가로 그림은 글자가 너무 작다)
+      const img = `<img src="/img/banners/${sq ? 'sq' : 'wide'}-${esc(b.key)}.png?v=${esc(C.bannerVersion || "")}" alt="${esc(b.alt)}" width="${sq ? 1080 : 2000}" height="${sq ? 1080 : 400}">`;
       x.el.querySelector('.bn-link').outerHTML = b.url
         ? `<a class="bn-link" href="${esc(b.url)}" target="_blank" rel="noopener">${img}</a>`
         : `<span class="bn-link nolink">${img}</span>`;
