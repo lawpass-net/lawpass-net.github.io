@@ -205,13 +205,15 @@ a.bn-link:hover img{filter:brightness(1.04)}
 .bn-dots button{width:8px;height:8px;border-radius:4px;border:0;padding:0;background:color-mix(in srgb,var(--ink-dim) 35%,transparent);cursor:pointer;transition:.2s}
 .bn-dots button.on{width:22px;background:var(--accent)}
 .bn-dots button.other{background:color-mix(in srgb,var(--accent) 35%,transparent)}  /* 다른 칸에 떠 있는 배너 */
-.bn-bottom{margin-top:18px;margin-bottom:40px}
+.bn-mid{margin:18px 0}
+.bn-mid[hidden]{display:none}
 .bn-wide{max-width:1000px;margin:0 auto}
 @media (max-width:820px){
   .toprow{grid-template-columns:1fr}
   .tr-left{display:none}                    /* 모바일에서는 타이머·카페 공지를 뺀다 */
   #noticeFull:not([hidden]){display:block}  /* 대신 바로가기 탭 공지를 보인다 */
-  .bn-sq{width:100%;max-width:420px;justify-self:center}
+  .bn-sq{display:none !important}          /* 휴대폰은 위 정사각 배너 없이 본문 중간 가로 배너 하나만 */
+  .toprow{display:none}                    /* 타이머·공지·정사각 배너가 모두 빠지므로 줄째 숨긴다 */
 }
 
 /* 입결분석 */
