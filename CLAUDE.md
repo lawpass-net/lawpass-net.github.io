@@ -46,7 +46,7 @@
 - **빨간 글자 = 박도현 변호사가 정보공개청구로 확인한 값.** CSV에는 색이 안 담기므로 `data/verified.json`에 따로 저장한다(학교명+칸 이름 기준).
 - 정보공개청구 범위: 2023학년도부터 전 학교, 건국대·한국외대는 2026학년도부터(건국대 2023~2025는 행정소송 후 2026.6.30 공개받아 반영). 원자료는 `E:\OneDrive_SH\1_Post_LEET\{연도}\입결정보공개`.
 - 확인값이 없는 칸(2026.11.28 기준): 2025 경희대(행정심판 인용 재결 2026.2.24, 자료 미수령), 2026 성균관대(비공개, 행정심판 중). 2023 한국외대는 비공개.
-- 상단 배너(면접 문제 제보) 링크: https://forms.cloud.microsoft/r/9hYfptwVrL / 시트 B1 "입시결과 제보 바로가기" 링크: https://cafe.daum.net/lsinfo/nafW/79
+- 상단 배너(면접 문제 제보) 링크: https://forms.cloud.microsoft/r/9hYfptwVrL / 시트 B1 "입시결과 제보 바로가기" 링크(2026.12.13 변경, 이전 카페 nafW/79): 입시 결과 제보 폼, 유입 경로 '추가합격자 구글 시트' 미리 선택 — https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=1ICfF-pTR0aMf6pp8AfTI3vaZcR83p9LkI8bSIhFbN9UQUZFSFAwR1FTTEg3M1BKNFZZNlRKM0JaTC4u&r3c93f1f67bb041afbadf4f5fe4904613=%22%EC%B6%94%EA%B0%80%ED%95%A9%EA%B2%A9%EC%9E%90%20%EA%B5%AC%EA%B8%80%20%EC%8B%9C%ED%8A%B8%22
 
 ### 모집군 규칙 (`js/config.js` groups, 2027 요강 기준)
 - 나군만: 강원·고려·성균관·연세·이화·한양 / 가군만: 건국·경희·서울·시립·중앙·외대 / 나머지 13개교 가·나 분할
