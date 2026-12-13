@@ -79,7 +79,7 @@ window.SITE_CONFIG = {
     { key: 'civil',      alt: '박도현 변호사의 민법 사례형 클리닉(온라인)', url: 'https://cafe.daum.net/lsinfo/nafW/81?svc=cafeapi' },
     { key: 'mentoring',  alt: '로스쿨 생활 멘토링 특강', url: 'https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=1ICfF-pTR0aMf6pp8AfTI3vaZcR83p9LkI8bSIhFbN9UQ1BTNlcxNTVHUkxYMFBDVUJMSTlGOEs2Ti4u&r27adf329ff534dbcbaa7bd0a52a0d180=%22Lawpass.net%20%EC%82%AC%EC%9D%B4%ED%8A%B8%22' },   // 유입 경로 미리 채움
     { key: 'supporters', alt: '재학생 서포터스 모집', url: 'https://cafe.daum.net/lsinfo/nafW/92?svc=cafeapi' },
-    { key: 'barn',       alt: '외양간 고치기 프로젝트', url: 'https://cafe.daum.net/lsinfo/nafW/95?svc=cafeapi' },
+    { key: 'barn',       alt: '외양간 고치기 프로젝트', url: 'https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=1ICfF-pTR0aMf6pp8AfTI3vaZcR83p9LkI8bSIhFbN9UQUZFSFAwR1FTTEg3M1BKNFZZNlRKM0JaTC4u&r89b57eb41bec4d8194f508e13198bc2a=%22%5B%EC%99%B8%EC%96%91%EA%B0%84%20%EA%B3%A0%EC%B9%98%EA%B8%B0%20%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8%5D%20%EB%B0%95%EB%8F%84%ED%98%84%20%EB%B3%80%ED%98%B8%EC%82%AC%20%EC%83%81%EB%8B%B4%20(30%EB%B6%84)%22&r3c93f1f67bb041afbadf4f5fe4904613=%22Lawpass.net%20%EC%82%AC%EC%9D%B4%ED%8A%B8%22' },   // 입시 결과 제보 폼, 리워드 '외양간 상담'·유입 미리 채움(괄호는 인코딩하지 않는다, 2026.12.13)
     { key: 'casewriting', alt: '민·형·공 사례형 답안작성법 특강(2027 예비 로1 대상)', url: 'https://cafe.daum.net/lsinfo/nafW/93?svc=cafeapi' }
   ],
 
