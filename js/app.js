@@ -693,7 +693,7 @@
 
   // 배너: 탭마다 정한 묶음(config.bannerSets·bannerByTab)으로 위(정사각)·아래(가로)를 채운다. 위 = 묶음 1번, 아래 = 2번.
   // 좌우 버튼·점은 그 칸의 묶음 안에서만 넘기고, 다른 칸에 떠 있는 배너를 고르면 두 칸을 맞바꿔 겹치지 않게 한다.
-  // 노출 측정: 배너 면적 50% 이상이 1초 이상 보이면 GA4 banner_view(position, banner_key, tab, set)를 탭·위치·배너마다 한 번 보낸다.
+  // 노출 측정: 배너 면적 50% 이상이 1초 이상 보이면 GA4 banner_view(position, banner_key, tab, banner_set)를 탭·위치·배너마다 한 번 보낸다.
   bannerSetTab = (function banners() {
     const all = C.banners || []; if (!all.length) return null;
     const byKey = Object.fromEntries(all.map(b => [b.key, b]));
@@ -704,7 +704,7 @@
     ].filter(x => x.el);
     let tab = null;
     const cur = x => x.list[x.i];
-    const p = x => ({ position: x.pos, tab, set: x.set });
+    const p = x => ({ position: x.pos, tab, banner_set: x.set });
     // 탭 → 칸마다 { set, list, 시작 번호 }. 묶음 이름 하나면 두 칸이 같은 묶음(1·2번), { top, bottom }이면 칸마다 그 묶음의 1번
     function plan(id) {
       const v = BY[id] || BY.chuhap;
