@@ -71,7 +71,7 @@ window.SITE_CONFIG = {
   // 이미지 원본: E:\OneDrive_SH_Post_LEET6\홍보\이미지\배너_정사각_1080_*.png / 배너_가로_2000x400_*.png → img/banners/sq-*.png / wide-*.png
   // url이 비어 있으면 눌러도 이동하지 않는다(멘토링·서포터스는 주소 미정). 빼려면 목록에서 지운다.
   // 배너 그림을 같은 이름으로 덮어쓰면 이 값을 바꾼다(브라우저가 예전 그림을 다시 쓰지 않게).
-  bannerVersion: '20261220a',
+  bannerVersion: '20261220b',
   banners: [
     { key: 'result',     alt: '로스쿨 입시 결과 제보 EVENT', url: 'https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=1ICfF-pTR0aMf6pp8AfTI3vaZcR83p9LkI8bSIhFbN9UQUZFSFAwR1FTTEg3M1BKNFZZNlRKM0JaTC4u&r3c93f1f67bb041afbadf4f5fe4904613=%22Lawpass.net%20%EC%82%AC%EC%9D%B4%ED%8A%B8%22' },   // 유입 경로 'Lawpass.net 사이트' 미리 채움(2026.12.13)
     { key: 'mentoring',  alt: '로스쿨 생활 멘토링 특강', url: 'https://leet.passonpass.com/lecture/subject_view.asp?Code=L02491&sec_time=8' },   // 무료 인강 페이지(2026.12.20, 이전 MS Forms 사전 신청)
