@@ -1089,11 +1089,12 @@
     if (!pinned.length) return;
     $('#noticeTopList').innerHTML = pinned.map(row).join('');
     $('#noticeFullList').innerHTML = pinned.map(row).join('');
-    $('#noticeMore').href = $('#noticeMore2').href = b.url;
-    $('#noticeTop').hidden = $('#noticeFull').hidden = false;
+    $('#noticeMidList').innerHTML = pinned.slice(0, 3).map(row).join('');   // 휴대폰 본문 중간 배너 아래(바로가기 탭 제외, 표시 여부는 css)
+    $('#noticeMore').href = $('#noticeMore2').href = $('#noticeMore3').href = b.url;
+    $('#noticeTop').hidden = $('#noticeFull').hidden = $('#noticeMid').hidden = false;
 
     // GA4: notice_view(상자 면적 50% 이상이 1초 이상 보이면 탭·위치마다 한 번), notice_click(글·전체 보기 링크)
-    const boxes = [{ el: $('#noticeTop'), pos: 'top' }, { el: $('#noticeFull'), pos: 'full' }];
+    const boxes = [{ el: $('#noticeTop'), pos: 'top' }, { el: $('#noticeFull'), pos: 'full' }, { el: $('#noticeMid'), pos: 'mid' }];
     const seen = new Set(), tab = () => document.body.dataset.tab;
     const view = x => {
       clearTimeout(x.tm); x.tm = null;
@@ -1110,7 +1111,7 @@
     }
     boxes.forEach(x => x.el.addEventListener('click', e => {
       const a = e.target.closest('a'); if (!a) return;
-      const more = a.id === 'noticeMore' || a.id === 'noticeMore2', i = +a.dataset.rank || 0;
+      const more = /^noticeMore/.test(a.id), i = +a.dataset.rank || 0;
       track('notice_click', more ? { position: x.pos, tab: tab(), kind: 'more' }
         : { position: x.pos, tab: tab(), kind: 'post', pinned: !!(pinned[i - 1] || {}).pinned, notice_title: String((pinned[i - 1] || {}).title || '').slice(0, 100), rank: i });
     }));

@@ -180,6 +180,7 @@ table.grid{border-collapse:collapse;width:100%;font-size:15px}
 .tr-left .cd-u b{font-size:58px}
 .tr-left .cd-u span{font-size:15px;margin-top:6px}
 .tr-left .cd-after{font-size:26px}
+#noticeMid{display:none}   /* 휴대폰에서만 본문 중간 배너 아래에 보인다 */
 #noticeFull{display:none}  /* PC에서는 맨 위 공지가 모든 탭에 보이므로 바로가기 탭 공지는 숨긴다 */
 .cd{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;padding:16px 22px;border-radius:14px;color:var(--ink);background:color-mix(in srgb,var(--accent) 16%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 45%,var(--surface))}
 .cd[hidden]{display:none}
@@ -212,6 +213,11 @@ a.bn-link:hover img{filter:brightness(1.04)}
   .toprow{grid-template-columns:1fr}
   .tr-left{display:none}                    /* 모바일에서는 타이머·카페 공지를 뺀다 */
   #noticeFull:not([hidden]){display:block}  /* 대신 바로가기 탭 공지를 보인다 */
+  body:not([data-tab="links"]) #noticeMid:not([hidden]){display:block;margin:14px 0 0}  /* 바로가기 탭은 #noticeFull이 있으므로 뺀다 */
+  #noticeMid .nb-list a{align-items:flex-start}
+  #noticeMid .nb-list .pin{margin-top:2px}
+  #noticeMid .nb-list .t{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+  #noticeMid .nb-list .d{display:none}
   .bn-sq{display:none !important}          /* 휴대폰은 위 정사각 배너 없이 본문 중간 가로 배너 하나만 */
   .bn-mid .bn-wide{max-width:420px}         /* 휴대폰 mid는 정사각 그림, 최대 420px 가운데 */
   .toprow{display:none}                    /* 타이머·공지·정사각 배너가 모두 빠지므로 줄째 숨긴다 */
