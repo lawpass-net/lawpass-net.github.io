@@ -214,6 +214,7 @@ a.bn-link:hover img{filter:brightness(1.04)}
   .tr-left{display:none}                    /* 모바일에서는 타이머·카페 공지를 뺀다 */
   #noticeFull:not([hidden]){display:block}  /* 대신 바로가기 탭 공지를 보인다 */
   body:not([data-tab="links"]) #noticeMid:not([hidden]){display:block;margin:14px 0 0}  /* 바로가기 탭은 #noticeFull이 있으므로 뺀다 */
+  body:not([data-tab="links"]) .tab > #noticeMid:not([hidden]){margin:14px 0}  /* 추합 학년도별: 배너는 표 아래, 공지는 표 위 */
   #noticeMid .nb-list a{align-items:flex-start}
   #noticeMid .nb-list .pin{margin-top:2px}
   #noticeMid .nb-list .t{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}

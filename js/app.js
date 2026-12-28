@@ -696,7 +696,7 @@
   // 배너: 탭마다 정한 묶음(config.bannerSets·bannerByTab)으로 위(정사각, PC만)·본문 중간(가로, mid)을 채운다.
   // PC: 위 = 묶음 1번, mid = 2번(바로가기는 위 rookie 1번·mid retry 1번). 휴대폰(820px 이하): 위 칸 없이 mid에 묶음 1번을 정사각 그림으로(바로가기는 위 칸 묶음 1번).
   // 처음 뜨는 배너는 묶음에서 고르고, 좌우 버튼·점·자동 넘김은 묶음 배너 다음에 나머지 배너(bannerHidden 제외)까지 돈다. 다른 칸에 떠 있는 배너를 고르면 두 칸을 맞바꿔 겹치지 않게 한다.
-  // mid 자리: 그 화면의 첫 그래프·표 상자 바로 뒤(추합 학년도별은 표·그래프 상자 바로 위, 전형일정은 달력 뒤, 바로가기는 카드 뒤). 화면이 바뀌면 따라간다(placeMid).
+  // mid 자리: 그 화면의 첫 그래프·표 상자 바로 뒤(추합 학년도별은 PC는 표·그래프 상자 바로 위, 휴대폰은 그 뒤에 두고 공지만 위에 남긴다, 전형일정은 달력 뒤, 바로가기는 카드 뒤). 화면이 바뀌면 따라간다(placeMid).
   // PC 위 칸 자동 넘김: 7초마다 넘김 목록의 다음 배너(mid 배너는 건너뜀). 마우스·포커스가 있으면 멈추고, 사용자가 한 번 넘기면 그 페이지에서 끈다.
   //   탭이 숨겨지면 멈추고, prefers-reduced-motion이면 하지 않는다. 자동 넘김은 banner_nav를 보내지 않는다.
   // 노출 측정: 배너 면적 50% 이상이 1초 이상 보이면 GA4 banner_view(position: top/mid, banner_key, tab, set)를 탭·위치·배너마다 한 번 보낸다.
@@ -710,10 +710,12 @@
       { el: $('#bannerTop'), kind: 'sq', w: 1080, h: 1080, pos: 'top', k: 0 },
       { el: $('#bannerBottom'), kind: 'wide', w: 2000, h: 400, pos: 'mid', k: 1 }
     ].filter(x => x.el);
+    let below = false;
     let tab = null, act = [];   // act = 지금 쓰는 칸(휴대폰은 mid만)
     const cur = x => x.list[x.i];
     // set: 지금 뜬 배너가 그 칸 묶음 안이면 묶음 이름, 묶음 밖(좌우로 넘겨 본 나머지)이면 'extra'
-    const p = x => ({ position: x.pos, tab, set: x.setKeys && !x.setKeys.includes(cur(x).key) ? 'extra' : x.set });
+    const posOf = x => x.pos === 'mid' && below ? 'below' : x.pos;   // below = 휴대폰 추합 학년도별에서 표 아래에 뜬 mid 배너
+    const p = x => ({ position: posOf(x), tab, set: x.setKeys && !x.setKeys.includes(cur(x).key) ? 'extra' : x.set });
     const HIDE = C.bannerHidden || [], shownAll = all.filter(b => !HIDE.includes(b.key));
     // 탭 → 칸마다 { set, list, 시작 번호 }
     function plan(id) {
@@ -734,7 +736,7 @@
       clearTimeout(x.tm); x.tm = null;
       if (!x.vis || !x.on) return;
       x.tm = setTimeout(() => {
-        const b = cur(x), id = tab + '|' + x.pos + '|' + b.key;
+        const b = cur(x), id = tab + '|' + posOf(x) + '|' + b.key;
         if (x.vis && !seen.has(id)) { seen.add(id); track('banner_view', Object.assign(p(x), { banner_key: b.key })); }
       }, 1000);
     }
@@ -803,7 +805,7 @@
       const id = sec.id.slice(4);
       if (id === 'links') return { el: $('#linkList'), after: true };
       if (id === 'schedule') { const v = [$('#sch-cal'), $('#sch-table')].find(shown); return v && { el: v, after: true }; }
-      if (id === 'chuhap') { const v = [$('#view-table'), $('#view-compare')].find(shown); if (v) return { el: v, after: false }; }
+      if (id === 'chuhap') { const v = [$('#view-table'), $('#view-compare')].find(shown); if (v) return mq.matches ? { el: v, after: true, split: true } : { el: v, after: false }; }   // 휴대폰은 배너만 표 아래, 공지는 표 위
       const hit = [...sec.querySelectorAll('canvas, table')].find(e => shown(e) && !e.closest('#staticSum, #bnMid'));
       if (!hit) return { el: sec.lastElementChild, after: true };
       let el = hit.closest('.card') || hit;
@@ -819,6 +821,11 @@
       const a = anchor(); if (!a || !a.el) return;
       if (a.after ? a.el.nextElementSibling !== midBox : a.el.previousElementSibling !== midBox) a.el.insertAdjacentElement(a.after ? 'afterend' : 'beforebegin', midBox);
       midBox.hidden = false;
+      // 카페 공지(#noticeMid): 보통은 배너 바로 아래, split이면 표·그래프 상자 바로 위
+      const nm = $('#noticeMid');
+      if (nm && a.split) { if (a.el.previousElementSibling !== nm) a.el.insertAdjacentElement('beforebegin', nm); }
+      else if (nm && nm.parentElement !== midBox) midBox.appendChild(nm);
+      if (below !== !!a.split) { below = !!a.split; const m = slots.find(x => x.pos === 'mid'); if (m && m.list) view(m); }   // 자리가 바뀌면 노출을 다시 잰다
     }
     const queue = () => { if (!raf) raf = requestAnimationFrame(placeMid); };
     new MutationObserver(ms => { if (ms.some(m => !midBox || !midBox.contains(m.target))) queue(); })
